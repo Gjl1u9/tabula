@@ -1,0 +1,1763 @@
+(() => {
+  const STRENGTH_LABEL = {
+    strong: 'Strong',
+    weak: 'Weak',
+  };
+
+  const EDITION_PALETTE = {
+    antique: {
+      up: '#225870',
+      down: '#9e2a2b',
+      neutral: '#5c4936',
+      amber: '#b8842f',
+      read: '#2a5d4f',
+      dotFill: '#faf5e8',
+      dotStroke: '#3a2b1d',
+      refFill: '#e8cf9d',
+      refStroke: '#a87d32',
+      foot: '#a17428',
+    },
+    plate: {
+      up: '#21495b',
+      down: '#8f2822',
+      neutral: '#383732',
+      amber: '#9c7429',
+      read: '#2a5649',
+      dotFill: '#f4f2ea',
+      dotStroke: '#1d1d1b',
+      refFill: '#e5d3ab',
+      refStroke: '#87631f',
+      foot: '#87631f',
+    },
+  };
+
+  const PLATE_TINTS = ['#dfd2c3', '#cfd8d5', '#d4dbcc', '#d7d2db', '#e2d9bd', '#d6ccd1'];
+  const PLATE_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+  const MAP_BOUNDS = { minX: 14, maxX: 2186, minY: 12, maxY: 1168 };
+  const MIN_SCALE = 1.0;
+  const MAX_SCALE = 2.8;
+  const DEFAULT_FOLIO_W = 455;
+  const STORAGE_FOLIO_W = 'tabula_folio_width_v1';
+
+  const VALID_EDITIONS = new Set(['antique', 'plate']);
+  const initEd = new URLSearchParams(window.location.search).get('edition');
+
+  // ============================================================================
+  // STRICT SINGLE-MODE HIGHLIGHT STATE MACHINE (Tabula Spec v1.0)
+  // Exactly ONE map focus mode is ever active:
+  //   { type: 'overview' }
+  //   { type: 'concept', id } -> Selected node + Upstream/Downstream
+  //   { type: 'chapter', id } -> Chapter Primary + Referenced nodes & internal edges
+  //   { type: 'figure',  id } -> Figure footprint nodes & internal edges
+  // Hover previews direct 1-hop links ONLY in 'overview' mode.
+  // ============================================================================
+  const state = {
+    atlas: null,
+    meta: null,
+    regions: [],
+    regionMap: new Map(),
+    nodes: [],
+    nodeMap: new Map(),
+    edges: [],
+    edgesOut: new Map(),
+    edgesIn: new Map(),
+    chapters: [],
+    chapMap: new Map(),
+    figures: [],
+    figureMap: new Map(),
+    edition: VALID_EDITIONS.has(initEd) ? initEd : 'antique',
+    mode: { type: 'overview' },
+    hoveredId: null,
+    pulseNodeId: null,
+    lens: 'all',
+    deepLineage: false,
+    chapGroupFilter: 'all',
+    readIds: new Set(),
+    readStorageKey: 'tabula_read_default_v1',
+    cam: { x: 0, y: 0, scale: 1 },
+    camAnimRaf: null,
+    dragging: false,
+    dragStartScreen: { x: 0, y: 0 },
+    dragStartCam: { x: 0, y: 0 },
+    resizing: false,
+    folioW: DEFAULT_FOLIO_W,
+    trail: [],
+    trailIdx: -1,
+    qsItems: [],
+    qsIdx: 0,
+  };
+
+  const svg = document.getElementById('atlas-svg');
+  const cameraGroup = document.getElementById('camera-group');
+  const backdropLayer = document.getElementById('backdrop-layer');
+  const regionsLayer = document.getElementById('regions-layer');
+  const ornamentsLayer = document.getElementById('ornaments-layer');
+  const edgesLayer = document.getElementById('edges-layer');
+  const nodesLayer = document.getElementById('nodes-layer');
+  const viewport = document.getElementById('viewport');
+  const folio = document.getElementById('folio');
+  const resizer = document.getElementById('folio-resizer');
+
+  try {
+    const savedW = parseInt(localStorage.getItem(STORAGE_FOLIO_W), 10);
+    if (savedW >= 340 && savedW <= 960) state.folioW = savedW;
+  } catch (_) {}
+
+  function applyFolioWidth(w) {
+    const maxW = Math.min(860, Math.round(window.innerWidth * 0.78));
+    const clamped = Math.max(340, Math.min(maxW, Math.round(w)));
+    state.folioW = clamped;
+    document.documentElement.style.setProperty('--folio-w', `${clamped}px`);
+    const wk = document.getElementById('weight-key');
+    if (wk) {
+      const openLeftPx = window.innerWidth - (folio.classList.contains('hidden') ? 0 : clamped);
+      wk.style.visibility = openLeftPx < 760 ? 'hidden' : 'visible';
+    }
+    try { localStorage.setItem(STORAGE_FOLIO_W, String(clamped)); } catch (_) {}
+  }
+  applyFolioWidth(state.folioW);
+
+  function el(tag, attrs = {}, textContent = null) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (textContent !== null) node.textContent = textContent;
+    return node;
+  }
+
+  function regionTitle(regionId) {
+    const r = state.regionMap.get(regionId);
+    return r ? r.title : regionId;
+  }
+
+  // ============================================================================
+  // Mode Transitions & Mode Banner
+  // ============================================================================
+  function setMode(nextMode) {
+    state.mode = nextMode;
+    state.hoveredId = null;
+    updateFocusPill();
+  }
+
+  function updateFocusPill() {
+    const pill = document.getElementById('focus-pill');
+    const txt = document.getElementById('focus-pill-text');
+    const m = state.mode;
+    if (m.type === 'chapter') {
+      const ch = state.chapMap.get(m.id);
+      if (ch) {
+        txt.textContent = `Chapter · ${ch.label}: ${ch.title} (${ch.primary_node_ids.length} primary · ${ch.referenced_node_ids.length} referenced)`;
+        pill.classList.remove('hidden');
+        return;
+      }
+    } else if (m.type === 'figure') {
+      const p = state.figureMap.get(m.id);
+      const cnt = state.nodes.filter((n) => (n.figure_ids || []).includes(m.id)).length;
+      if (p) {
+        txt.textContent = `Figure · ${p.name} (${cnt} concept${cnt === 1 ? '' : 's'})`;
+        pill.classList.remove('hidden');
+        return;
+      }
+    }
+    pill.classList.add('hidden');
+  }
+
+  // ============================================================================
+  // 60fps Caches: Static Canvas Paper Grain, Viewport Rect, Edge Geometry
+  // ============================================================================
+  let cachedRect = null;
+  const edgeGeoCache = new Map();
+
+  function refreshViewportRect() {
+    cachedRect = svg.getBoundingClientRect();
+  }
+
+  function initPaperGrain() {
+    const overlay = document.getElementById('paper-grain-overlay');
+    if (!overlay) return;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 160;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(160, 160);
+      const d = img.data;
+      let seed = 1337;
+      for (let i = 0; i < d.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const n = (seed >>> 24) & 255;
+        d[i] = 175 + ((n - 128) >> 3);
+        d[i + 1] = 158 + ((n - 128) >> 3);
+        d[i + 2] = 128 + ((n - 128) >> 3);
+        d[i + 3] = 28;
+      }
+      ctx.putImageData(img, 0, 0);
+      overlay.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+    } catch (_) {}
+  }
+
+  function getViewportMetrics(assumeFolioOpen = null) {
+    if (!cachedRect || !cachedRect.width) refreshViewportRect();
+    const rect = cachedRect;
+    const w = rect.width || window.innerWidth || 1440;
+    const h = rect.height || (window.innerHeight - 44) || 856;
+    const k = Math.min(w / 2200, h / 1180);
+    const visW = w / k;
+    const visH = h / k;
+    const visLeft = (2200 - visW) / 2;
+    const visTop = (1180 - visH) / 2;
+    const isFolioOpen = assumeFolioOpen !== null ? assumeFolioOpen : !folio.classList.contains('hidden');
+    const folioSvg = (isFolioOpen ? state.folioW : 0) / k;
+    const openLeft = visLeft;
+    const openRight = visLeft + visW - folioSvg;
+    const openW = Math.max(240, openRight - openLeft);
+    return { rect, k, visW, visH, visLeft, visTop, visRight: visLeft + visW, visBottom: visTop + visH, openLeft, openRight, openW, folioSvg, isFolioOpen };
+  }
+
+  function clampCamera(cam, assumeFolioOpen = null) {
+    const m = getViewportMetrics(assumeFolioOpen);
+    const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, cam.scale));
+    const mapW = (MAP_BOUNDS.maxX - MAP_BOUNDS.minX) * scale;
+    const mapH = (MAP_BOUNDS.maxY - MAP_BOUNDS.minY) * scale;
+
+    let x = cam.x, y = cam.y;
+    if (mapW <= m.openW) {
+      x = m.openLeft + (m.openW - mapW) / 2 - MAP_BOUNDS.minX * scale;
+    } else {
+      const maxX = m.openLeft - MAP_BOUNDS.minX * scale;
+      const minX = m.openRight - MAP_BOUNDS.maxX * scale;
+      x = Math.max(minX, Math.min(maxX, x));
+    }
+    if (mapH <= m.visH) {
+      y = m.visTop + (m.visH - mapH) / 2 - MAP_BOUNDS.minY * scale;
+    } else {
+      const maxY = m.visTop - MAP_BOUNDS.minY * scale;
+      const minY = m.visBottom - MAP_BOUNDS.maxY * scale;
+      y = Math.max(minY, Math.min(maxY, y));
+    }
+    return { x, y, scale };
+  }
+
+  function applyCamera() {
+    state.cam = clampCamera(state.cam);
+    cameraGroup.setAttribute('transform', `translate(${state.cam.x.toFixed(2)}, ${state.cam.y.toFixed(2)}) scale(${state.cam.scale.toFixed(4)})`);
+  }
+
+  function cancelCameraAnim() {
+    if (state.camAnimRaf) {
+      cancelAnimationFrame(state.camAnimRaf);
+      state.camAnimRaf = null;
+    }
+  }
+
+  function easeOutQuart(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function animateCameraTo(targetCam, duration = 420, assumeFolioOpen = null) {
+    cancelCameraAnim();
+    const start = { ...state.cam };
+    const end = clampCamera(targetCam, assumeFolioOpen);
+
+    const dist = Math.hypot(end.x - start.x, end.y - start.y);
+    const dScale = Math.abs(end.scale - start.scale);
+    if (dist < 2 && dScale < 0.005) {
+      state.cam = end;
+      applyCamera();
+      return;
+    }
+
+    const m = getViewportMetrics(assumeFolioOpen);
+    const startCX = (1100 - start.x) / start.scale;
+    const startCY = (590 - start.y) / start.scale;
+    const endCX = (1100 - end.x) / end.scale;
+    const endCY = (590 - end.y) / end.scale;
+    const midDip = dist > 560 ? Math.min(0.11, (dist - 560) / 6200) : 0;
+    let t0 = null;
+
+    function step(now) {
+      if (t0 === null) t0 = now;
+      const rawT = Math.min(1, (now - t0) / duration);
+      const t = easeOutQuart(rawT);
+      const baseScale = start.scale + (end.scale - start.scale) * t;
+      const arcScale = Math.max(MIN_SCALE, baseScale * (1 - midDip * Math.sin(Math.PI * t)));
+
+      const curCX = startCX + (endCX - startCX) * t;
+      const curCY = startCY + (endCY - startCY) * t;
+
+      const mapW = (MAP_BOUNDS.maxX - MAP_BOUNDS.minX) * arcScale;
+      const mapH = (MAP_BOUNDS.maxY - MAP_BOUNDS.minY) * arcScale;
+      let cx = 1100 - curCX * arcScale;
+      let cy = 590 - curCY * arcScale;
+      if (mapW <= m.openW) cx = m.openLeft + (m.openW - mapW) / 2 - MAP_BOUNDS.minX * arcScale;
+      else cx = Math.max(m.openRight - MAP_BOUNDS.maxX * arcScale, Math.min(m.openLeft - MAP_BOUNDS.minX * arcScale, cx));
+      if (mapH <= m.visH) cy = m.visTop + (m.visH - mapH) / 2 - MAP_BOUNDS.minY * arcScale;
+      else cy = Math.max(m.visBottom - MAP_BOUNDS.maxY * arcScale, Math.min(m.visTop - MAP_BOUNDS.minY * arcScale, cy));
+
+      state.cam = { x: cx, y: cy, scale: arcScale };
+      cameraGroup.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${arcScale.toFixed(4)})`);
+
+      if (rawT < 1) state.camAnimRaf = requestAnimationFrame(step);
+      else { state.cam = end; applyCamera(); state.camAnimRaf = null; }
+    }
+    state.camAnimRaf = requestAnimationFrame(step);
+  }
+
+  function zoomAtSvgPoint(sx, sy, targetScale, animate = false) {
+    const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, targetScale));
+    const wx = (sx - state.cam.x) / state.cam.scale;
+    const wy = (sy - state.cam.y) / state.cam.scale;
+    const next = { x: sx - wx * newScale, y: sy - wy * newScale, scale: newScale };
+    if (animate) animateCameraTo(next, 240);
+    else { cancelCameraAnim(); state.cam = next; applyCamera(); }
+  }
+
+  function panToCoords(wx, wy, assumeFolioOpen = true) {
+    const m = getViewportMetrics(assumeFolioOpen);
+    const targetScale = Math.max(state.cam.scale, 1.32);
+    const openCenterX = m.openLeft + m.openW * 0.5;
+    const openCenterY = m.visTop + m.visH * 0.5;
+    animateCameraTo({ x: openCenterX - wx * targetScale, y: openCenterY - wy * targetScale, scale: targetScale }, 420, assumeFolioOpen);
+  }
+
+  function frameNodes(nodeIds, assumeFolioOpen = true) {
+    const pts = (nodeIds || []).map((id) => state.nodeMap.get(id)).filter(Boolean);
+    if (!pts.length) { resetCamera(true); return; }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of pts) {
+      minX = Math.min(minX, n.coords[0]); maxX = Math.max(maxX, n.coords[0]);
+      minY = Math.min(minY, n.coords[1]); maxY = Math.max(maxY, n.coords[1]);
+    }
+    const m = getViewportMetrics(assumeFolioOpen);
+    const spanX = Math.max(420, maxX - minX + 280);
+    const spanY = Math.max(260, maxY - minY + 230);
+    const scale = Math.min(1.55, Math.max(MIN_SCALE, Math.min((m.openW * 0.88) / spanX, (m.visH * 0.78) / spanY)));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    animateCameraTo({ x: m.openLeft + m.openW * 0.5 - cx * scale, y: m.visTop + m.visH * 0.52 - cy * scale, scale }, 440, assumeFolioOpen);
+    renderAll();
+  }
+
+  function resetCamera(animate = true) {
+    state.hoveredId = null;
+    const target = clampCamera({ x: 0, y: 0, scale: 1.0 });
+    if (animate) animateCameraTo(target, 480);
+    else { cancelCameraAnim(); state.cam = target; applyCamera(); }
+    renderAll();
+  }
+
+  // ============================================================================
+  // Deterministic Auto-Layout Fallback & Dynamic Region Geometry (2..6 Regions)
+  // ============================================================================
+  function ensureNodeCoords() {
+    const count = state.regions.length || 1;
+    const bandH = (1060 - 110) / count;
+    state.regions.forEach((r, idx) => {
+      const rNodes = state.nodes.filter((n) => n.region_id === r.id);
+      const missing = rNodes.filter((n) => !Array.isArray(n.coords) || n.coords.length !== 2);
+      if (!missing.length) return;
+      const yMid = 140 + idx * bandH + bandH * 0.48;
+      const xStart = idx >= count - 2 ? 560 : 180;
+      const xEnd = 2020;
+      const step = rNodes.length > 1 ? (xEnd - xStart) / (rNodes.length - 1) : 0;
+      rNodes.forEach((n, ni) => {
+        if (!Array.isArray(n.coords) || n.coords.length !== 2) {
+          const wave = (ni % 2 === 0 ? -1 : 1) * Math.min(34, bandH * 0.16);
+          n.coords = [Math.round(xStart + ni * step), Math.round(yMid + wave)];
+        }
+      });
+    });
+  }
+
+  function computeRegionBoxes() {
+    const boxes = [];
+    const total = state.regions.length;
+    const fallbackH = Math.floor(960 / Math.max(1, total));
+    state.regions.forEach((r, idx) => {
+      const rNodes = state.nodes.filter((n) => n.region_id === r.id);
+      let minX = 110, maxX = 2090, minY = 92 + idx * fallbackH, maxY = minY + fallbackH - 28;
+      if (rNodes.length) {
+        minX = Math.max(76, Math.min(...rNodes.map((n) => n.coords[0])) - 108);
+        maxX = Math.min(2122, Math.max(...rNodes.map((n) => n.coords[0])) + 114);
+        minY = Math.max(82, Math.min(...rNodes.map((n) => n.coords[1])) - 76);
+        maxY = Math.min(1082, Math.max(...rNodes.map((n) => n.coords[1])) + 74);
+      }
+      boxes.push({ region: r, idx, x: minX, y: minY, w: Math.max(280, maxX - minX), h: Math.max(150, maxY - minY) });
+    });
+
+    // Ensure non-overlapping vertical separation between adjacent regions sorted by y
+    const byY = [...boxes].sort((a, b) => a.y - b.y);
+    for (let i = 1; i < byY.length; i++) {
+      const prev = byY[i - 1];
+      const cur = byY[i];
+      const overlap = (prev.y + prev.h + 20) - cur.y;
+      if (overlap > 0) {
+        const half = overlap / 2;
+        prev.h = Math.max(130, prev.h - half);
+        cur.y += half;
+        cur.h = Math.max(130, cur.h - half);
+      }
+    }
+    return boxes;
+  }
+
+  function buildOrganicLandPath(x, y, w, h, seed) {
+    const topPts = [];
+    const botPts = [];
+    const segs = Math.max(5, Math.min(9, Math.round(w / 240)));
+    const jitter = (k) => Math.sin(seed * 13.7 + k * 2.41) * 14 + Math.cos(seed * 5.3 + k * 4.1) * 6;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const px = x + t * w;
+      const edgeFade = Math.sin(t * Math.PI);
+      const dyTop = jitter(i + 1) * (0.35 + 0.65 * edgeFade);
+      const dyBot = jitter(i + 31) * (0.35 + 0.65 * edgeFade);
+      topPts.push([px, y + dyTop]);
+      botPts.push([px, y + h + dyBot]);
+    }
+    const leftMid = [x - 16 + jitter(71) * 0.4, y + h * 0.5];
+    const rightMid = [x + w + 16 + jitter(83) * 0.4, y + h * 0.5];
+    const pts = [
+      ...topPts,
+      rightMid,
+      ...botPts.reverse(),
+      leftMid,
+    ];
+    return `M ${pts.map(([px, py]) => `${px.toFixed(0)},${py.toFixed(0)}`).join(' L ')} Z`;
+  }
+
+  // ============================================================================
+  // Exact Cubic Bezier Geometry (Cached)
+  // ============================================================================
+  function evalCubic(p0, p1, p2, p3, t) {
+    const mt = 1 - t, mt2 = mt * mt, t2 = t * t;
+    return {
+      x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
+      y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y,
+    };
+  }
+
+  function splitCubic(p0, p1, p2, p3, t) {
+    const lerp = (a, b) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    const a = lerp(p0, p1), b = lerp(p1, p2), c = lerp(p2, p3);
+    const d = lerp(a, b), e = lerp(b, c);
+    const f = lerp(d, e);
+    return { left: [p0, a, d, f], right: [f, e, c, p3] };
+  }
+
+  function trimBezier(p0, p1, p2, p3, startPad, endPad) {
+    let lo = 0.5, hi = 1.0;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) * 0.5;
+      const pt = evalCubic(p0, p1, p2, p3, mid);
+      if (Math.hypot(pt.x - p3.x, pt.y - p3.y) > endPad) lo = mid;
+      else hi = mid;
+    }
+    const [a0, a1, a2, a3] = splitCubic(p0, p1, p2, p3, (lo + hi) * 0.5).left;
+
+    let slo = 0.0, shi = 0.4;
+    for (let i = 0; i < 12; i++) {
+      const mid = (slo + shi) * 0.5;
+      const pt = evalCubic(a0, a1, a2, a3, mid);
+      if (Math.hypot(pt.x - a0.x, pt.y - a0.y) < startPad) slo = mid;
+      else shi = mid;
+    }
+    const [q0, q1, q2, q3] = splitCubic(a0, a1, a2, a3, (slo + shi) * 0.5).right;
+
+    let tx = q3.x - q2.x, ty = q3.y - q2.y;
+    const len = Math.hypot(tx, ty) || 1;
+    const midPt = evalCubic(q0, q1, q2, q3, 0.5);
+    const d = `M ${q0.x.toFixed(1)} ${q0.y.toFixed(1)} C ${q1.x.toFixed(1)} ${q1.y.toFixed(1)}, ${q2.x.toFixed(1)} ${q2.y.toFixed(1)}, ${q3.x.toFixed(1)} ${q3.y.toFixed(1)}`;
+    return { d, tip: q3, tx: tx / len, ty: ty / len, midPt };
+  }
+
+  function routeEdgeCached(srcId, dstId, p0, p3, startPad, endPad) {
+    const key = `${state.edition}|${srcId}|${dstId}|${startPad}|${endPad}`;
+    const hit = edgeGeoCache.get(key);
+    if (hit) return hit;
+    const dx = p3.x - p0.x, dy = p3.y - p0.y;
+    let res;
+    if (state.edition === 'plate') {
+      const cOff = Math.max(46, Math.abs(dx) * 0.46);
+      const dir = dx >= 0 ? 1 : -1;
+      res = trimBezier(p0, { x: p0.x + dir * cOff, y: p0.y }, { x: p3.x - dir * cOff, y: p3.y }, p3, startPad, endPad);
+    } else {
+      const bend = Math.min(42, Math.hypot(dx, dy) * 0.14);
+      const p1 = { x: p0.x + dx * 0.42, y: p0.y + dy * 0.14 - bend * 0.45 };
+      const p2 = { x: p3.x - dx * 0.42, y: p3.y - dy * 0.14 - bend * 0.45 };
+      res = trimBezier(p0, p1, p2, p3, startPad, endPad);
+    }
+    edgeGeoCache.set(key, res);
+    return res;
+  }
+
+  function makeArrowhead(tip, tx, ty, size, fill, opacity) {
+    const backX = tip.x - tx * size, backY = tip.y - ty * size;
+    const notchX = tip.x - tx * (size * 0.72), notchY = tip.y - ty * (size * 0.72);
+    const nx = -ty, ny = tx, hw = size * 0.42;
+    const lx = backX + nx * hw, ly = backY + ny * hw;
+    const rx = backX - nx * hw, ry = backY - ny * hw;
+    return el('polygon', {
+      class: 'route-arrow',
+      points: `${tip.x.toFixed(2)},${tip.y.toFixed(2)} ${lx.toFixed(2)},${ly.toFixed(2)} ${notchX.toFixed(2)},${notchY.toFixed(2)} ${rx.toFixed(2)},${ry.toFixed(2)}`,
+      fill, 'fill-opacity': opacity,
+    });
+  }
+
+  // ============================================================================
+  // Dual Curated Print Editions: Atlas & Plate (Dynamic 2..6 Regions)
+  // ============================================================================
+  function renderEditionStage() {
+    backdropLayer.innerHTML = '';
+    regionsLayer.innerHTML = '';
+    ornamentsLayer.innerHTML = '';
+    const boxes = computeRegionBoxes();
+    if (state.edition === 'plate') renderPlateStage(boxes);
+    else renderAntiqueStage(boxes);
+  }
+
+  function metaStatsLine() {
+    const parts = [`${state.nodes.length} CONCEPTS`];
+    if (state.figures.length) parts.push(`${state.figures.length} FIGURES`);
+    parts.push(`${state.chapters.length} CHAPTERS`);
+    return parts.join(' · ');
+  }
+
+  function renderAntiqueStage(boxes) {
+    backdropLayer.appendChild(el('rect', { x: -400, y: -400, width: 3000, height: 1980, fill: 'url(#ocean-wash)' }));
+
+    const cx = 252, cy = 735, r = 44;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      backdropLayer.appendChild(el('line', {
+        x1: cx, y1: cy, x2: cx + Math.cos(a) * 2600, y2: cy + Math.sin(a) * 2600,
+        stroke: '#7d6649', 'stroke-opacity': 0.11, 'stroke-width': 0.65,
+      }));
+    }
+
+    const x0 = 28, y0 = 24, w = 2144, h = 1132, band = 8;
+    backdropLayer.appendChild(el('rect', { x: x0, y: y0, width: w, height: h, fill: 'none', stroke: '#3a2b1d', 'stroke-width': 1.6 }));
+    backdropLayer.appendChild(el('rect', { x: x0 + band, y: y0 + band, width: w - band * 2, height: h - band * 2, fill: 'none', stroke: '#3a2b1d', 'stroke-width': 0.9 }));
+    for (let x = x0 + band, i = 0; x < x0 + w - band; x += 110, i++) {
+      const cw = Math.min(110, x0 + w - band - x);
+      if (i % 2 === 0) {
+        backdropLayer.appendChild(el('rect', { x, y: y0 + 1, width: cw, height: band - 2, fill: '#4a3928', 'fill-opacity': 0.65 }));
+        backdropLayer.appendChild(el('rect', { x, y: y0 + h - band + 1, width: cw, height: band - 2, fill: '#4a3928', 'fill-opacity': 0.65 }));
+      }
+    }
+    for (let y = y0 + band, i = 0; y < y0 + h - band; y += 90, i++) {
+      const ch = Math.min(90, y0 + h - band - y);
+      if (i % 2 === 0) {
+        backdropLayer.appendChild(el('rect', { x: x0 + 1, y, width: band - 2, height: ch, fill: '#4a3928', 'fill-opacity': 0.65 }));
+        backdropLayer.appendChild(el('rect', { x: x0 + w - band + 1, y, width: band - 2, height: ch, fill: '#4a3928', 'fill-opacity': 0.65 }));
+      }
+    }
+
+    for (const b of boxes) {
+      const d = buildOrganicLandPath(b.x, b.y, b.w, b.h, b.idx + 1);
+      const rg = el('g', { class: 'realm-group', 'data-realm': b.region.id });
+      rg.appendChild(el('path', { class: 'coast-halo', d }));
+      rg.appendChild(el('path', { class: `landmass land-${b.idx % 6}`, d }));
+      rg.appendChild(el('path', { class: 'land-stipple', d }));
+      const label = (b.region.latin_title || b.region.title || '').toUpperCase();
+      rg.appendChild(el('text', { class: 'realm-title', x: b.x + b.w * 0.5, y: b.y + 28 }, label));
+      regionsLayer.appendChild(rg);
+    }
+
+    // Compass rose (only draw if bottom-left ocean is unobstructed by nodes)
+    const cg = el('g', { transform: `translate(${cx}, ${cy})` });
+    cg.appendChild(el('circle', { r, fill: '#f3ead5', 'fill-opacity': 0.78, stroke: '#4a3928', 'stroke-width': 1 }));
+    cg.appendChild(el('circle', { r: r - 5, fill: 'none', stroke: '#8c6d46', 'stroke-width': 0.7, 'stroke-dasharray': '2 3' }));
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const len = i % 2 === 0 ? r * 0.9 : r * 0.56, side = r * 0.13;
+      const px = Math.sin(a) * len, py = -Math.cos(a) * len;
+      const lx = Math.sin(a - Math.PI / 2) * side, ly = -Math.cos(a - Math.PI / 2) * side;
+      const rx = Math.sin(a + Math.PI / 2) * side, ry = -Math.cos(a + Math.PI / 2) * side;
+      cg.appendChild(el('polygon', { points: `0,0 ${lx},${ly} ${px},${py}`, fill: i === 0 ? '#9e2a2b' : '#3d2e1f', stroke: '#241b13', 'stroke-width': 0.45 }));
+      cg.appendChild(el('polygon', { points: `0,0 ${px},${py} ${rx},${ry}`, fill: '#faf5e8', stroke: '#241b13', 'stroke-width': 0.45 }));
+    }
+    cg.appendChild(el('circle', { r: 3, fill: '#a17428', stroke: '#241b13', 'stroke-width': 0.7 }));
+    cg.appendChild(el('text', { x: 0, y: -r - 7, 'text-anchor': 'middle', fill: '#9e2a2b', 'font-family': 'Cinzel, serif', 'font-size': 12, 'font-weight': 700 }, 'N'));
+    ornamentsLayer.appendChild(cg);
+
+    // Dynamic Cartouche
+    const ct = el('g', { transform: 'translate(64, 886)' });
+    ct.appendChild(el('rect', { x: 0, y: 0, width: 380, height: 170, fill: '#f3ead5', 'fill-opacity': 0.93, stroke: '#4a3928', 'stroke-width': 1.5 }));
+    ct.appendChild(el('rect', { x: 6, y: 6, width: 368, height: 158, fill: 'none', stroke: '#8c6d46', 'stroke-width': 0.85 }));
+    ct.appendChild(el('text', { x: 190, y: 40, 'text-anchor': 'middle', class: 'cart-latin' }, 'TABULA · ATLAS EDITION'));
+    ct.appendChild(el('line', { x1: 78, y1: 52, x2: 302, y2: 52, stroke: '#8c6d46', 'stroke-width': 0.8 }));
+    ct.appendChild(el('text', { x: 190, y: 82, 'text-anchor': 'middle', class: 'cart-title' }, state.meta.title));
+    ct.appendChild(el('text', { x: 190, y: 106, 'text-anchor': 'middle', class: 'cart-sub' }, `Reading Atlas · ${state.meta.author}`));
+    ct.appendChild(el('text', { x: 190, y: 132, 'text-anchor': 'middle', class: 'cart-meta' }, metaStatsLine()));
+    ct.appendChild(el('text', { x: 190, y: 151, 'text-anchor': 'middle', class: 'cart-hint' }, 'Press ⌘K to search · Press ? for shortcuts'));
+    ornamentsLayer.appendChild(ct);
+  }
+
+  function renderPlateStage(boxes) {
+    backdropLayer.appendChild(el('rect', { x: -400, y: -400, width: 3000, height: 1980, fill: '#f1efe6' }));
+    backdropLayer.appendChild(el('rect', { x: 34, y: 28, width: 2132, height: 1124, fill: 'none', stroke: '#1d1d1b', 'stroke-width': 1.4 }));
+    backdropLayer.appendChild(el('rect', { x: 40, y: 34, width: 2120, height: 1112, fill: 'none', stroke: '#1d1d1b', 'stroke-width': 0.55 }));
+    backdropLayer.appendChild(el('text', {
+      x: 1100, y: 58, 'text-anchor': 'middle',
+      'font-family': 'Cinzel, serif', 'font-size': 11, 'letter-spacing': 4.5, fill: '#43423c',
+    }, `TABULA · ${(state.meta.title || '').toUpperCase()} · ENGRAVING PLATES`));
+
+    for (const b of boxes) {
+      const roman = `PLATE ${PLATE_ROMAN[b.idx] || (b.idx + 1)}`;
+      const tint = PLATE_TINTS[b.idx % PLATE_TINTS.length];
+      const rg = el('g', { class: 'realm-group', 'data-realm': b.region.id });
+      rg.appendChild(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: tint, 'fill-opacity': 0.34 }));
+      rg.appendChild(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'url(#plate-hatch)' }));
+      rg.appendChild(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#1d1d1b', 'stroke-width': 1.0 }));
+      rg.appendChild(el('rect', { x: b.x + 4, y: b.y + 4, width: b.w - 8, height: b.h - 8, fill: 'none', stroke: '#1d1d1b', 'stroke-width': 0.45, 'stroke-opacity': 0.5 }));
+      rg.appendChild(el('text', { x: b.x + 18, y: b.y + 24, class: 'plate-head' }, roman));
+      rg.appendChild(el('text', { x: b.x + 106, y: b.y + 24, class: 'plate-sub' }, b.region.title));
+      regionsLayer.appendChild(rg);
+    }
+
+    const ct = el('g', { transform: 'translate(74, 868)' });
+    ct.appendChild(el('rect', { x: 0, y: 0, width: 392, height: 196, fill: '#f4f2ea', stroke: '#1d1d1b', 'stroke-width': 1.3 }));
+    ct.appendChild(el('rect', { x: 5, y: 5, width: 382, height: 186, fill: 'none', stroke: '#1d1d1b', 'stroke-width': 0.55 }));
+    ct.appendChild(el('text', { x: 196, y: 38, 'text-anchor': 'middle', 'font-family': 'Cinzel, serif', 'font-size': 11, 'letter-spacing': 3, fill: '#43423c' }, 'TABULA · PLATE EDITION'));
+    ct.appendChild(el('line', { x1: 64, y1: 50, x2: 328, y2: 50, stroke: '#1d1d1b', 'stroke-width': 0.6 }));
+    ct.appendChild(el('text', { x: 196, y: 86, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-size': 26, 'font-weight': 700, fill: '#1d1d1b' }, state.meta.title));
+    ct.appendChild(el('text', { x: 196, y: 112, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#43423c' }, state.meta.author));
+    ct.appendChild(el('text', { x: 196, y: 142, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#6d6b61' }, metaStatsLine()));
+    ct.appendChild(el('text', { x: 196, y: 168, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 12.5, fill: '#8f2822' }, 'Press ⌘K to search · Press ? for shortcuts'));
+    ornamentsLayer.appendChild(ct);
+  }
+
+  // ============================================================================
+  // Graph Traversal & Unified Visual Resolver (4 Modes Only)
+  // ============================================================================
+  function getDirect(nodeId) {
+    const out = state.edgesOut.get(nodeId) || [];
+    const inc = state.edgesIn.get(nodeId) || [];
+    const down = out
+      .map((e) => ({ node: state.nodeMap.get(e.to), relation: e.relation, strength: e.strength }))
+      .filter((x) => x.node);
+    const up = inc
+      .map((e) => ({ node: state.nodeMap.get(e.from), relation: e.relation, strength: e.strength }))
+      .filter((x) => x.node);
+    return { up, down };
+  }
+
+  function computeLineage(nodeId) {
+    const directUp = new Set(), directDown = new Set();
+    const allUp = new Set(), allDown = new Set();
+    const upEdges = new Set(), downEdges = new Set();
+    if (!nodeId || !state.nodeMap.has(nodeId)) {
+      return { directUp, directDown, allUp, allDown, upEdges, downEdges };
+    }
+    const { up, down } = getDirect(nodeId);
+    for (const item of up) {
+      directUp.add(item.node.id); allUp.add(item.node.id);
+      upEdges.add(`${item.node.id}->${nodeId}`);
+    }
+    for (const item of down) {
+      directDown.add(item.node.id); allDown.add(item.node.id);
+      downEdges.add(`${nodeId}->${item.node.id}`);
+    }
+    if (state.deepLineage) {
+      const qUp = [...directUp];
+      while (qUp.length) {
+        const id = qUp.shift();
+        for (const item of getDirect(id).up) {
+          upEdges.add(`${item.node.id}->${id}`);
+          if (!allUp.has(item.node.id)) { allUp.add(item.node.id); qUp.push(item.node.id); }
+        }
+      }
+      const qDown = [...directDown];
+      while (qDown.length) {
+        const id = qDown.shift();
+        for (const item of getDirect(id).down) {
+          downEdges.add(`${id}->${item.node.id}`);
+          if (!allDown.has(item.node.id)) { allDown.add(item.node.id); qDown.push(item.node.id); }
+        }
+      }
+    }
+    return { directUp, directDown, allUp, allDown, upEdges, downEdges };
+  }
+
+  function resolveVisualContext() {
+    const m = state.mode;
+    if (m.type === 'concept') {
+      return { kind: 'concept', focusId: m.id, lin: computeLineage(m.id) };
+    }
+    if (m.type === 'chapter') {
+      const ch = state.chapMap.get(m.id);
+      const primary = new Set(ch ? ch.primary_node_ids || [] : []);
+      const referenced = new Set((ch ? ch.referenced_node_ids || [] : []).filter((id) => !primary.has(id)));
+      return { kind: 'chapter', primary, referenced };
+    }
+    if (m.type === 'figure') {
+      const set = new Set(state.nodes.filter((n) => (n.figure_ids || []).includes(m.id)).map((n) => n.id));
+      return { kind: 'figure', set };
+    }
+    if (state.hoveredId && state.nodeMap.has(state.hoveredId)) {
+      return { kind: 'hover', focusId: state.hoveredId, lin: computeLineage(state.hoveredId) };
+    }
+    return { kind: 'overview' };
+  }
+
+  // ============================================================================
+  // Render Edges & Nodes (Strict 1-Symbol = 1-Meaning)
+  // ============================================================================
+  function renderEdges(ctx) {
+    edgesLayer.innerHTML = '';
+    const pal = EDITION_PALETTE[state.edition];
+
+    for (const edge of state.edges) {
+      const src = state.nodeMap.get(edge.from);
+      const dst = state.nodeMap.get(edge.to);
+      if (!src || !dst) continue;
+
+      const isStrong = edge.strength === 'strong';
+      const p0 = { x: src.coords[0], y: src.coords[1] };
+      const p3 = { x: dst.coords[0], y: dst.coords[1] };
+      const isBigDst = (ctx.kind === 'concept' && dst.id === ctx.focusId) || (ctx.kind === 'chapter' && ctx.primary.has(dst.id));
+      const isBigSrc = (ctx.kind === 'concept' && src.id === ctx.focusId) || (ctx.kind === 'chapter' && ctx.primary.has(src.id));
+      const routed = routeEdgeCached(src.id, dst.id, p0, p3, isBigSrc ? 10.5 : 8.5, isBigDst ? 12.5 : 10);
+      const edgeKey = `${src.id}->${dst.id}`;
+
+      let stroke = pal.neutral;
+      let strokeW = isStrong ? 1.4 : 0.85;
+      let opacity = isStrong ? 0.46 : 0.28;
+      let dash = isStrong ? '' : '3.5 3.5';
+      let arrowSize = isStrong ? 8.0 : 6.2;
+      let showArrow = true;
+
+      if (ctx.kind === 'concept' || ctx.kind === 'hover') {
+        const isDirectUp = dst.id === ctx.focusId && ctx.lin.directUp.has(src.id);
+        const isDirectDown = src.id === ctx.focusId && ctx.lin.directDown.has(dst.id);
+        const isUpChain = ctx.lin.upEdges.has(edgeKey);
+        const isDownChain = ctx.lin.downEdges.has(edgeKey);
+        if (isDirectUp) {
+          stroke = pal.up;
+          strokeW = isStrong ? 2.4 : 1.45;
+          opacity = isStrong ? 0.96 : 0.84;
+          arrowSize = isStrong ? 10.0 : 7.8;
+        } else if (isDirectDown) {
+          stroke = pal.down;
+          strokeW = isStrong ? 2.4 : 1.45;
+          opacity = isStrong ? 0.96 : 0.84;
+          arrowSize = isStrong ? 10.0 : 7.8;
+        } else if (isUpChain) {
+          stroke = pal.up; opacity = 0.44;
+        } else if (isDownChain) {
+          stroke = pal.down; opacity = 0.44;
+        } else {
+          opacity = 0.05; showArrow = false;
+        }
+      } else if (ctx.kind === 'chapter') {
+        const sIn = ctx.primary.has(src.id) || ctx.referenced.has(src.id);
+        const dIn = ctx.primary.has(dst.id) || ctx.referenced.has(dst.id);
+        if (ctx.primary.has(src.id) && ctx.primary.has(dst.id)) {
+          stroke = pal.down; strokeW = isStrong ? 2.0 : 1.3; opacity = 0.86; arrowSize = 8.2;
+        } else if (sIn && dIn) {
+          stroke = pal.amber; strokeW = 1.15; opacity = 0.58; arrowSize = 6.8;
+        } else {
+          opacity = 0.05; showArrow = false;
+        }
+      } else if (ctx.kind === 'figure') {
+        if (ctx.set.has(src.id) && ctx.set.has(dst.id)) {
+          stroke = pal.foot; strokeW = isStrong ? 1.8 : 1.2; opacity = 0.78; arrowSize = 7.8;
+        } else {
+          opacity = 0.05; showArrow = false;
+        }
+      } else {
+        const lensMatch = state.lens === 'all' || src.region_id === state.lens || dst.region_id === state.lens;
+        if (!lensMatch) { opacity = 0.06; showArrow = false; }
+      }
+
+      const path = el('path', { d: routed.d, class: 'route-line', stroke, 'stroke-width': strokeW, 'stroke-opacity': opacity });
+      if (dash) path.setAttribute('stroke-dasharray', dash);
+      edgesLayer.appendChild(path);
+
+      if (showArrow) {
+        edgesLayer.appendChild(makeArrowhead(routed.tip, routed.tx, routed.ty, arrowSize, stroke, opacity));
+      }
+
+      const hit = el('path', { d: routed.d, fill: 'none', stroke: 'transparent', 'stroke-width': 12, cursor: 'pointer' });
+      hit.addEventListener('mouseenter', () => {
+        showRouteTooltip(routed.midPt.x, routed.midPt.y, `${STRENGTH_LABEL[edge.strength]} · ${edge.relation}`);
+      });
+      hit.addEventListener('mouseleave', () => {
+        document.getElementById('edge-tooltip').style.display = 'none';
+      });
+      edgesLayer.appendChild(hit);
+    }
+  }
+
+  function showRouteTooltip(x, y, text) {
+    const tip = document.getElementById('edge-tooltip');
+    tip.innerHTML = '';
+    const cjkLen = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    const estW = Math.max(160, (text.length - cjkLen) * 7.2 + cjkLen * 13.5 + 28);
+    const paperHi = getComputedStyle(document.body).getPropertyValue('--paper-hi').trim() || '#faf5e8';
+    const ink = getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#241b13';
+    tip.appendChild(el('rect', {
+      x: x - estW / 2, y: y - 15, width: estW, height: 27,
+      fill: paperHi, stroke: ink, 'stroke-width': 0.9,
+    }));
+    tip.appendChild(el('text', {
+      x, y: y + 2.5, 'text-anchor': 'middle', fill: ink,
+      'font-family': 'var(--font-serif)', 'font-size': 12.5, 'font-weight': 600,
+    }, text));
+    tip.style.display = 'block';
+  }
+
+  function renderNodes(ctx) {
+    nodesLayer.innerHTML = '';
+    const pal = EDITION_PALETTE[state.edition];
+
+    for (const n of state.nodes) {
+      const isRead = state.readIds.has(n.id);
+      let isSelected = false, isChapPrimary = false, isChapReferenced = false, isFootprint = false;
+      let isUp = false, isDown = false, dim = false;
+
+      if (ctx.kind === 'concept' || ctx.kind === 'hover') {
+        isSelected = n.id === ctx.focusId;
+        isUp = ctx.lin.allUp.has(n.id);
+        isDown = ctx.lin.allDown.has(n.id);
+        dim = !isSelected && !isUp && !isDown;
+      } else if (ctx.kind === 'chapter') {
+        isChapPrimary = ctx.primary.has(n.id);
+        isChapReferenced = ctx.referenced.has(n.id);
+        dim = !isChapPrimary && !isChapReferenced;
+      } else if (ctx.kind === 'figure') {
+        isFootprint = ctx.set.has(n.id);
+        dim = !isFootprint;
+      } else {
+        dim = state.lens !== 'all' && n.region_id !== state.lens;
+      }
+
+      const g = el('g', {
+        class: [
+          'city-node',
+          dim ? 'dim' : '',
+          isSelected ? 'selected' : '',
+          isChapPrimary ? 'lib-primary' : '',
+          isChapReferenced ? 'lib-referenced' : '',
+          isFootprint ? 'footprint' : '',
+          isRead ? 'is-read' : '',
+        ].filter(Boolean).join(' '),
+        transform: `translate(${n.coords[0]}, ${n.coords[1]})`,
+      });
+
+      if (state.pulseNodeId === n.id) {
+        g.appendChild(el('circle', { class: 'arrival-pulse', r: 10 }));
+      }
+
+      // Strict 1-Symbol = 1-Meaning Outer Rings:
+      // - Crimson solid outer ring: Selected concept or Chapter Primary
+      // - Amber DASHED outer ring: Chapter Referenced ONLY (never decorative!)
+      // - Brass solid outer ring: Figure footprint
+      if (isSelected || isChapPrimary) {
+        g.appendChild(el('circle', { r: 15.5, fill: 'rgba(158, 42, 43, 0.12)', stroke: pal.down, 'stroke-width': 1.4 }));
+      } else if (isChapReferenced) {
+        g.appendChild(el('circle', { r: 14, fill: 'rgba(207, 160, 82, 0.16)', stroke: pal.amber, 'stroke-width': 1.2, 'stroke-dasharray': '3 2.5' }));
+      } else if (isFootprint) {
+        g.appendChild(el('circle', { r: 15.5, fill: 'rgba(161, 116, 40, 0.16)', stroke: pal.foot, 'stroke-width': 1.4 }));
+      }
+
+      const isNeutral = !isSelected && !isChapPrimary && !isChapReferenced && !isFootprint && !isUp && !isDown;
+      const dotR = isSelected || isChapPrimary ? 8.0 : isRead ? 7.2 : isChapReferenced ? 6.4 : 6.0;
+      const dotFill = isSelected || isChapPrimary ? pal.down
+        : isChapReferenced ? pal.refFill
+        : isFootprint ? pal.foot
+        : isUp ? pal.up
+        : isDown ? pal.down
+        : isRead ? pal.read
+        : pal.dotFill;
+      const dotStroke = isSelected || isChapPrimary || isDown ? pal.down
+        : isChapReferenced ? pal.refStroke
+        : isUp ? pal.up
+        : isRead ? pal.read
+        : pal.dotStroke;
+
+      // NO decorative dashed ring on default Plate nodes!
+      g.appendChild(el('circle', { r: dotR, fill: dotFill, stroke: dotStroke, 'stroke-width': isSelected || isChapPrimary ? 1.8 : 1.4 }));
+
+      if (isRead && !isChapReferenced) {
+        g.appendChild(el('path', {
+          d: 'M -3.1,0.2 L -0.9,2.5 L 3.4,-2.4',
+          fill: 'none',
+          stroke: '#faf5e8',
+          'stroke-width': 1.65,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'pointer-events': 'none',
+        }));
+      } else if (isNeutral) {
+        g.appendChild(el('circle', { r: 2.0, fill: state.edition === 'plate' ? '#1d1d1b' : '#3a2b1d' }));
+      }
+
+      g.appendChild(el('text', { class: 'city-label', y: 22 }, n.title));
+      // NO decorative Fig. XII prefix in Plate edition — strictly location_tag (+ ✓ if read)
+      const baseTag = n.location_tag || '';
+      g.appendChild(el('text', { class: 'city-chap', y: 34 }, isRead ? `✓ ${baseTag}`.trim() : baseTag));
+
+      g.addEventListener('mouseenter', () => {
+        if (state.mode.type === 'overview' && state.hoveredId !== n.id) {
+          state.hoveredId = n.id;
+          renderAll();
+        }
+      });
+      g.addEventListener('mouseleave', () => {
+        if (state.mode.type === 'overview' && state.hoveredId === n.id) {
+          state.hoveredId = null;
+          renderAll();
+        }
+      });
+      g.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.shiftKey) { toggleNodeRead(n.id); return; }
+        openEvent(n.id, true);
+      });
+      g.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleNodeRead(n.id);
+      });
+      nodesLayer.appendChild(g);
+    }
+  }
+
+  function renderAll() {
+    document.querySelectorAll('.realm-group').forEach((rg) => {
+      rg.classList.toggle('dim', state.mode.type === 'overview' && state.lens !== 'all' && rg.dataset.realm !== state.lens);
+    });
+    const ctx = resolveVisualContext();
+    renderEdges(ctx);
+    renderNodes(ctx);
+    updateReadProgress();
+  }
+
+  function updateReadProgress() {
+    const elCnt = document.getElementById('read-count');
+    if (elCnt) elCnt.textContent = `${state.readIds.size} / ${state.nodes.length}`;
+  }
+
+  function setEdition(ed) {
+    if (!VALID_EDITIONS.has(ed)) return;
+    state.edition = ed;
+    document.body.dataset.edition = ed;
+    document.querySelectorAll('.ed-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.edition === ed);
+    });
+    const url = new URL(window.location.href);
+    if (ed === 'antique') url.searchParams.delete('edition');
+    else url.searchParams.set('edition', ed);
+    history.replaceState(null, '', url.toString());
+    renderEditionStage();
+    renderAll();
+  }
+
+  // ============================================================================
+  // Keyboard-Only Reading Trail (Alt+← / Alt+→ / [ / ])
+  // ============================================================================
+  function pushTrail(entry) {
+    const cur = state.trail[state.trailIdx];
+    if (cur && cur.type === entry.type && cur.id === entry.id) return;
+    state.trail = state.trail.slice(0, state.trailIdx + 1);
+    state.trail.push(entry);
+    state.trailIdx = state.trail.length - 1;
+  }
+
+  function navigateTrail(delta) {
+    const nextIdx = state.trailIdx + delta;
+    if (nextIdx < 0 || nextIdx >= state.trail.length) return;
+    state.trailIdx = nextIdx;
+    const item = state.trail[nextIdx];
+    if (item.type === 'event') openEvent(item.id, true, false);
+    else if (item.type === 'figure') openFigure(item.id, false);
+    else if (item.type === 'chapter') openChapterItem(item.id, false);
+  }
+
+  // ============================================================================
+  // Accordion Helpers (Default Collapsed)
+  // ============================================================================
+  function setAccordionState(sectionId, btnId, isOpen) {
+    const sec = document.getElementById(sectionId);
+    const btn = document.getElementById(btnId);
+    if (!sec || !btn) return;
+    sec.classList.toggle('is-open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function collapseAllConceptAccordions() {
+    setAccordionState('ev-up-wrap', 'acc-btn-up', false);
+    setAccordionState('ev-down-wrap', 'acc-btn-down', false);
+    setAccordionState('ev-chap-wrap', 'acc-btn-chap', false);
+  }
+
+  [
+    ['ev-up-wrap', 'acc-btn-up'],
+    ['ev-down-wrap', 'acc-btn-down'],
+    ['ev-chap-wrap', 'acc-btn-chap'],
+  ].forEach(([secId, btnId]) => {
+    document.getElementById(btnId).addEventListener('click', () => {
+      const sec = document.getElementById(secId);
+      setAccordionState(secId, btnId, !sec.classList.contains('is-open'));
+    });
+  });
+
+  // ============================================================================
+  // Prose, Portraits & Folio Views
+  // ============================================================================
+  function renderProse(md) {
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const inline = (s) =>
+      esc(s)
+        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\$10\^\{25\}\$/g, '10<sup>25</sup>');
+    return (md || '').trim().split(/\n\s*\n/).map((p) => `<p>${inline(p.replace(/\n/g, ' '))}</p>`).join('');
+  }
+
+  function figureInitials(name) {
+    const raw = (name || '?').trim();
+    const paren = raw.match(/\(([^)]+)\)/);
+    if (paren) {
+      const words = paren[1].trim().split(/\s+/).filter(Boolean);
+      if (words.length >= 2) return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    }
+    return raw.replace(/[()]/g, '').trim().slice(0, 2).toUpperCase();
+  }
+
+  function portraitHtml(fig, cls) {
+    const initials = figureInitials(fig.name);
+    if (fig.portrait) {
+      return `<img class="${cls}" src="${fig.portrait}" alt="${fig.name}" onerror="this.outerHTML='<span class=\\'${cls}\\'>${initials}</span>'" />`;
+    }
+    return `<span class="${cls}">${initials}</span>`;
+  }
+
+  function makeFigureChip(fig) {
+    const btn = document.createElement('button');
+    btn.className = 'p-chip';
+    btn.innerHTML = `${portraitHtml(fig, 'p-av')}<span><span class="p-chip-name">${fig.name}</span><span class="p-chip-yr">${fig.summary_role || ''}</span></span>`;
+    btn.addEventListener('click', () => openFigure(fig.id));
+    return btn;
+  }
+
+  function makeLeanRow({ title, tagMeta, tagText, tagClass, subtitle, isRead, onClick }) {
+    const b = document.createElement('button');
+    b.className = 'lean-row';
+    b.innerHTML = `
+      <div class="lr-top">
+        <span class="lr-left">
+          ${isRead ? '<i class="lr-read-badge" title="Read">✓</i>' : ''}
+          <span class="lr-title">${title}</span>
+          ${tagMeta ? `<span class="lr-yr">${tagMeta}</span>` : ''}
+        </span>
+        ${tagText ? `<span class="lr-tag ${tagClass || ''}">${tagText}</span>` : ''}
+      </div>
+      ${subtitle ? `<div class="lr-rel">${subtitle}</div>` : ''}
+    `;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function showFolioView(viewId) {
+    ['view-event', 'view-people-dir', 'view-person', 'view-chapters-dir', 'view-chap-item'].forEach((id) => {
+      document.getElementById(id).classList.toggle('hidden', id !== viewId);
+    });
+    document.getElementById('btn-chapters').classList.toggle('is-active', viewId === 'view-chapters-dir' || viewId === 'view-chap-item');
+    document.getElementById('btn-people').classList.toggle('is-active', viewId === 'view-people-dir' || viewId === 'view-person');
+    folio.classList.remove('hidden');
+    document.body.classList.add('folio-open');
+    applyFolioWidth(state.folioW);
+  }
+
+  function closeFolio() {
+    folio.classList.add('hidden');
+    document.body.classList.remove('folio-open');
+    document.getElementById('btn-chapters').classList.remove('is-active');
+    document.getElementById('btn-people').classList.remove('is-active');
+    state.pulseNodeId = null;
+    setMode({ type: 'overview' });
+    applyFolioWidth(state.folioW);
+    applyCamera();
+    renderAll();
+  }
+
+  function syncReadIcon(id) {
+    const btn = document.getElementById('btn-mark-read');
+    if (!btn) return;
+    const isRead = state.readIds.has(id);
+    btn.classList.toggle('is-read', isRead);
+    btn.title = isRead ? 'Marked as read · Click to undo (M)' : 'Mark as read (M · or Right-click node on map)';
+  }
+
+  function toggleNodeRead(id) {
+    if (!id) return;
+    if (state.readIds.has(id)) state.readIds.delete(id);
+    else state.readIds.add(id);
+    try { localStorage.setItem(state.readStorageKey, JSON.stringify([...state.readIds])); } catch (_) {}
+    if (state.mode.type === 'concept' && state.mode.id === id) syncReadIcon(id);
+    renderAll();
+  }
+
+  function toggleCurrentRead() {
+    if (state.mode.type !== 'concept') return;
+    toggleNodeRead(state.mode.id);
+  }
+
+  function openEvent(id, centerOnMap = false, recordTrail = true) {
+    const n = state.nodeMap.get(id);
+    if (!n) return;
+    setMode({ type: 'concept', id });
+    state.pulseNodeId = id;
+    if (recordTrail) pushTrail({ type: 'event', id });
+
+    document.getElementById('ev-chap').textContent = n.location_tag || '';
+    document.getElementById('ev-realm').textContent = regionTitle(n.region_id);
+    document.getElementById('ev-verified').classList.toggle('hidden', !(n.excerpt && n.excerpt.verified));
+    document.getElementById('ev-title').textContent = n.title;
+    syncReadIcon(id);
+
+    const pBlock = document.getElementById('ev-people-block');
+    const pWrap = document.getElementById('ev-people');
+    pWrap.innerHTML = '';
+    const linkedFigs = (n.figure_ids || []).map((fid) => state.figureMap.get(fid)).filter(Boolean);
+    pBlock.classList.toggle('hidden', linkedFigs.length === 0);
+    linkedFigs.forEach((f) => pWrap.appendChild(makeFigureChip(f)));
+
+    const pqWrap = document.getElementById('ev-quote-wrap');
+    if (n.excerpt && n.excerpt.text) {
+      pqWrap.classList.remove('hidden');
+      document.getElementById('ev-quote-text').textContent = `“${n.excerpt.text}”`;
+      const parts = [n.excerpt.attribution, n.excerpt.location].filter(Boolean);
+      document.getElementById('ev-quote-attr').textContent = `— ${parts.join(' · ')}`;
+    } else {
+      pqWrap.classList.add('hidden');
+    }
+
+    document.getElementById('ev-story').innerHTML = renderProse(n.content_md);
+
+    // Default-collapsed accordions with exact counts
+    collapseAllConceptAccordions();
+
+    const { up, down } = getDirect(id);
+    const strengthRank = (s) => (s === 'strong' ? 2 : 1);
+
+    const upWrap = document.getElementById('ev-up-wrap');
+    const upList = document.getElementById('ev-up-list');
+    upList.innerHTML = '';
+    upWrap.style.display = up.length ? 'block' : 'none';
+    document.getElementById('ev-up-cnt').textContent = `(${up.length})`;
+    up.sort((a, b) => strengthRank(b.strength) - strengthRank(a.strength)).forEach((item) => {
+      upList.appendChild(makeLeanRow({
+        title: item.node.title,
+        tagMeta: item.node.location_tag,
+        tagText: STRENGTH_LABEL[item.strength],
+        tagClass: item.strength,
+        subtitle: item.relation,
+        isRead: state.readIds.has(item.node.id),
+        onClick: () => openEvent(item.node.id, true),
+      }));
+    });
+
+    const downWrap = document.getElementById('ev-down-wrap');
+    const downList = document.getElementById('ev-down-list');
+    downList.innerHTML = '';
+    downWrap.style.display = down.length ? 'block' : 'none';
+    document.getElementById('ev-down-cnt').textContent = `(${down.length})`;
+    down.sort((a, b) => strengthRank(b.strength) - strengthRank(a.strength)).forEach((item) => {
+      downList.appendChild(makeLeanRow({
+        title: item.node.title,
+        tagMeta: item.node.location_tag,
+        tagText: STRENGTH_LABEL[item.strength],
+        tagClass: item.strength,
+        subtitle: item.relation,
+        isRead: state.readIds.has(item.node.id),
+        onClick: () => openEvent(item.node.id, true),
+      }));
+    });
+
+    const cWrap = document.getElementById('ev-chap-wrap');
+    const cList = document.getElementById('ev-chap-list');
+    cList.innerHTML = '';
+    const covering = [];
+    for (const ch of state.chapters) {
+      if ((ch.primary_node_ids || []).includes(id)) covering.push({ ch, level: 'primary' });
+      else if ((ch.referenced_node_ids || []).includes(id)) covering.push({ ch, level: 'referenced' });
+    }
+    cWrap.style.display = covering.length ? 'block' : 'none';
+    document.getElementById('ev-chap-cnt').textContent = `(${covering.length})`;
+    covering.forEach(({ ch, level }) => {
+      const card = document.createElement('button');
+      card.className = `biblio-row ${level === 'primary' ? 'is-primary' : ''}`;
+      card.innerHTML = `
+        <div class="br-top">
+          <span class="br-title">${ch.label}: ${ch.title}</span>
+          <span class="br-tag ${level}">${level === 'primary' ? 'Primary' : 'Referenced'}</span>
+        </div>
+        <div class="br-meta">${ch.subtitle || ''}</div>
+      `;
+      card.addEventListener('click', () => openChapterItem(ch.id));
+      cList.appendChild(card);
+    });
+
+    showFolioView('view-event');
+    document.querySelector('#view-event .folio-scroll').scrollTop = 0;
+    if (centerOnMap) panToCoords(n.coords[0], n.coords[1], true);
+    renderAll();
+    setTimeout(() => { if (state.pulseNodeId === id) state.pulseNodeId = null; }, 900);
+  }
+
+  function openFiguresDir(query = '') {
+    setMode({ type: 'overview' });
+    const grid = document.getElementById('people-grid');
+    grid.innerHTML = '';
+    const q = query.trim().toLowerCase();
+    for (const f of state.figures) {
+      const hay = `${f.name} ${f.role} ${f.summary_role || ''}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const relCount = state.nodes.filter((n) => (n.figure_ids || []).includes(f.id)).length;
+      const card = document.createElement('button');
+      card.className = 'p-card';
+      card.innerHTML = `
+        <div class="pc-top">
+          ${portraitHtml(f, 'pc-img')}
+          <div>
+            <div class="pc-name">${f.name}</div>
+            <div class="pc-yrs">${f.summary_role || ''}</div>
+          </div>
+        </div>
+        <div class="pc-role">${f.role || ''}</div>
+        <div class="pc-cnt">${relCount} concept${relCount === 1 ? '' : 's'}</div>
+      `;
+      card.addEventListener('click', () => openFigure(f.id));
+      grid.appendChild(card);
+    }
+    showFolioView('view-people-dir');
+    renderAll();
+  }
+
+  function openFigure(figureId, recordTrail = true) {
+    const f = state.figureMap.get(figureId);
+    if (!f) return;
+    setMode({ type: 'figure', id: figureId });
+    if (recordTrail) pushTrail({ type: 'figure', id: figureId });
+
+    const initials = figureInitials(f.name);
+    document.getElementById('p-portrait').innerHTML = f.portrait
+      ? `<img src="${f.portrait}" alt="${f.name}" onerror="this.parentElement.textContent='${initials}'" />`
+      : initials;
+    document.getElementById('p-part').textContent = f.summary_role || '';
+    document.getElementById('p-name').textContent = f.name;
+    document.getElementById('p-stance').textContent = f.role || '';
+    document.getElementById('p-bio').innerHTML = renderProse(f.bio_md);
+
+    const related = state.nodes.filter((n) => (n.figure_ids || []).includes(f.id));
+    const relatedSet = new Set(related.map((n) => n.id));
+
+    // Derive appearing chapters dynamically from chapters + figure's nodes (single source of truth)
+    const appearingChaps = state.chapters.filter((ch) =>
+      (ch.primary_node_ids || []).some((nid) => relatedSet.has(nid)) ||
+      (ch.referenced_node_ids || []).some((nid) => relatedSet.has(nid))
+    );
+    const chapStrip = document.getElementById('p-chapters-strip');
+    const chapEl = document.getElementById('p-chapters');
+    chapEl.innerHTML = '';
+    chapStrip.classList.toggle('hidden', appearingChaps.length === 0);
+    for (const ch of appearingChaps) {
+      const b = document.createElement('button');
+      b.className = 'lab-pill';
+      b.textContent = ch.label;
+      b.addEventListener('click', () => openChapterItem(ch.id));
+      chapEl.appendChild(b);
+    }
+
+    const evEl = document.getElementById('p-events');
+    evEl.innerHTML = '';
+    for (const n of related) {
+      evEl.appendChild(makeLeanRow({
+        title: n.title,
+        tagMeta: n.location_tag,
+        subtitle: regionTitle(n.region_id),
+        isRead: state.readIds.has(n.id),
+        onClick: () => openEvent(n.id, true),
+      }));
+    }
+
+    const peerIds = new Set();
+    for (const n of related) {
+      for (const fid of n.figure_ids || []) if (fid !== f.id) peerIds.add(fid);
+    }
+    const pWrap = document.getElementById('p-peers-wrap');
+    const pRow = document.getElementById('p-peers');
+    pRow.innerHTML = '';
+    pWrap.style.display = peerIds.size ? 'block' : 'none';
+    for (const fid of peerIds) {
+      const op = state.figureMap.get(fid);
+      if (op) pRow.appendChild(makeFigureChip(op));
+    }
+
+    showFolioView('view-person');
+    document.querySelector('#view-person .folio-scroll').scrollTop = 0;
+    frameNodes(related.map((n) => n.id), true);
+  }
+
+  function openChaptersDir() {
+    setMode({ type: 'overview' });
+    const list = document.getElementById('chap-list');
+    list.innerHTML = '';
+    const q = (document.getElementById('chap-search').value || '').trim().toLowerCase();
+
+    let lastGroup = null;
+    const showGroupHeadings = state.chapGroupFilter === 'all' && !q;
+
+    for (const ch of state.chapters) {
+      if (state.chapGroupFilter !== 'all' && ch.group !== state.chapGroupFilter) continue;
+      const hay = `${ch.label} ${ch.title} ${ch.subtitle || ''} ${ch.group || ''} ${ch.summary}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+
+      if (showGroupHeadings && ch.group && ch.group !== lastGroup) {
+        const gh = document.createElement('div');
+        gh.className = 'chap-group-heading';
+        gh.textContent = ch.group;
+        list.appendChild(gh);
+        lastGroup = ch.group;
+      }
+
+      const primTotal = (ch.primary_node_ids || []).length;
+      const primRead = (ch.primary_node_ids || []).filter((id) => state.readIds.has(id)).length;
+      const refTotal = (ch.referenced_node_ids || []).length;
+
+      const btn = document.createElement('button');
+      btn.className = 'lib-entry';
+      btn.innerHTML = `
+        <div class="le-top">
+          <span class="le-title">${ch.title}</span>
+          <span class="le-kind">${ch.label}</span>
+        </div>
+        <div class="le-meta">${ch.subtitle || ''}</div>
+        <div class="le-cov">
+          <span><strong>${primTotal}</strong> primary</span>
+          <span><em>${refTotal}</em> referenced</span>
+          ${primRead > 0 ? `<span class="le-read">✓ ${primRead}/${primTotal} read</span>` : ''}
+        </div>
+      `;
+      btn.addEventListener('click', () => openChapterItem(ch.id));
+      list.appendChild(btn);
+    }
+    showFolioView('view-chapters-dir');
+    renderAll();
+  }
+
+  function openChapterItem(chapId, recordTrail = true) {
+    const ch = state.chapMap.get(chapId);
+    if (!ch) return;
+    setMode({ type: 'chapter', id: chapId });
+    if (recordTrail) pushTrail({ type: 'chapter', id: chapId });
+
+    document.getElementById('ci-label').textContent = (ch.label || '').toUpperCase();
+    document.getElementById('ci-group').textContent = ch.group || '';
+    document.getElementById('ci-title').textContent = ch.title;
+    document.getElementById('ci-subtitle').textContent = ch.subtitle || '';
+    document.getElementById('ci-summary').textContent = ch.summary || '';
+
+    const primList = document.getElementById('ci-primary-list');
+    primList.innerHTML = '';
+    for (const nid of ch.primary_node_ids || []) {
+      const n = state.nodeMap.get(nid);
+      if (!n) continue;
+      primList.appendChild(makeLeanRow({
+        title: n.title,
+        tagMeta: n.location_tag,
+        tagText: 'Primary',
+        tagClass: 'primary',
+        subtitle: regionTitle(n.region_id),
+        isRead: state.readIds.has(n.id),
+        onClick: () => openEvent(n.id, true),
+      }));
+    }
+
+    const rWrap = document.getElementById('ci-referenced-wrap');
+    const rList = document.getElementById('ci-referenced-list');
+    rList.innerHTML = '';
+    const refs = (ch.referenced_node_ids || []).map((nid) => state.nodeMap.get(nid)).filter(Boolean);
+    rWrap.style.display = refs.length ? 'block' : 'none';
+    for (const n of refs) {
+      rList.appendChild(makeLeanRow({
+        title: n.title,
+        tagMeta: n.location_tag,
+        tagText: 'Referenced',
+        tagClass: 'referenced',
+        subtitle: regionTitle(n.region_id),
+        isRead: state.readIds.has(n.id),
+        onClick: () => openEvent(n.id, true),
+      }));
+    }
+
+    showFolioView('view-chap-item');
+    document.querySelector('#view-chap-item .folio-scroll').scrollTop = 0;
+    frameNodes([...(ch.primary_node_ids || []), ...(ch.referenced_node_ids || [])], true);
+  }
+
+  // ============================================================================
+  // Quick Index Search Palette (⌘K / /)
+  // ============================================================================
+  const searchModal = document.getElementById('search-modal');
+  const shortcutsModal = document.getElementById('shortcuts-modal');
+  const exportModal = document.getElementById('export-modal');
+  const qsInput = document.getElementById('quick-search-input');
+  const qsResults = document.getElementById('quick-search-results');
+
+  function openQuickSearch() {
+    shortcutsModal.classList.add('hidden');
+    exportModal.classList.add('hidden');
+    searchModal.classList.remove('hidden');
+    qsInput.value = '';
+    renderQuickSearch('');
+    setTimeout(() => qsInput.focus(), 20);
+  }
+
+  function closeQuickSearch() { searchModal.classList.add('hidden'); }
+
+  function renderQuickSearch(query) {
+    const q = query.trim().toLowerCase();
+    const matches = [];
+    for (const n of state.nodes) {
+      const hay = `${n.title} ${n.location_tag} ${regionTitle(n.region_id)} ${n.content_md}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        matches.push({ type: 'event', id: n.id, title: n.title, sub: `${n.location_tag} · ${regionTitle(n.region_id)}`, badge: 'Concept', kindCls: '' });
+      }
+    }
+    for (const ch of state.chapters) {
+      const hay = `${ch.label} ${ch.title} ${ch.subtitle || ''} ${ch.group || ''} ${ch.summary}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        matches.push({ type: 'chapter', id: ch.id, title: `${ch.label}: ${ch.title}`, sub: ch.subtitle || ch.group || '', badge: 'Chapter', kindCls: 'kind-chap' });
+      }
+    }
+    for (const f of state.figures) {
+      const hay = `${f.name} ${f.role} ${f.summary_role || ''}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        matches.push({ type: 'figure', id: f.id, title: f.name, sub: f.role, badge: 'Figure', kindCls: 'kind-fig' });
+      }
+    }
+    state.qsItems = matches.slice(0, 14);
+    state.qsIdx = 0;
+    qsResults.innerHTML = '';
+    if (!state.qsItems.length) {
+      qsResults.innerHTML = '<div class="qs-empty">No matching concepts, chapters, or figures.</div>';
+      return;
+    }
+    state.qsItems.forEach((m, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `qs-item ${idx === 0 ? 'active' : ''}`;
+      btn.innerHTML = `
+        <div>
+          <div class="qs-title">${m.title}</div>
+          <div class="qs-sub">${m.sub || ''}</div>
+        </div>
+        <span class="qs-kind ${m.kindCls}">${m.badge}</span>
+      `;
+      btn.addEventListener('mouseenter', () => { state.qsIdx = idx; syncQsActive(); });
+      btn.addEventListener('click', () => executeQsItem(m));
+      qsResults.appendChild(btn);
+    });
+  }
+
+  function syncQsActive() {
+    qsResults.querySelectorAll('.qs-item').forEach((elItem, i) => {
+      elItem.classList.toggle('active', i === state.qsIdx);
+      if (i === state.qsIdx) elItem.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function executeQsItem(m) {
+    if (!m) return;
+    closeQuickSearch();
+    if (m.type === 'event') openEvent(m.id, true);
+    else if (m.type === 'chapter') openChapterItem(m.id);
+    else if (m.type === 'figure') openFigure(m.id);
+  }
+
+  // ============================================================================
+  // Dynamic Masthead & Chapter Group Bar Builders
+  // ============================================================================
+  function buildDynamicChrome() {
+    document.title = `${state.meta.title} — Tabula`;
+    document.getElementById('atlas-title').textContent = state.meta.title;
+    document.getElementById('atlas-author').textContent = state.meta.author || '';
+    document.getElementById('chap-dir-source').textContent = state.meta.title;
+    document.getElementById('chap-count').textContent = String(state.chapters.length);
+
+    const btnPeople = document.getElementById('btn-people');
+    if (state.figures.length === 0) {
+      btnPeople.classList.add('hidden');
+    } else {
+      btnPeople.classList.remove('hidden');
+      document.getElementById('people-count').textContent = String(state.figures.length);
+      document.getElementById('people-dir-count').textContent = `${state.figures.length} Figures`;
+    }
+
+    // Build dynamic top Region filter tabs (All + 2..6 regions)
+    const tabsWrap = document.getElementById('realm-tabs');
+    tabsWrap.innerHTML = '';
+    const mkTab = (lens, label, active) => {
+      const b = document.createElement('button');
+      b.className = `realm-tab${active ? ' active' : ''}`;
+      b.dataset.lens = lens;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        tabsWrap.querySelectorAll('.realm-tab').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.lens = lens;
+        if (!folio.classList.contains('hidden')) closeFolio();
+        else if (state.mode.type !== 'overview') setMode({ type: 'overview' });
+        renderAll();
+      });
+      return b;
+    };
+    tabsWrap.appendChild(mkTab('all', 'All', true));
+    state.regions.forEach((r) => tabsWrap.appendChild(mkTab(r.id, r.short_label || r.title, false)));
+
+    // Build dynamic Chapter directory group tabs (strictly inside Chapters drawer)
+    const groups = [];
+    for (const ch of state.chapters) {
+      if (ch.group && !groups.includes(ch.group)) groups.push(ch.group);
+    }
+    const gBar = document.getElementById('chap-group-bar');
+    gBar.innerHTML = '';
+    if (groups.length > 0) {
+      gBar.classList.remove('hidden');
+      const mkGTab = (val, label, active) => {
+        const b = document.createElement('button');
+        b.className = `lib-tab${active ? ' active' : ''}`;
+        b.dataset.group = val;
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          gBar.querySelectorAll('.lib-tab').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          state.chapGroupFilter = val;
+          openChaptersDir();
+        });
+        return b;
+      };
+      gBar.appendChild(mkGTab('all', 'All', true));
+      groups.forEach((g) => {
+        const short = g.includes(':') ? g.split(':')[0].trim() : g;
+        gBar.appendChild(mkGTab(g, short, false));
+      });
+    } else {
+      gBar.classList.add('hidden');
+    }
+
+    const exCnt = state.nodes.filter((n) => n.excerpt).length;
+    document.getElementById('export-desc').innerHTML =
+      `Canonical Tabula v1.0 dataset (<code>${state.meta.id}</code>): ${state.regions.length} regions, ${state.nodes.length} concepts (${exCnt} excerpts), ${state.edges.length} edges, ${state.chapters.length} chapters${state.figures.length ? `, ${state.figures.length} figures` : ''}.`;
+  }
+
+  // ============================================================================
+  // Resizable Folio, Clamped Pan, Cursor-Centered Zoom & Event Listeners
+  // ============================================================================
+  resizer.addEventListener('mousedown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    state.resizing = true;
+    document.body.classList.add('is-resizing');
+  });
+  resizer.addEventListener('dblclick', () => {
+    applyFolioWidth(DEFAULT_FOLIO_W);
+    applyCamera();
+  });
+
+  viewport.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.city-node') || e.target.closest('.zoom-stack') || e.target.closest('.canvas-controls') || e.target.closest('.edition-dock') || e.target.closest('.weight-key')) return;
+    cancelCameraAnim();
+    state.dragging = true;
+    viewport.classList.add('dragging');
+    state.dragStartScreen = { x: e.clientX, y: e.clientY };
+    state.dragStartCam = { x: state.cam.x, y: state.cam.y };
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (state.resizing) {
+      applyFolioWidth(window.innerWidth - e.clientX);
+      applyCamera();
+      return;
+    }
+    if (!state.dragging) return;
+    const m = getViewportMetrics();
+    state.cam.x = state.dragStartCam.x + (e.clientX - state.dragStartScreen.x) / m.k;
+    state.cam.y = state.dragStartCam.y + (e.clientY - state.dragStartScreen.y) / m.k;
+    applyCamera();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (state.resizing) { state.resizing = false; document.body.classList.remove('is-resizing'); }
+    state.dragging = false;
+    viewport.classList.remove('dragging');
+  });
+
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const m = getViewportMetrics();
+    const sx = m.visLeft + (e.clientX - m.rect.left) / m.k;
+    const sy = m.visTop + (e.clientY - m.rect.top) / m.k;
+    zoomAtSvgPoint(sx, sy, state.cam.scale * (e.deltaY < 0 ? 1.12 : 0.89), false);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    refreshViewportRect();
+    applyFolioWidth(state.folioW);
+    applyCamera();
+  });
+
+  svg.addEventListener('click', () => {
+    if (state.mode.type === 'concept') closeFolio();
+  });
+
+  document.getElementById('zoom-in').addEventListener('click', () => {
+    const m = getViewportMetrics();
+    zoomAtSvgPoint(m.openLeft + m.openW * 0.5, m.visTop + m.visH * 0.5, state.cam.scale * 1.24, true);
+  });
+  document.getElementById('zoom-out').addEventListener('click', () => {
+    const m = getViewportMetrics();
+    zoomAtSvgPoint(m.openLeft + m.openW * 0.5, m.visTop + m.visH * 0.5, state.cam.scale / 1.24, true);
+  });
+  document.getElementById('zoom-reset').addEventListener('click', () => resetCamera(true));
+
+  document.querySelectorAll('.seg-opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.deepLineage = btn.dataset.depth === 'full';
+      document.querySelectorAll('.seg-opt').forEach((b) => {
+        b.classList.toggle('active', (b.dataset.depth === 'full') === state.deepLineage);
+      });
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.ed-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setEdition(btn.dataset.edition));
+  });
+
+  document.getElementById('focus-pill-clear').addEventListener('click', () => {
+    setMode({ type: 'overview' });
+    if (!folio.classList.contains('hidden')) closeFolio();
+    resetCamera(true);
+  });
+
+  document.getElementById('btn-mark-read').addEventListener('click', toggleCurrentRead);
+
+  document.getElementById('btn-people').addEventListener('click', () => openFiguresDir(document.getElementById('people-search').value));
+  document.getElementById('btn-back-people').addEventListener('click', () => openFiguresDir(document.getElementById('people-search').value));
+  document.getElementById('people-search').addEventListener('input', (e) => openFiguresDir(e.target.value));
+
+  document.getElementById('btn-chapters').addEventListener('click', openChaptersDir);
+  document.getElementById('btn-back-chap').addEventListener('click', openChaptersDir);
+  document.getElementById('chap-search').addEventListener('input', openChaptersDir);
+
+  document.getElementById('btn-search').addEventListener('click', openQuickSearch);
+  searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeQuickSearch(); });
+  qsInput.addEventListener('input', (e) => renderQuickSearch(e.target.value));
+  qsInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); state.qsIdx = Math.min(state.qsItems.length - 1, state.qsIdx + 1); syncQsActive(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); state.qsIdx = Math.max(0, state.qsIdx - 1); syncQsActive(); }
+    else if (e.key === 'Enter') { e.preventDefault(); executeQsItem(state.qsItems[state.qsIdx]); }
+  });
+
+  document.getElementById('btn-shortcuts').addEventListener('click', () => shortcutsModal.classList.remove('hidden'));
+  document.getElementById('shortcuts-close').addEventListener('click', () => shortcutsModal.classList.add('hidden'));
+  shortcutsModal.addEventListener('click', (e) => { if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden'); });
+
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeFolio));
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (searchModal.classList.contains('hidden')) openQuickSearch();
+      else closeQuickSearch();
+      return;
+    }
+    if (e.key === '/' && !typing) { e.preventDefault(); openQuickSearch(); return; }
+    if (e.key === '?' && !typing) { e.preventDefault(); shortcutsModal.classList.toggle('hidden'); return; }
+    if ((e.altKey && e.key === 'ArrowLeft') || (e.key === '[' && !typing)) { e.preventDefault(); navigateTrail(-1); return; }
+    if ((e.altKey && e.key === 'ArrowRight') || (e.key === ']' && !typing)) { e.preventDefault(); navigateTrail(1); return; }
+    if (e.key.toLowerCase() === 'm' && !typing && state.mode.type === 'concept') { e.preventDefault(); toggleCurrentRead(); return; }
+    if (e.key === '0' && !typing) { resetCamera(true); return; }
+    if (e.key === 'Escape') {
+      if (!searchModal.classList.contains('hidden')) closeQuickSearch();
+      else if (!shortcutsModal.classList.contains('hidden')) shortcutsModal.classList.add('hidden');
+      else if (!exportModal.classList.contains('hidden')) exportModal.classList.add('hidden');
+      else closeFolio();
+    }
+  });
+
+  function downloadFile(name, text, mime = 'text/plain;charset=utf-8') {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  document.getElementById('btn-export').addEventListener('click', () => exportModal.classList.remove('hidden'));
+  document.getElementById('modal-close').addEventListener('click', () => exportModal.classList.add('hidden'));
+  exportModal.addEventListener('click', (e) => { if (e.target === exportModal) exportModal.classList.add('hidden'); });
+
+  document.getElementById('exp-json').addEventListener('click', () => {
+    downloadFile(`${state.meta.id}-atlas.json`, JSON.stringify(state.atlas, null, 2), 'application/json');
+  });
+  document.getElementById('exp-nodes-md').addEventListener('click', () => {
+    const md = state.nodes.map((n) => {
+      const q = n.excerpt ? `\n> “${n.excerpt.text}”\n> — ${[n.excerpt.attribution, n.excerpt.location].filter(Boolean).join(' · ')}\n` : '';
+      return `# ${n.title}\n\n- **Location**: ${n.location_tag}\n- **Region**: ${regionTitle(n.region_id)}\n${q}\n${n.content_md}`;
+    }).join('\n\n---\n\n');
+    downloadFile(`${state.meta.id}-concepts.md`, md, 'text/markdown;charset=utf-8');
+  });
+  document.getElementById('exp-people-md').addEventListener('click', () => {
+    const md = state.figures.map((f) => `# ${f.name}\n\n*${f.role}*\n\n${f.bio_md}`).join('\n\n---\n\n');
+    downloadFile(`${state.meta.id}-figures.md`, md, 'text/markdown;charset=utf-8');
+  });
+
+  // ============================================================================
+  // Bootstrap Canonical Tabula v1.0 Atlas
+  // ============================================================================
+  async function init() {
+    const res = await fetch('/api/atlas', { cache: 'no-store' });
+    const data = await res.json();
+    state.atlas = data;
+    state.meta = data.meta;
+    state.regions = [...(data.regions || [])].sort((a, b) => a.order - b.order);
+    state.nodes = [...(data.nodes || [])].sort((a, b) => a.order - b.order);
+    state.edges = data.edges || [];
+    state.chapters = [...(data.chapters || [])].sort((a, b) => a.order - b.order);
+    state.figures = [...(data.figures || [])].sort((a, b) => a.order - b.order);
+
+    state.regions.forEach((r) => state.regionMap.set(r.id, r));
+    state.nodes.forEach((n) => state.nodeMap.set(n.id, n));
+    state.chapters.forEach((c) => state.chapMap.set(c.id, c));
+    state.figures.forEach((f) => state.figureMap.set(f.id, f));
+
+    for (const e of state.edges) {
+      if (!state.edgesOut.has(e.from)) state.edgesOut.set(e.from, []);
+      state.edgesOut.get(e.from).push(e);
+      if (!state.edgesIn.has(e.to)) state.edgesIn.set(e.to, []);
+      state.edgesIn.get(e.to).push(e);
+    }
+
+    state.readStorageKey = `tabula_read_${state.meta.id}_v1`;
+    try {
+      const savedRead = JSON.parse(localStorage.getItem(state.readStorageKey) || '[]');
+      if (Array.isArray(savedRead)) savedRead.forEach((id) => state.readIds.add(id));
+    } catch (_) {}
+
+    ensureNodeCoords();
+    buildDynamicChrome();
+    initPaperGrain();
+    refreshViewportRect();
+    setEdition(state.edition);
+    applyCamera();
+  }
+
+  init();
+})();

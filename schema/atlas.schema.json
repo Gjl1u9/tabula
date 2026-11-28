@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Gjl1u9/tabula/schema/atlas.schema.json",
+  "title": "Tabula Atlas v1.0",
+  "description": "Canonical schema for a Tabula visual reading atlas (single-source guided reading).",
+  "type": "object",
+  "required": ["schema_version", "meta", "regions", "nodes", "edges", "chapters"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "meta": {
+      "type": "object",
+      "required": ["id", "mode", "title", "author", "source_type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "mode": { "type": "string", "enum": ["source", "domain"] },
+        "title": { "type": "string", "minLength": 1 },
+        "author": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string" },
+        "source_type": { "type": "string", "enum": ["book", "paper", "article", "domain"] },
+        "language": { "type": "string" }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "order"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "short_label": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "latin_title": { "type": "string" },
+          "order": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "title", "region_id", "location_tag", "figure_ids", "content_md"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "region_id": { "type": "string", "minLength": 1 },
+          "location_tag": { "type": "string" },
+          "figure_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "excerpt": {
+            "type": "object",
+            "required": ["text", "location", "verified"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "type": "string", "minLength": 1 },
+              "attribution": { "type": "string" },
+              "location": { "type": "string", "minLength": 1 },
+              "verified": { "type": "boolean" }
+            }
+          },
+          "content_md": { "type": "string", "minLength": 1 },
+          "coords": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number" },
+              { "type": "number" }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "strength", "relation"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "strength": { "type": "string", "enum": ["strong", "weak"] },
+          "relation": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "label", "title", "summary", "primary_node_ids", "referenced_node_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 0 },
+          "group": { "type": "string" },
+          "label": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "subtitle": { "type": "string" },
+          "summary": { "type": "string", "minLength": 1 },
+          "primary_node_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "referenced_node_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "name", "role", "bio_md"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "summary_role": { "type": "string" },
+          "bio_md": { "type": "string", "minLength": 1 },
+          "portrait": { "type": "string" }
+        }
+      }
+    }
+  }
+}

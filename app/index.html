@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabula — Visual Reading Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-edition="antique">
+  <!-- Compact 44px Editorial Masthead -->
+  <header class="masthead">
+    <div class="brand">
+      <span class="seal-dot" aria-hidden="true">❖</span>
+      <h1 id="atlas-title">Tabula</h1>
+      <span id="atlas-author" class="book-author"></span>
+    </div>
+
+    <!-- Populated dynamically from atlas.regions (2..6) -->
+    <nav id="realm-tabs" class="realm-tabs" aria-label="Region filter"></nav>
+
+    <div class="masthead-right">
+      <button id="btn-chapters" class="idx-btn idx-btn-chapters" title="Open Chapters Index">
+        <svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 3.2h4.2c.7 0 1.3.5 1.3 1.2v8.8c0-.6-.5-1-1.2-1H2.5V3.2Z"/>
+          <path d="M13.5 3.2H9.3c-.7 0-1.3.5-1.3 1.2v8.8c0-.6.5-1 1.2-1h4.3V3.2Z"/>
+        </svg>
+        <span>Chapters</span>
+        <sup id="chap-count" class="idx-count">0</sup>
+      </button>
+      <button id="btn-people" class="idx-btn idx-btn-people" title="Open Figures Index">
+        <svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="5.3" r="2.6"/>
+          <path d="M3.2 13.4c.5-2.5 2.4-3.9 4.8-3.9s4.3 1.4 4.8 3.9"/>
+        </svg>
+        <span>Figures</span>
+        <sup id="people-count" class="idx-count">0</sup>
+      </button>
+      <span class="masthead-sep" aria-hidden="true"></span>
+      <button id="btn-search" class="util-icon-btn" title="Quick Search (⌘K or /)" aria-label="Quick Search">
+        <svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7.1" cy="7.1" r="4.4"/>
+          <path d="m10.5 10.5 3 3"/>
+        </svg>
+      </button>
+      <button id="btn-shortcuts" class="util-icon-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+        <span class="util-glyph">?</span>
+      </button>
+      <button id="btn-export" class="util-icon-btn" title="Export Atlas JSON or Markdown" aria-label="Export Atlas">
+        <svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2.5v7.2"/>
+          <path d="M5.2 7.1 8 9.9l2.8-2.8"/>
+          <path d="M2.8 11.2v1.8h10.4v-1.8"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Active Mode Banner (Chapter or Figure highlight mode) -->
+  <div id="focus-pill" class="focus-pill hidden">
+    <span id="focus-pill-text"></span>
+    <button id="focus-pill-clear" aria-label="Clear filter">×</button>
+  </div>
+
+  <!-- Full-Height Clamped Print Atlas Viewport -->
+  <main class="viewport" id="viewport">
+    <svg id="atlas-svg" viewBox="0 0 2200 1180" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="ocean-wash" cx="50%" cy="48%" r="65%">
+          <stop offset="0%" stop-color="#f3ead5" />
+          <stop offset="72%" stop-color="#e9dcc1" />
+          <stop offset="100%" stop-color="#dbc9a6" />
+        </radialGradient>
+
+        <pattern id="land-stipple" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="5" r="0.55" fill="#4a3928" fill-opacity="0.1" />
+          <circle cx="13" cy="14" r="0.5" fill="#4a3928" fill-opacity="0.08" />
+        </pattern>
+
+        <pattern id="plate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#1d1d1b" stroke-width="0.6" stroke-opacity="0.11" />
+        </pattern>
+      </defs>
+
+      <g id="camera-group">
+        <g id="backdrop-layer" pointer-events="none"></g>
+        <g id="regions-layer"></g>
+        <g id="ornaments-layer" pointer-events="none"></g>
+        <g id="edges-layer"></g>
+        <g id="nodes-layer"></g>
+        <g id="edge-tooltip" style="display:none;" pointer-events="none"></g>
+      </g>
+    </svg>
+    <div id="paper-grain-overlay" class="paper-grain-overlay" aria-hidden="true"></div>
+
+    <div class="zoom-stack">
+      <button id="zoom-in" title="Zoom in (+)">+</button>
+      <button id="zoom-out" title="Zoom out (−)">−</button>
+      <button id="zoom-reset" title="Fit atlas (0)">⌖</button>
+    </div>
+
+    <!-- Compact On-Canvas Map Controls (Links depth only; no PART dropdown) -->
+    <div class="canvas-controls" aria-label="Map layer controls">
+      <div class="cc-group">
+        <span class="cc-label">Links</span>
+        <div class="seg-toggle" role="group" aria-label="Connection depth">
+          <button id="btn-depth-direct" class="seg-opt active" data-depth="direct" title="Direct 1-hop connections only">Direct</button>
+          <button id="btn-depth-full" class="seg-opt" data-depth="full" title="Full multi-hop argument chain">Full</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Dual Print Edition Switcher + Local Read Progress -->
+    <div class="edition-dock" role="group" aria-label="Print edition style">
+      <span class="cc-label">Edition</span>
+      <div class="ed-tabs">
+        <button class="ed-btn active" data-edition="antique" title="Antique Parchment Cartographic Atlas">Atlas</button>
+        <button class="ed-btn" data-edition="plate" title="19th-Century Natural History Engraving Plate">Plate</button>
+      </div>
+      <span class="cc-sep" aria-hidden="true"></span>
+      <span id="read-progress" class="read-prog" title="Concepts marked as read"><i class="rp-check">✓</i> <span id="read-count">0 / 0</span></span>
+    </div>
+
+    <!-- Compact Cartographic Key (2-tier strength + direction + read) -->
+    <div id="weight-key" class="weight-key">
+      <span class="wk-item"><i class="wk-line wk-strong"></i>Strong</span>
+      <span class="wk-item"><i class="wk-line wk-weak"></i>Weak</span>
+      <span class="wk-sep">|</span>
+      <span class="wk-item"><i class="wk-line wk-up"></i>Upstream</span>
+      <span class="wk-item"><i class="wk-line wk-down"></i>Downstream</span>
+      <span class="wk-sep">|</span>
+      <span class="wk-item"><i class="wk-read-dot">✓</i>Read</span>
+    </div>
+  </main>
+
+  <!-- Right Resizable Literary Reading Folio -->
+  <aside id="folio" class="folio hidden" aria-label="Reading panel">
+    <div id="folio-resizer" class="folio-resizer" role="separator" aria-orientation="vertical" aria-label="Resize reading panel" title="Drag to resize width · Double-click to reset"></div>
+
+    <!-- View A: Concept Reading Guide -->
+    <div id="view-event" class="folio-view">
+      <div class="folio-head">
+        <div class="folio-head-main">
+          <div class="folio-kicker">
+            <span id="ev-chap" class="fk-year"></span>
+            <span id="ev-realm" class="fk-realm"></span>
+            <span id="ev-verified" class="auth-seal hidden">Verified Excerpt</span>
+          </div>
+          <h2 id="ev-title"></h2>
+        </div>
+        <div class="folio-head-actions">
+          <button id="btn-mark-read" class="read-icon-btn" title="Mark as read (M · or Right-click node on map)" aria-label="Mark as read">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="ri-ring" cx="9" cy="9" r="7"/>
+              <path class="ri-tick" d="M6.1 9.2 8.1 11.2 12.1 7"/>
+            </svg>
+          </button>
+          <button class="close-btn" data-close title="Close (Esc)">×</button>
+        </div>
+      </div>
+
+      <div class="folio-scroll">
+        <div id="ev-people-block" class="folio-block people-block">
+          <div class="sec-heading">Key Figures</div>
+          <div id="ev-people" class="people-row"></div>
+        </div>
+
+        <div id="ev-quote-wrap" class="pull-quote hidden">
+          <blockquote id="ev-quote-text"></blockquote>
+          <cite id="ev-quote-attr"></cite>
+        </div>
+
+        <article id="ev-story" class="story-prose"></article>
+
+        <!-- Default-Collapsed Click-to-Expand Accordions -->
+        <section class="folio-block acc-section sec-up-col" id="ev-up-wrap">
+          <button type="button" class="acc-toggle k-up" id="acc-btn-up" aria-expanded="false" aria-controls="ev-up-list">
+            <span class="acc-title"><i class="sec-dot dot-up"></i>Upstream <span id="ev-up-cnt" class="acc-count">(0)</span></span>
+            <span class="acc-chev" aria-hidden="true">▸</span>
+          </button>
+          <div id="ev-up-list" class="acc-body lean-list"></div>
+        </section>
+
+        <section class="folio-block acc-section sec-down-col" id="ev-down-wrap">
+          <button type="button" class="acc-toggle k-down" id="acc-btn-down" aria-expanded="false" aria-controls="ev-down-list">
+            <span class="acc-title"><i class="sec-dot dot-down"></i>Downstream <span id="ev-down-cnt" class="acc-count">(0)</span></span>
+            <span class="acc-chev" aria-hidden="true">▸</span>
+          </button>
+          <div id="ev-down-list" class="acc-body lean-list"></div>
+        </section>
+
+        <section class="folio-block acc-section sec-biblio" id="ev-chap-wrap">
+          <button type="button" class="acc-toggle k-amber" id="acc-btn-chap" aria-expanded="false" aria-controls="ev-chap-list">
+            <span class="acc-title"><i class="sec-dot dot-lib"></i>Chapters <span id="ev-chap-cnt" class="acc-count">(0)</span></span>
+            <span class="acc-chev" aria-hidden="true">▸</span>
+          </button>
+          <div id="ev-chap-list" class="acc-body biblio-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- View B: Figures Directory -->
+    <div id="view-people-dir" class="folio-view hidden">
+      <div class="folio-head">
+        <div>
+          <div class="folio-kicker"><span>Dramatis Personae</span><span id="people-dir-count">0 Figures</span></div>
+          <h2>Key Figures</h2>
+        </div>
+        <button class="close-btn" data-close title="Close (Esc)">×</button>
+      </div>
+      <div class="search-wrap">
+        <input id="people-search" type="text" placeholder="Search by name or role…" />
+      </div>
+      <div id="people-grid" class="people-grid"></div>
+    </div>
+
+    <!-- View C: Individual Figure Profile -->
+    <div id="view-person" class="folio-view hidden">
+      <div class="folio-head person-top-bar">
+        <button id="btn-back-people" class="back-link">← All Figures</button>
+        <button class="close-btn" data-close title="Close (Esc)">×</button>
+      </div>
+
+      <div class="folio-scroll">
+        <div class="person-hero">
+          <div id="p-portrait" class="person-portrait"></div>
+          <div class="person-title-col">
+            <div id="p-part" class="fk-year"></div>
+            <h2 id="p-name"></h2>
+            <div id="p-stance" class="person-role"></div>
+          </div>
+        </div>
+
+        <div id="p-chapters-strip" class="person-meta-strip">
+          <div class="pm-row"><span>Appears In</span><div id="p-chapters" class="lab-pills"></div></div>
+        </div>
+
+        <article id="p-bio" class="story-prose"></article>
+
+        <section class="folio-block">
+          <div class="sec-heading">Associated Concepts</div>
+          <div id="p-events" class="lean-list"></div>
+        </section>
+
+        <section class="folio-block" id="p-peers-wrap">
+          <div class="sec-heading">Connected Figures</div>
+          <div id="p-peers" class="people-row"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- View D: Chapters Directory -->
+    <div id="view-chapters-dir" class="folio-view hidden">
+      <div class="folio-head">
+        <div>
+          <div class="folio-kicker"><span>Chapter Lens</span><span id="chap-dir-source"></span></div>
+          <h2>Table of Contents</h2>
+        </div>
+        <button class="close-btn" data-close title="Close (Esc)">×</button>
+      </div>
+      <div id="chap-group-bar" class="lib-filter-bar hidden"></div>
+      <div class="search-wrap">
+        <input id="chap-search" type="text" placeholder="Filter chapters by title or theme…" />
+      </div>
+      <div id="chap-list" class="lib-dir-list"></div>
+    </div>
+
+    <!-- View E: Single Chapter Coverage Detail -->
+    <div id="view-chap-item" class="folio-view hidden">
+      <div class="folio-head person-top-bar">
+        <button id="btn-back-chap" class="back-link">← All Chapters</button>
+        <button class="close-btn" data-close title="Close (Esc)">×</button>
+      </div>
+
+      <div class="folio-scroll">
+        <div class="folio-kicker">
+          <span id="ci-label" class="fk-year"></span>
+          <span id="ci-group" class="fk-realm"></span>
+        </div>
+        <h2 id="ci-title" class="lib-detail-title"></h2>
+        <div id="ci-subtitle" class="lib-detail-sub"></div>
+
+        <p id="ci-summary" class="lib-detail-summary"></p>
+
+        <div class="coverage-legend">
+          <span><i class="cov-dot cov-primary"></i>Primary (Introduced Here)</span>
+          <span><i class="cov-dot cov-ref"></i>Referenced (Echoed Here)</span>
+        </div>
+
+        <section class="folio-block">
+          <div class="sec-heading k-down"><i class="sec-dot dot-down"></i>Primary Concepts</div>
+          <div id="ci-primary-list" class="lean-list"></div>
+        </section>
+
+        <section class="folio-block" id="ci-referenced-wrap">
+          <div class="sec-heading k-amber"><i class="sec-dot dot-lib"></i>Referenced Concepts</div>
+          <div id="ci-referenced-list" class="lean-list"></div>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Quick Index Search Palette (⌘K or /) -->
+  <div id="search-modal" class="modal-backdrop hidden">
+    <div class="search-sheet" role="dialog" aria-label="Quick index search">
+      <div class="search-bar-row">
+        <svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7.1" cy="7.1" r="4.4"/>
+          <path d="m10.5 10.5 3 3"/>
+        </svg>
+        <input id="quick-search-input" type="text" autocomplete="off" placeholder="Jump to any concept, figure, or chapter…" />
+        <kbd class="kbd-hint">ESC</kbd>
+      </div>
+      <div id="quick-search-results" class="qs-results"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Reference Modal (?) -->
+  <div id="shortcuts-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet shortcuts-sheet" role="dialog" aria-label="Keyboard shortcuts">
+      <div class="modal-head">
+        <h3>Keyboard Shortcuts</h3>
+        <button id="shortcuts-close" class="close-btn">×</button>
+      </div>
+      <div class="sc-list">
+        <div class="sc-row"><span>Quick search concepts, figures &amp; chapters</span><span class="sc-keys"><kbd>⌘K</kbd> <kbd>/</kbd></span></div>
+        <div class="sc-row"><span>Previous visited node / chapter / figure</span><span class="sc-keys"><kbd>[</kbd> <kbd>Alt+←</kbd></span></div>
+        <div class="sc-row"><span>Next visited node / chapter / figure</span><span class="sc-keys"><kbd>]</kbd> <kbd>Alt+→</kbd></span></div>
+        <div class="sc-row"><span>Toggle Read mark on current concept</span><span class="sc-keys"><kbd>M</kbd></span></div>
+        <div class="sc-row"><span>Quick-toggle Read right on the map</span><span class="sc-keys"><kbd>Right-click</kbd></span></div>
+        <div class="sc-row"><span>Fit full atlas to frame</span><span class="sc-keys"><kbd>0</kbd></span></div>
+        <div class="sc-row"><span>Reset reading panel width</span><span class="sc-keys"><kbd>Double-click edge</kbd></span></div>
+        <div class="sc-row"><span>Close panel or modal</span><span class="sc-keys"><kbd>Esc</kbd></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Export Tabula Atlas</h3>
+        <button id="modal-close" class="close-btn">×</button>
+      </div>
+      <p id="export-desc" class="modal-desc"></p>
+      <div class="exp-row">
+        <button id="exp-json" class="exp-btn">Atlas JSON (.json)</button>
+        <button id="exp-nodes-md" class="exp-btn">Concepts (.md)</button>
+        <button id="exp-people-md" class="exp-btn">Figures (.md)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

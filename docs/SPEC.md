@@ -1,0 +1,158 @@
+# Tabula — Formal Specification (v1.0)
+
+Status: Draft v1.0  
+Scope: Single-Source Guided Reading (`mode: "source"`), with forward-compatibility hooks for Domain Exploration (`mode: "domain"`).
+
+---
+
+## 1. Product Positioning & Boundaries
+
+Tabula is a **local-first visual reading atlas** designed for two distinct user intents:
+
+1. **Single-Source Guided Reading (`mode: "source"`)**: Structural orientation and conceptual mapping for a specific book, academic paper, or monograph. *(Defined in full in v1.0.)*
+2. **Domain Exploration (`mode: "domain"`)**: Broad conceptual cartography across a discipline, mapping milestones, figures, and recommended reading materials. *(Planned for v1.1 on the same core graph schema.)*
+
+### Explicit Non-Goals
+- **No note-taking / PKM editor**: Tabula does not include rich-text editing, bi-directional block linking, daily journals, or workspace sync. It is a read-first companion upstream of tools like Obsidian or Heptabase.
+- **No gamification or quizzes**: Reading progress is tracked solely through a minimal local read-state toggle (`Read` / `Unread`).
+- **No forced chronological timeline axis**: In `mode: "source"`, layout represents thematic regions and conceptual/argumentative dependency rather than historical calendar years.
+
+---
+
+## 2. Canonical Data Model (`mode: "source"`)
+
+All atlas instances must conform to `schema/atlas.schema.json`. To prevent drift, every relationship has a single source of truth; reverse indices are derived at runtime.
+
+### 2.1 Top-Level Structure
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `schema_version` | `"1.0"` | Yes | Schema version identifier. |
+| `meta` | `AtlasMeta` | Yes | Title, author, mode, source type, and language metadata. |
+| `regions` | `Region[]` | Yes | Dynamic array of 2–6 thematic spatial zones. |
+| `nodes` | `Node[]` | Yes | Core conceptual or argumentative landmarks. |
+| `edges` | `Edge[]` | Yes | Standalone directed dependency graph (`strong` / `weak`). |
+| `chapters` | `Chapter[]` | Yes | Structural sections/chapters of the source material. |
+| `figures` | `Figure[]` | No (default `[]`) | Key people/voices in the source. If empty, the Figures index is hidden. |
+
+### 2.2 Entities & Relationships
+
+#### `Region` (Dynamic Spatial Zones)
+- **Cardinality**: 2 to 6 regions per atlas (not hardcoded to 4). Determined organically by the source's thematic axes.
+- **Fields**: `id`, `title`, `subtitle?`, `latin_title?` (optional display watermark for `Atlas` edition), `order`.
+- **Ownership**: Each `Node` belongs to **exactly one** `region_id` (`1:N`).
+
+#### `Node` (Concept / Argument Unit)
+- **Fields**:
+  - `id`: unique slug
+  - `order`: integer sequence index
+  - `title`: concise concept title
+  - `region_id`: foreign key to `regions[].id`
+  - `location_tag`: concise source location label displayed beneath the node on the canvas (e.g., `"Ch. 7"`, `"Sec. 3.2"`, `"Appendix"`). No decorative figure numbers (`Fig. XII`).
+  - `figure_ids`: `string[]` — M:N foreign keys to `figures[].id` (single source of truth for Figure ↔ Node mapping).
+  - `excerpt?`: **optional** verbatim source quote (`text`, `attribution?`, `location`, `verified: boolean`).
+  - `content_md`: structured Markdown reading guide (supports both concise synthesis and multi-section long-form narratives).
+  - `coords?`: optional `[x, y]` in `2200 × 1180` logical canvas space (when omitted, computed by deterministic layout).
+
+#### `Edge` (Directed Conceptual Dependency)
+- Stored as a standalone top-level array `edges[]` rather than nested inside `nodes`.
+- **Fields**:
+  - `from`: upstream `node.id`
+  - `to`: downstream `node.id`
+  - `strength`: `"strong" | "weak"` (strictly 2 tiers)
+    - `strong`: direct causal link, necessary prerequisite, or pivotal argumentative turn (rendered as solid line).
+    - `weak`: secondary influence, contrast, or indirect echo (rendered as thin dashed line).
+  - `relation`: concise one-sentence description of the exact relationship.
+
+#### `Chapter` (Source Structure — M:N with Nodes)
+- **Fields**:
+  - `id`, `order`, `label` (e.g., `"Chapter 7"`), `title`, `subtitle?`, `summary`
+  - `group?`: **optional** structural grouping label (e.g., `"Part II: Quantum Dissidents"`).
+    - **Rule**: `group` is strictly a static display/grouping label used inside the `Chapters` directory (section headers and directory-only list filter) and the Chapter detail header. It is **never** a map canvas control or map highlight mode.
+  - `primary_node_ids`: `string[]` — concepts primarily established or introduced in this chapter (`Primary`).
+  - `referenced_node_ids`: `string[]` — concepts from other chapters explicitly echoed, depended upon, or revisited here (`Referenced`).
+- **Reverse Index**: A node's appearing chapters are derived at runtime from `chapters[]` (never duplicated on `Node`).
+
+#### `Figure` (Key People — Optional)
+- **Fields**: `id`, `order`, `name`, `role`, `summary_role?`, `bio_md`, `portrait?`.
+- **Reverse Index**: A figure's associated nodes and chapters are derived at runtime from `nodes[].figure_ids` and `chapters[]`.
+
+### 2.3 Verbatim Excerpt Policy (`excerpt?`)
+- `excerpt` is strictly **optional**. Include an excerpt only when the source contains a genuinely representative, standalone statement (a defining thesis, decisive historical quote, or core paper conclusion). Omit it for transitional or purely synthetic nodes.
+- In `mode: "source"`, any included excerpt marked `verified: true` must pass programmatic substring verification against the extracted source text.
+
+---
+
+## 3. Highlight State Machine (Strict Single-Mode Rule)
+
+To avoid overlapping, contradictory map highlights, the canvas operates as a **mutually exclusive state machine** with exactly four modes:
+
+| Mode | Trigger | Highlighted on Map | Dimmed | Hover Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `overview` | Initial load, closing drawer, or clicking a top Region tab | All nodes in active Region filter (`All` or 1 region) | Non-matching regions | Hovering a node previews its direct 1-hop Upstream/Downstream links |
+| `concept` | Clicking any node on map or inside any list | Selected node + Upstream (Prussian blue) + Downstream (Crimson), respecting `Links: Direct \| Full` | All unrelated nodes & edges | Hover does **not** hijack focus |
+| `chapter` | Selecting a chapter in `Chapters` | Chapter's `Primary` nodes (Crimson) + `Referenced` nodes (Amber) + edges between them | All other nodes & edges | Hover does **not** hijack focus |
+| `figure` | Selecting a figure in `Figures` | All nodes referencing that figure (Brass ring) + internal edges | All other nodes & edges | Hover does **not** hijack focus |
+
+### Transition Invariants
+- Entering `concept`, `chapter`, or `figure` immediately clears the previous mode's overlays.
+- Clicking a concept inside a Chapter or Figure view transitions cleanly to `concept` mode; pressing `[` or `Alt+←` restores the previous view and mode via the reading trail stack.
+- Opening a directory list (`Chapters` or `Figures`) returns the canvas cleanly to `overview`.
+
+---
+
+## 4. Visual Semantics (One Symbol = One Meaning)
+
+Every graphical cue on the canvas carries a single unambiguous meaning across all print editions:
+
+| Visual Cue | Sole Semantic Meaning |
+| :--- | :--- |
+| Hollow ivory circle with solid border | Unread concept (neutral state) |
+| Deep botanical-green filled circle with ivory `✓` + `✓` location prefix | Concept marked as **Read** (persisted locally) |
+| Crimson filled circle + solid outer ring | Active selected **Concept** or active chapter's **Primary** concept |
+| Pale amber circle + **dashed outer ring** | Active chapter's **Referenced** concept |
+| Brass outer ring | Active **Figure** footprint |
+| Solid edge line | `strong` dependency |
+| Dashed edge line | `weak` dependency |
+| Prussian blue edge / node | `Upstream` dependency (when in `concept` or `overview` hover) |
+| Crimson edge / node | `Downstream` dependency (when in `concept` or `overview` hover) |
+
+*Rule*: Decorative dashed rings on default nodes (formerly used in `Plate` prototype) are prohibited so dashed rings exclusively signal `Referenced` state.
+
+---
+
+## 5. Print Editions & Editorial UI Standards
+
+### 5.1 Supported Editions
+1. **`Atlas` (Antique Parchment Cartography)**: Warm cotton parchment, organic stippled regions, compass rose, barbed tangent-aligned Bezier arrows, classical serif typography (`Cinzel`, `Cormorant Garamond`, `Noto Serif TC`).
+2. **`Plate` (19th-Century Natural History Engraving)**: Cool rag paper, double-ruled specimen frames with diagonal copperplate hatching, phylogenetic S-branching curves, muted engraving palette. No arbitrary decorative `Fig. XII` numbering.
+
+### 5.2 Chrome & Folio Layout Rules
+- **Sharp architectural corners**: `border-radius: 0` on all panels, cards, inputs, and modals (circular geometry reserved for semantic markers/dots and portraits).
+- **Compact chrome**: `44px` masthead, `24–26px` toolbar controls and utility icons (`Search`, `?` Shortcuts, `Export`).
+- **On-canvas controls**: Top-left contains only Zoom (`+` / `−` / `⌖`) and `Links: Direct | Full` segmented switch (no `PART` dropdown). Bottom-left contains `Edition: Atlas | Plate` and local `✓ X / N` read counter.
+- **Collapsible Reading Sections (Accordion)**: Inside a Concept folio, `Upstream`, `Downstream`, and `Chapters` default to **collapsed single-line headers** showing exact item counts (e.g., `Upstream (2) ▸`) and expand on click.
+- **Minimal Read Toggle**: A single `24×24px` check-circle icon placed beside `×` in the Concept header, paired with right-click (`contextmenu`) or `Shift+Click` directly on any map node to toggle Read without opening the drawer.
+
+### 5.3 Camera, Bounds & Performance Requirements
+- **Strict Frame Clamping**: Zoom clamped to `[1.0, 2.8]`; pan clamped to the map's outer frame boundaries (automatically accounting for open/resized folio width so rightmost nodes remain reachable).
+- **Smooth Animated Transitions**: All jumps (`panToCoords`, `frameNodes`, `resetCamera`) use `requestAnimationFrame` eased interpolation (~`420ms`) cancelled immediately by user drag or wheel input.
+- **Cursor-Centered Zoom & 1:1 Panning**: Wheel zoom anchors at the SVG point beneath the pointer; mouse drag translates 1:1 in SVG coordinates.
+- **Resizable Folio**: Left edge of the reading drawer drags smoothly (`340px` to `78vw`), persists in `localStorage`, and resets on double-click; bottom-right legend shifts dynamically to avoid collision.
+- **60fps Rendering Budget**: No live per-frame SVG `<feTurbulence>` filters inside transformed camera groups; paper grain uses a one-time static offscreen `<canvas>` tile; viewport bounding rect and trimmed Bezier edge geometry are cached.
+
+### 5.4 Keyboard Shortcuts (Documented in `?` Modal; No Dedicated Trail UI Buttons)
+- `⌘K` / `/`: Quick index search across concepts, chapters, and figures
+- `[` / `Alt+←`: Previous item in reading trail
+- `]` / `Alt+→`: Next item in reading trail
+- `M`: Toggle Read status on active concept
+- `Right-click` on node: Quick-toggle Read directly on canvas
+- `0`: Fit atlas to frame
+- `Esc`: Close active modal or reading folio
+
+---
+
+## 6. Storage Roadmap (Next Phase)
+
+1. **v1.0 (Current)**: Canonical single-file JSON (`atlas.json`) validated against `schema/atlas.schema.json`, served locally or bundled for static preview; user read progress and panel width persisted in `localStorage`.
+2. **v1.1 (Planned)**: Local-first multi-atlas library using browser `IndexedDB` + drag-and-drop `.atlas.json` import/export (Web) or watched local directory (lightweight Tauri desktop shell), plus deterministic auto-layout for arbitrary region counts without manual coordinates.

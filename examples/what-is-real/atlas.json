@@ -1,0 +1,1452 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "what-is-real",
+    "mode": "source",
+    "title": "What Is Real?",
+    "author": "Adam Becker",
+    "subtitle": "The Unfinished Quest for the Meaning of Quantum Physics",
+    "source_type": "book",
+    "language": "zh-Hant"
+  },
+  "regions": [
+    {
+      "id": "orthodoxy",
+      "title": "The Orthodoxy",
+      "short_label": "Orthodoxy",
+      "subtitle": "Formation and institutionalization of the Copenhagen consensus",
+      "latin_title": "TERRA COPENHAGEN",
+      "order": 1
+    },
+    {
+      "id": "challenge",
+      "title": "The Challenge",
+      "short_label": "Challenge",
+      "subtitle": "Realist objections, paradoxes, and logical refutations",
+      "latin_title": "TERRA DUBII",
+      "order": 2
+    },
+    {
+      "id": "alternatives",
+      "title": "Alternative Worlds",
+      "short_label": "Alternatives",
+      "subtitle": "Pilot waves, many worlds, decoherence, and spontaneous collapse",
+      "latin_title": "TERRA REALITATIS",
+      "order": 3
+    },
+    {
+      "id": "experiments",
+      "title": "Tests & Cosmos",
+      "short_label": "Tests & Cosmos",
+      "subtitle": "Experimental Bell tests, quantum information, and cosmology",
+      "latin_title": "ARCHIPELAGUS COSMI",
+      "order": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "measurement-problem",
+      "order": 1,
+      "title": "測量問題與波函數塌縮",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "erwin-schrodinger",
+        "niels-bohr",
+        "john-bell"
+      ],
+      "content_md": "全書最核心的矛盾就從這裡引爆：牛頓力學只需要三個數字就能標出物體在哪裡，但量子力學必須用遍布整個空間的**波函數（Wave Function）**來描述微觀粒子。平時，波函數完全按照**薛丁格方程式**平滑、確定地演化；可是一旦你進行「測量」，薛丁格方程式竟然會瞬間暫停，波函數 violent 地**塌縮（Collapse）**到某個隨機單點。\n\n這立刻拋出兩個致命難題：第一，為什麼一條自然基本定律會在人類「測量」時突然失效？第二，到底什麼才算「測量」？貝爾曾辛辣諷刺：難道宇宙波函數等了幾十億年，直到單細胞生物出現——甚至直到有博士學位的物理學家看一眼——才開始跳躍嗎？",
+      "coords": [
+        195.0,
+        195.0
+      ],
+      "excerpt": {
+        "text": "Somehow, the laws of physics seem to behave differently when you make a measurement: the Schrödinger equation holds all the time, except when you make a measurement, at which point the Schrödinger equation is temporarily suspended and the wave function collapses everywhere except a random point. This is so weird that it gets a special name: the measurement problem",
+        "location": "Ch. 1 · The Measure of All Things",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "matrix-vs-wave",
+      "order": 2,
+      "title": "矩陣力學 vs. 波動力學",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "werner-heisenberg",
+        "erwin-schrodinger",
+        "niels-bohr"
+      ],
+      "content_md": "量子力學的正式數學幾乎在同一時間誕生出兩套截然不同的面貌：1925 年夏，年輕的**海森堡**在黑爾戈蘭島乾脆放棄看不見的電子軌道，只從光譜線跳躍推導出抽象的**矩陣力學**；幾個月後，**薛丁格**在阿爾卑斯山推導出連續平滑、直覺好算的**波動力學**。\n\n儘管薛丁格很快證明兩套數學完全等價，背後的物理圖像卻水火不容。1926 年 10 月，薛丁格受邀到哥本哈根，從火車站一路被波耳「幾乎像狂熱份子般」追問到病榻邊；波耳堅持量子跳躍不可避免，加上波恩（Max Born）剛提出波函數只是「機率」，一場長達一世紀的實在論內戰就此揭幕。",
+      "coords": [
+        455.0,
+        145.0
+      ],
+      "excerpt": {
+        "text": "If all this damned quantum jumping were really here to stay, I should be sorry I ever got involved with quantum theory",
+        "location": "Ch. 2 · Something Rotten in the Eigenstate of Denmark",
+        "verified": true,
+        "attribution": "Erwin Schrödinger (Copenhagen, 1926)"
+      }
+    },
+    {
+      "id": "complementarity",
+      "order": 3,
+      "title": "測不準原理與波耳互補性",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "niels-bohr",
+        "werner-heisenberg"
+      ],
+      "content_md": "為了贏過薛丁格，海森堡用「伽瑪射線手電筒」思想實驗推導出**測不準原理**——測得越準電子位置，光子撞擊就越劇烈擾亂動量。**波耳**立刻把這套發現昇華成他的哲學招牌：**互補性（Complementarity）**，在 1927 年科莫湖會議宣告「波」與「粒」、「位置」與「動量」互斥卻缺一不可，且原子現象與測量儀器「都沒有獨立於觀察的客觀實在」。\n\n但貝克毫不留情地指出波耳推理中的致命跳躍：拿伽瑪射線撞電子會改變它的動量，前提恰恰是**電子原本就擁有動量**！「我們無法同時知道」與「它根本不存在」，兩者之間有著天壤之別。",
+      "coords": [
+        735.0,
+        220.0
+      ],
+      "excerpt": {
+        "text": "an independent reality in the ordinary physical sense can neither be ascribed to the phenomena nor to the agencies of observation.",
+        "location": "Ch. 2 · Something Rotten in the Eigenstate of Denmark",
+        "verified": true,
+        "attribution": "Niels Bohr (Lake Como Lecture, 1927)"
+      }
+    },
+    {
+      "id": "copenhagen-myth",
+      "order": 4,
+      "title": "「哥本哈根詮釋」的虛構統一",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 3–4",
+      "figure_ids": [
+        "werner-heisenberg",
+        "niels-bohr",
+        "wolfgang-pauli"
+      ],
+      "content_md": "本書最震撼的歷史真相之一：**1927 年根本不存在一套統一的「哥本哈根詮釋」**！貝克逐一比對幾位創始人的說法，發現彼此根本互相打架：波耳說「不存在量子世界」，海森堡卻說粒子存在於「潛能世界」，約旦宣稱是人類測量「製造」了結果，包立又說觀察「擾動」了系統。\n\n真正把這堆矛盾說法冠上「**哥本哈根詮釋**」統一名稱的，其實是 **1955 年的海森堡**——當時他在戰後為了修復因納粹核計畫受損的聲譽，刻意將自己與波耳綁定，並把這套模糊共識神話成「自 1927 年起即已定案的唯一正統」。",
+      "coords": [
+        1045.0,
+        150.0
+      ]
+    },
+    {
+      "id": "von-neumann-cut",
+      "order": 5,
+      "title": "馮紐曼證明與意識塌縮陷阱",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 1, 4",
+      "figure_ids": [
+        "john-von-neumann",
+        "grete-hermann"
+      ],
+      "content_md": "為什麼物理界整整三十年都不敢質疑哥本哈根？關鍵神主牌就是數學巨擘**馮紐曼**在 1932 年專書裡提出的「**不可能證明**」，宣稱數學上不可能存在任何比量子力學更完備的理論。正如哲學家費耶阿本德親眼目睹：每當有人質疑波耳的邏輯漏洞，擁護者只要唸出「馮紐曼」與「證明」四字，全場立刻鴉雀無聲。\n\n更具戲劇性的是，馮紐曼其實反對波耳把儀器劃歸古典世界的做法；他堅持量子力學適用於所有物體，結果反倒把「觀察者／被觀察者」的切分一路推到人類大腦，意外開啟了連哥本哈根派都尷尬的「**意識導致塌縮**」歧途（後來為維格納所採納）。",
+      "coords": [
+        1345.0,
+        225.0
+      ],
+      "excerpt": {
+        "text": "like magic, the mere name of ‘von Neumann’ and the mere word ‘proof’ silenced the objectors.",
+        "location": "Ch. 1 · The Measure of All Things",
+        "verified": true,
+        "attribution": "Paul Feyerabend (recounting a Bohr lecture)"
+      }
+    },
+    {
+      "id": "shut-up-calculate",
+      "order": 6,
+      "title": "曼哈頓計畫與「閉嘴計算」文化",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 4",
+      "figure_ids": [
+        "werner-heisenberg",
+        "niels-bohr",
+        "john-wheeler"
+      ],
+      "content_md": "如果哥本哈根既不統一又沒解決測量問題，它究竟是怎麼贏得全世界的？貝克在第四章給出驚人的歷史社會學答案：**不是靠思想辯論贏的，而是靠二戰與冷戰贏的。**\n\n納粹清洗德國物理界讓學術重心從講哲學的歐陸全面轉移到講求實用的美國；曼哈頓計畫與冷戰國防經費讓物理預算暴增二十倍，物理學家成了「戰爭資產」。暴增的研究生課堂與新版教科書全面刪除「沾染哲學氣息的問題」，只訓練「高效率、可重複的計算能力」——這正是日後默明（David Mermin）總結的**「閉嘴，算就對了！（Shut up and calculate!）」**。",
+      "coords": [
+        1665.0,
+        155.0
+      ],
+      "excerpt": {
+        "text": "The larger classes focused on “efficient, repeatable means of calculation,” rather than focusing on foundations.",
+        "location": "Ch. 4 · Copenhagen in Manhattan",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "copenhagen-incoherent",
+      "order": 7,
+      "title": "「哥本哈根不是怪，而是語無倫次」",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 12",
+      "figure_ids": [
+        "anton-zeilinger",
+        "niels-bohr"
+      ],
+      "content_md": "許多物理學家替哥本哈根辯護時常說：「反正所有量子詮釋都很怪啊！」貝克在終章借哲學家大衛·艾伯特之口一針見血地戳破這個託詞：多重世界與導航波確實「很怪」，但它們邏輯自洽；**哥本哈根的問題不是怪，而是根本自相矛盾**。\n\n今日教科書一方面要求「先有古典儀器」才能定義量子測量，另一方面又承認「古典儀器本身是由量子原子構成的」。當蔡林格的實驗已經把巨大的碳-60 巴克球推進干涉條紋、證明沒有任何尺寸邊界時，繼續否認測量問題只會讓物理學陷入邏輯死胡同，甚至意外滋養了拿「人類意識創造實相」做文章的新時代偽科學。",
+      "coords": [
+        1965.0,
+        225.0
+      ],
+      "excerpt": {
+        "text": "Physicists will say, ‘Yes, the Copenhagen interpretation is weird, but so is everything else.’ And you sort of want to slap them and say, ‘No! The Copenhagen interpretation is not weird, it’s gibberish, it’s unintelligible.’",
+        "location": "Ch. 12 · Outrageous Fortune",
+        "verified": true,
+        "attribution": "David Albert (interviewed by Adam Becker)"
+      }
+    },
+    {
+      "id": "einstein-berlin-mach",
+      "order": 8,
+      "title": "「是理論決定我們能觀察什麼」",
+      "region_id": "challenge",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "albert-einstein",
+        "werner-heisenberg"
+      ],
+      "content_md": "1926 年春在柏林，年輕的海森堡向偶像愛因斯坦得意地炫耀：自己效法狹義相對論的精神，遵從哲學家馬赫的教誨，只把「可觀測的量」放進矩陣力學裡。不料愛因斯坦當場給他上了震撼一課。\n\n愛因斯坦早就拋棄了極端馬赫主義——他在 1905 年正是靠著假設看不見的「原子」與「光子」才解釋了布朗運動與光電效應。他反過來警告海森堡：「**是理論決定了我們能觀察什麼**」，並精準預言：馬赫假裝「觀察」一詞不言自明、拒絕區分主觀與客觀，終有一天會讓海森堡的量子理論「陷入滾燙麻煩」。",
+      "coords": [
+        225.0,
+        455.0
+      ],
+      "excerpt": {
+        "text": "On principle, it is quite wrong to try founding a theory on observable magnitudes alone. In reality the very opposite happens. It is the theory which decides what we can observe.",
+        "location": "Ch. 2 · Something Rotten in the Eigenstate of Denmark",
+        "verified": true,
+        "attribution": "Albert Einstein (to Heisenberg in Berlin, 1926)"
+      }
+    },
+    {
+      "id": "solvay-locality",
+      "order": 9,
+      "title": "索爾維交鋒：局域性而非骰子",
+      "region_id": "challenge",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "albert-einstein",
+        "niels-bohr",
+        "louis-de-broglie"
+      ],
+      "content_md": "物理系代代相傳一則寓言：「愛因斯坦討厭上帝擲骰子，在 1927 與 1930 年索爾維會議屢次挑戰測不準原理卻遭波耳完勝。」貝克翻出史料徹底改寫這段故事。\n\n在 1927 年索爾維會議上，愛因斯坦畫出單顆電子穿過小孔飛向半球形螢光幕的思想實驗：波函數均勻鋪滿整個半球，電子卻瞬間擊中單一點，其他所有位置的機率**同時超光速歸零**——這直接衝撞狹義相對論的**局域性（Locality）**。愛因斯坦真正在意的從來不是推翻測不準原理，而是「若量子力學完備，宇宙就存在超距作用」；然而波耳從頭到尾都誤會了他的論點。",
+      "coords": [
+        495.0,
+        395.0
+      ],
+      "excerpt": {
+        "text": "What I dislike in this kind of argumentation is the basic positivistic attitude, which from my point of view is untenable, and which seems to me to come to the same thing as [Irish philosopher George] Berkeley’s principle, esse est percipi [to be is to be perceived].",
+        "location": "Ch. 3 · Street Brawl",
+        "verified": true,
+        "attribution": "Albert Einstein"
+      }
+    },
+    {
+      "id": "epr-dilemma",
+      "order": 10,
+      "title": "EPR 悖論：不完備或非局域",
+      "region_id": "challenge",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "albert-einstein",
+        "niels-bohr",
+        "erwin-schrodinger"
+      ],
+      "content_md": "1935 年，愛因斯坦與波多斯基、羅森發表著名的 **EPR 論文**。雖然波多斯基把論文寫得過於繁瑣（愛因斯坦私下抱怨核心被「悶死了」），還提前走漏風聲登上《紐約時報》，但愛因斯坦設下的邏輯絞索其實乾淨俐落：\n\n讓兩個撞擊後的粒子 A 與 B 分飛到紐約與月球。如果它們在測量前沒有預先決定的動量，那麼在紐約量 A 的瞬間就必須超光速決定月球上 B 的動量——違反局域性。結論非此即彼：**量子力學要嘛「不完備」，要嘛「非局域」**。波耳倉促花了六週寫出連自己日後都承認「表達拙劣」的晦澀回覆，根本沒回答局域性，學界卻盲目認定波耳又贏了。",
+      "coords": [
+        765.0,
+        480.0
+      ]
+    },
+    {
+      "id": "schrodingers-cat",
+      "order": 11,
+      "title": "薛丁格的貓與量子糾纏",
+      "region_id": "challenge",
+      "location_tag": "Intro, Ch. 3",
+      "figure_ids": [
+        "erwin-schrodinger",
+        "albert-einstein"
+      ],
+      "content_md": "為了響應 EPR 論文、揭露哥本哈根派「不看箱子就不算發生」的荒謬，**薛丁格**設計了科學史最著名的思想實驗：把貓關進裝有放射性原子、蓋革計數器與氰化物的箱子裡。如果未測量的原子處於「衰變與未衰變」疊加態，就會一路牽連到「既死又活的貓」。\n\n同時，薛丁格替 EPR 中兩個共享同一個波函數的粒子正式命名為**量子糾纏（Entanglement）**，並證明糾纏絕非奇巧特例——只要兩個量子系統交互作用過，糾纏幾乎無處不在，這讓愛因斯坦的難題徹底鎖死在量子力學心臟裡。",
+      "coords": [
+        1035.0,
+        390.0
+      ],
+      "excerpt": {
+        "text": "How does a phenomenal number of atoms, governed by quantum physics, give rise to the world we see around us? What is real, at the most fundamental level, and how does it work?",
+        "location": "Introduction",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "hermann-bell-refutation",
+      "order": 12,
+      "title": "拆穿馮紐曼證明與脈絡性",
+      "region_id": "challenge",
+      "location_tag": "Ch. 1, 7",
+      "figure_ids": [
+        "john-bell",
+        "grete-hermann",
+        "john-von-neumann"
+      ],
+      "content_md": "1952 年玻姆做出導航波反例時，年輕的**約翰·貝爾**震撼地意識到：「既然不可能的事發生了，那馮紐曼的證明一定錯在哪裡！」十年後在 SLAC 休假期間，貝爾親自剖開馮紐曼的證明，發現裡面暗藏一個對非對易物理量毫無道理的線性假設——事實上，**格蕾特·赫爾曼**早在 1935 年就已點出完全相同的錯誤。\n\n貝爾更順著這條漏洞，發現了量子世界真正深刻的特性：**脈絡性（Contextuality）**——測量某個屬性的結果，取決於你同時測量哪些其他屬性。正如貝爾的名言：「不可能證明所證明的，往往只是缺乏想像力。」",
+      "coords": [
+        1315.0,
+        485.0
+      ],
+      "excerpt": {
+        "text": "“The von Neumann proof, if you actually come to grips with it, falls apart in your hands!” said Bell. “There is nothing to it. It’s not just flawed, it’s silly!”",
+        "location": "Ch. 7 · The Most Profound Discovery of Science",
+        "verified": true,
+        "attribution": "John Stewart Bell"
+      }
+    },
+    {
+      "id": "bells-theorem",
+      "order": 13,
+      "title": "貝爾定理：局域或正確",
+      "region_id": "challenge",
+      "location_tag": "Ch. 7",
+      "figure_ids": [
+        "john-bell",
+        "albert-einstein",
+        "david-bohm"
+      ],
+      "content_md": "佩服玻姆之餘，貝爾對導航波「醜陋的非局域性」耿耿於懷：難道找不到一種**遵守局域性**的量子詮釋嗎？1964 年，他從玻姆簡化版的 EPR 雙光子實驗出發，稍微旋轉其中一邊的偏振片角度，推導出震撼科學史的**貝爾不等式**（書中以「羅尼熊賭場三輪盤」生動演繹：局域預先指令集在錯開轉盤時至少必有 33% 吻合，量子力學卻只預測 25%）。\n\n貝爾終生強調一個世人最常誤解的重點：**他從未「假設」隱變數**——隱變數是從局域性推導出來的！貝爾定理把選擇壓縮到只剩三條路：**大自然是非局域的**、**存在多重世界**，或者**量子力學預測錯了**。無論哪一條，都直接威脅哥本哈根詮釋。",
+      "coords": [
+        1595.0,
+        400.0
+      ],
+      "excerpt": {
+        "text": "Einstein had proven that quantum physics must choose between locality and completeness, but Bell’s impossibility proof showed that the choice is actually between locality and correctness.",
+        "location": "Ch. 7 · The Most Profound Discovery of Science",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "positivism-collapse",
+      "order": 14,
+      "title": "邏輯實證論崩解與科學實在論",
+      "region_id": "challenge",
+      "location_tag": "Ch. 8",
+      "figure_ids": [
+        "thomas-kuhn",
+        "hilary-putnam",
+        "niels-bohr"
+      ],
+      "content_md": "哥本哈根派長年仰賴一套哲學護身符——維也納學派的**邏輯實證論**（凡是無法直接感官驗證的「未觀察實在」皆無意義）。然而就在波耳晚年，哲學界本身爆發了一場天翻地覆的革命：\n\n先是**奎因（Quine）**在 1951 年證明「任何單一陳述都無法脫離背景假設單獨驗證」，徹底擊垮驗證原則；接著**孔恩**（在採訪波耳的 1962 年出版《科學革命的結構》）揭示科學離不開看不見的理論典範；最後**普特南**與斯馬特（Smart）確立了**科學實在論**——如果電子不是真的存在，量子化學連鋁熱劑為何能在水底燃燒都只能算「宇宙奇蹟」。",
+      "coords": [
+        1825.0,
+        495.0
+      ],
+      "excerpt": {
+        "text": "Hilary Putnam put it more succinctly. “Realism,” he claimed, “is the only philosophy that doesn’t make the success of science a miracle.”",
+        "location": "Ch. 8 · More Things in Heaven and Earth",
+        "verified": true,
+        "attribution": "Hilary Putnam (quoted by Adam Becker)"
+      }
+    },
+    {
+      "id": "popper-falsifiability",
+      "order": 15,
+      "title": "拆解「可證偽性」與物理哲學鴻溝",
+      "region_id": "challenge",
+      "location_tag": "Ch. 11–12",
+      "figure_ids": [
+        "albert-einstein",
+        "hilary-putnam",
+        "thomas-kuhn"
+      ],
+      "content_md": "到了二十一世紀，批評多重世界與多重宇宙的物理學家換了一張哲學擋箭牌：卡爾·波普爾的**可證偽性（Falsifiability）**。但貝克引用第八章的奎因整體論一針見血地指出：**歷史上從來沒有任何科學理論能單獨被實驗「證偽」**——牛頓重力面對天王星軌道異常時，科學家沒有拋棄牛頓，而是假設「有顆未知行星」並找到了海王星；面對水星異常時同樣找過虛構的「祝融星」，直到廣義相對論帶來更好的整體解釋。\n\n物理學家之所以屢屢拿早已過時的實證論或僵化證偽論當聖旨，根源在於戰後物理與哲學徹底分家——忘記了愛因斯坦所說，唯有哲學與歷史素養才能讓科學家擺脫所處世代的偏見。",
+      "coords": [
+        2025.0,
+        405.0
+      ],
+      "excerpt": {
+        "text": "Claiming, then, that multiverse theories are unscientific because they are unfalsifiable is to reject them simply because they do not live up to an arbitrary standard that no scientific theory of any kind has ever met.",
+        "location": "Ch. 11 · Copenhagen Versus the Universe",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "de-broglie-1927",
+      "order": 16,
+      "title": "德布羅意 1927 原始導航波",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "louis-de-broglie",
+        "wolfgang-pauli",
+        "albert-einstein"
+      ],
+      "content_md": "早在 1927 年第五屆索爾維會議上，法國物理學家**德布羅意**就提出過一條和平解決波粒二象性的道路：**粒子與波同時真實存在**，粒子有明確軌跡並由「導航波」牽引前進。\n\n可惜面對包立的犀利詰難，以及克萊默斯提出「光子反彈鏡子如何反衝」的難題，當時仍假設「巨觀鏡子只服從古典力學」的德布羅意答不上來，黯然放棄了這套理論——直到四分之一世紀後才由玻姆讓它浴火重生。",
+      "coords": [
+        535.0,
+        710.0
+      ]
+    },
+    {
+      "id": "bohm-pilot-wave",
+      "order": 17,
+      "title": "玻姆導航波詮釋 (Pilot-Wave)",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 5, 10",
+      "figure_ids": [
+        "david-bohm",
+        "albert-einstein",
+        "louis-de-broglie"
+      ],
+      "content_md": "1951 年，原本寫書捍衛波耳的**大衛·玻姆**在與愛因斯坦長談後徹底改觀，幾週內就獨立重建並完成了**導航波詮釋**：粒子就像在海浪上衝浪的衝浪客——雙狹縫實驗裡，粒子只穿過其中一條縫，它的導航波卻同時穿過兩條縫並自我干涉，引導粒子落出干涉條紋；薛丁格的貓在開箱前本來就非死即活，**完全不需要波函數塌縮**。\n\n玻姆破解 1927 年難題的關鍵一招，是把測量儀器本身也當成量子系統處理。儘管 1950 年代遭學界封殺、連玻姆自己一度灰心放棄，1978 年學生用電腦畫出驚人的雙狹縫導航波軌跡圖後，這套理論再度迎來文藝復興。",
+      "coords": [
+        795.0,
+        675.0
+      ]
+    },
+    {
+      "id": "bohm-exile",
+      "order": 18,
+      "title": "冷戰流亡與沉默的共謀",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 5",
+      "figure_ids": [
+        "david-bohm",
+        "wolfgang-pauli",
+        "albert-einstein"
+      ],
+      "content_md": "1952 年普林斯頓高等研究院的一場研討會上，當有人報告玻姆的新論文時，台下竟充斥著「叛徒」「托派分子」的政治謾罵——據傳連玻姆昔日恩師**歐本海默**都拋下一句：「既然我們駁不倒玻姆，那就一致同意忽視他。」\n\n因拒向麥卡錫委員會出賣同事名單，玻姆遭普林斯頓解僱、沒收護照、流亡巴西與以色列；波耳副手羅森菲爾德更動用編輯權封殺他的投稿。雪上加霜的是反對派各自為政——愛因斯坦嫌玻姆的理論「太廉價」且非局域，薛丁格則根本不回信——第一次量子叛變就這樣在孤立中暫時熄火。",
+      "coords": [
+        995.0,
+        765.0
+      ],
+      "excerpt": {
+        "text": "Dresden watched in shock as Oppenheimer suggested to the room that “if we cannot disprove Bohm, then we must agree to ignore him.”",
+        "location": "Ch. 5 · Physics in Exile",
+        "verified": true,
+        "attribution": "Adam Becker (recounting Max Dresden at Princeton IAS, 1952)"
+      }
+    },
+    {
+      "id": "everett-many-worlds",
+      "order": 19,
+      "title": "艾弗雷特與多重世界詮釋",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 6, 11",
+      "figure_ids": [
+        "hugh-everett",
+        "john-wheeler",
+        "niels-bohr"
+      ],
+      "content_md": "1954 年聽完愛因斯坦發問「老鼠看一眼會改變宇宙狀態嗎？」後，普林斯頓研究生**休·艾弗雷特**走上了一條比玻姆更極簡卻更震撼的道路：不加粒子、不加導航波、**也不讓波函數塌縮**——整個宇宙只存在一個永不塌縮的**宇宙波函數**，每次量子測量只是讓觀察者與系統糾纏、分裂成互不交會的平行世界分支。\n\n當德威特質疑「我根本沒感覺到自己在分裂」時，艾弗雷特用哥白尼式的反問一劍封喉：「**那你有感覺到地球在轉嗎？**」可惜導師惠勒為了討好波耳，強行刪改他的論文並改名「相對態」，讓艾弗雷特心灰意冷轉投五角大廈，直到 1970 年才被德威特以「**多重世界（Many-Worlds）**」之名重新點燃。",
+      "coords": [
+        1235.0,
+        675.0
+      ]
+    },
+    {
+      "id": "decoherence",
+      "order": 20,
+      "title": "退相干理論與「新正統」誤用",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 9–10",
+      "figure_ids": [
+        "dieter-zeh",
+        "john-wheeler"
+      ],
+      "content_md": "為什麼巨觀世界看不到活貓與死貓互相干涉？1970 年德國物理學家**迪特·策（Dieter Zeh）**（以及後來惠勒門生祖瑞克）建立起**退相干（Decoherence）**理論：任何巨觀物體都無可避免地與空氣分子、背景光子劇烈糾纏，量子相位資訊瞬間散逸進環境，讓不同分支失去干涉能力。\n\n但策一生都憤怒地反對一件事——許多物理學家（甚至包括諾貝爾獎得主安德森）誤以為退相干「解決了測量問題、證明波耳是對的」。事實上，退相干只是把疊加態稀釋進整個環境，**依然需要配合多重世界、導航波或自發塌縮等詮釋，才能解釋為何我們只看到單一結果**。",
+      "coords": [
+        1515.0,
+        745.0
+      ],
+      "excerpt": {
+        "text": "“I expect that the Copenhagen interpretation will some time be called the greatest sophism in the history of science,” he wrote to Wheeler in 1980, “but I would consider it a terrible injustice if—when some day a solution should be found—some people claim that ‘this is of course what Bohr always meant,’ only because he was sufficiently vague.”",
+        "location": "Ch. 10 · Quantum Spring",
+        "verified": true,
+        "attribution": "H. Dieter Zeh (letter to John Wheeler, 1980)"
+      }
+    },
+    {
+      "id": "grw-collapse",
+      "order": 21,
+      "title": "自發塌縮理論 (GRW)",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 10",
+      "figure_ids": [
+        "john-bell"
+      ],
+      "content_md": "除了「加粒子（導航波）」與「不塌縮（多重世界）」，1985 年三位義大利物理學家吉拉爾迪、里米尼與韋伯（**GRW**）開闢了第三條完全獨立的實在論道路：**直接修改薛丁格方程式，把塌縮變成自然界自發的物理定律**。\n\n在 GRW 模型裡，每顆粒子每隔數千億年才隨機自發塌縮一次，所以單顆原子幾乎永遠維持量子疊加；但像薛丁格的貓這種由 $10^{25}$ 顆互相糾纏的粒子組成的巨觀物體，只要其中任何一顆中獎塌縮，整隻貓就會在百萬分之一秒內瞬間坍縮成明確死活——**完全不需要觀察者、測量儀器或博士學位**，因而深獲約翰·貝爾生前力挺。",
+      "coords": [
+        1765.0,
+        670.0
+      ],
+      "excerpt": {
+        "text": "Should it not be taught, not as the only way, but as an antidote to the prevailing complacency? To show that vagueness, subjectivity, and indeterminism are not forced on us by experimental facts, but by deliberate theoretical choice?",
+        "location": "Ch. 10 · Quantum Spring",
+        "verified": true,
+        "attribution": "John Stewart Bell (1982)"
+      }
+    },
+    {
+      "id": "delayed-choice-four-views",
+      "order": 22,
+      "title": "延遲選擇實驗：四大詮釋對照",
+      "region_id": "alternatives",
+      "location_tag": "Appendix",
+      "figure_ids": [
+        "john-wheeler",
+        "david-bohm",
+        "hugh-everett"
+      ],
+      "content_md": "全書壓軸附錄以**惠勒 1978 年的延遲選擇實驗**做終極對照：讓單顆光子先穿過第一塊分光鏡、飛在半空中之後，才由電腦隨機決定「要不要放上第二塊分光鏡」來決定它表現成粒子還是波動干涉。\n\n惠勒沿用哥本哈根思路，驚呼「我們**現在**的測量竟然回溯決定了光子**過去**的歷史！」但貝克一口氣並列了三種實在論解釋：**導航波**（波同時走兩路、粒子只走一路，看波抵達時分光鏡在不在即可）、**多重世界**（沒有第二分光鏡才分支）、**自發塌縮**（碰到龐大偵測器才塌縮）——三者全都乾淨俐落，**完全不需要光子去改寫過去**！",
+      "coords": [
+        2015.0,
+        745.0
+      ]
+    },
+    {
+      "id": "clauser-1972",
+      "order": 23,
+      "title": "1972 克勞澤首次貝爾實驗",
+      "region_id": "experiments",
+      "location_tag": "Ch. 9",
+      "figure_ids": [
+        "john-clauser",
+        "john-bell"
+      ],
+      "content_md": "貝爾論文在短命期刊裡沉睡近五年後，終於被叛逆的哥倫比亞研究生**約翰·克勞澤**翻了出來。1969 年情人節，克勞澤寫信給貝爾，並聯手西蒙尼等人將貝爾不等式改造成適合光學實驗的 **CHSH 不等式**。\n\n1972 年，克勞澤與柏克萊研究生弗里德曼借用老舊設備熬了兩百小時，完成史上第一次貝爾實驗。滿心期待推翻量子力學的克勞澤大失所望——實驗數據狠狠打破貝爾不等式，**首次在實驗室中證實大自然拒絕局域隱變數**。儘管意義空前，克勞澤卻因導師一封痛斥其為「垃圾科學」的信而幾乎葬送整個學術生涯。",
+      "coords": [
+        645.0,
+        945.0
+      ],
+      "excerpt": {
+        "text": "In view of the general success of quantum mechanics, it is very hard for me to doubt the outcome of such experiments. However, I would prefer these experiments, in which the crucial concepts are very directly tested, to have been done and the results on record.",
+        "location": "Ch. 9 · Reality Underground",
+        "verified": true,
+        "attribution": "John Bell (letter to John Clauser, 1969)"
+      }
+    },
+    {
+      "id": "quantum-underground",
+      "order": 24,
+      "title": "量子地下反抗軍與期刊封殺",
+      "region_id": "experiments",
+      "location_tag": "Ch. 9",
+      "figure_ids": [
+        "john-clauser",
+        "dieter-zeh",
+        "john-bell"
+      ],
+      "content_md": "1970 年代初，冷戰預算驟減與 1971 年物理教職雪崩（超過千名博士搶 53 個職缺），讓研究量子基礎成了自殺行為：《物理評論》總編古德斯米特在 1973 年明文擋下基礎論文；策被羅森菲爾德寫信向導師舉報；洛克菲勒研究生大衛·艾伯特甚至因想寫測量問題論文而險遭退學。\n\n這群被體制排擠的異議者於是串連成**量子地下社群**：1970 年義大利瓦倫納「量子胡士托」暑期學校、柏克萊反文化氣息濃厚的「基礎物理學小組」、以及靠油印機私下流傳的《*認識論通訊（Epistemological Letters）*》，悄悄替下一代守住提問的火種。",
+      "coords": [
+        915.0,
+        985.0
+      ],
+      "excerpt": {
+        "text": "Any student who questioned the theory’s foundations, or, God forbid, considered studying the associated problems as a legitimate pursuit in physics was sternly advised that he would ruin his career by doing so.",
+        "location": "Ch. 9 · Reality Underground",
+        "verified": true,
+        "attribution": "John Clauser"
+      }
+    },
+    {
+      "id": "aspect-1982",
+      "order": 25,
+      "title": "1982 阿斯佩實驗：擊破沉默高牆",
+      "region_id": "experiments",
+      "location_tag": "Ch. 9–10",
+      "figure_ids": [
+        "alain-aspect",
+        "john-bell"
+      ],
+      "content_md": "克勞澤的實驗還有最後一個局域漏洞：偏振片角度是事先調好的，兩端儀器理論上還來得及用光速偷偷交換訊息。在貝爾先確認他「已經拿到終身職、不怕丟飯碗」之後，法國實驗家**阿蘭·阿斯佩**團隊耗時八年，在 1982 年實現了極限技術——趁光子**飛在十公尺半空中**，用不到 40 奈秒的速度高速切換偏振方向。\n\n結果依舊漂亮地違反貝爾不等式！阿斯佩隨後展開數十場生動演講，用「驚人的實驗關聯」取代惹人反感的哲學標籤，終於在半世紀來首度敲裂哥本哈根的沉默高牆。",
+      "coords": [
+        1175.0,
+        920.0
+      ]
+    },
+    {
+      "id": "quantum-info-boom",
+      "order": 26,
+      "title": "貝爾特曼的襪子與量子資訊崛起",
+      "region_id": "experiments",
+      "location_tag": "Ch. 10",
+      "figure_ids": [
+        "john-bell",
+        "alain-aspect"
+      ],
+      "content_md": "過去正統派最常嘲笑量子基礎研究「就算對也沒屁用」。然而 1980–90 年代歷史開了一個巨大玩笑：正是這群異議者的追問，直接孕育出市值數十億美元的**量子資訊科技**！\n\n貝爾以同事愛穿鴛鴦襪寫出經典〈貝爾特曼的襪子〉說明「量子關聯絕非巧合，科學必須追問原因」；原本在七零年代嘲笑克勞澤的**費曼**，1981 年直接引用貝爾定理指出古典電腦無法模擬量子物理，提出**量子電腦**構想（隨後由大衛·多伊奇與彼得·秀爾推向高峰）；貝爾定理與不可複製定理更直接催生出物理定律擔保的**量子密碼學**。",
+      "coords": [
+        1415.0,
+        990.0
+      ],
+      "excerpt": {
+        "text": "The scientific attitude is that correlations cry out for explanation.",
+        "location": "Ch. 10 · Quantum Spring",
+        "verified": true,
+        "attribution": "John Stewart Bell (“Bertlmann’s Socks and the Nature of Reality”, 1980)"
+      }
+    },
+    {
+      "id": "cosmology-breaks-copenhagen",
+      "order": 27,
+      "title": "精密宇宙學擊穿哥本哈根",
+      "region_id": "experiments",
+      "location_tag": "Ch. 11",
+      "figure_ids": [
+        "hugh-everett",
+        "john-wheeler"
+      ],
+      "content_md": "哥本哈根詮釋不只在哲學上千瘡百孔，更在物理上被現代**宇宙學**徹底宣判死刑。二十世紀下半葉，廣義相對論從冷門角落翻身，黑洞、重力波（LIGO）、宇宙微波背景（CMB）與**暴脹理論**相繼證實：今天天上所有星系，全都源自大霹靂極早期微小的量子漲落。\n\n問題來了：宇宙誕生第一秒時，**外面既沒有古典實驗室，也沒有人類或物理學家去「測量」宇宙**！正如諾貝爾獎得主蓋爾曼與哈特爾痛陳，宇宙學被迫把整個宇宙當成單一量子系統，這讓波耳那套依賴外部觀察者的框架徹底失效，也將多重世界與退相干歷史推向舞台中央。",
+      "coords": [
+        1645.0,
+        915.0
+      ],
+      "excerpt": {
+        "text": "“Measurements and observers cannot be fundamental notions in a theory that seeks to discuss the early universe when neither existed,” wrote Murray Gell-Mann and James Hartle in 1990.",
+        "location": "Ch. 11 · Copenhagen Versus the Universe",
+        "verified": true,
+        "attribution": "Murray Gell-Mann & James Hartle (1990)"
+      }
+    },
+    {
+      "id": "zeilinger-buckyballs",
+      "order": 28,
+      "title": "巴克球干涉與無邊界的量子",
+      "region_id": "experiments",
+      "location_tag": "Ch. 12",
+      "figure_ids": [
+        "anton-zeilinger"
+      ],
+      "content_md": "在維也納，實驗大師**安東·蔡林格**團隊把量子實驗推向不可思議的極限：跨海 143 公里糾纏、中奧洲際衛星量子加密，更在 1999 年讓包含 60 顆碳原子、龐大如足球的**巴克球（Buckyballs）**成功穿過狹縫自我干涉——而且分子越做越大，始終找不到任何「量子失效、古典接手」的自然邊界。\n\n然而面對貝克採訪時，蔡林格依然篤定地宣稱「只有古典世界才客觀存在，其餘只是數學」。這場訪談成為全書最震撼的對比：即使在二十一世紀最頂尖的實驗室裡，哥本哈根留下的語言慣性依然根深蒂固。",
+      "coords": [
+        1845.0,
+        985.0
+      ],
+      "excerpt": {
+        "text": "What you can talk about with your classical language, these are the objectively existing objects of the universe, these are the classical objects. And that’s it. That’s what can be talked about. The rest is mathematics.",
+        "location": "Ch. 12 · Outrageous Fortune",
+        "verified": true,
+        "attribution": "Anton Zeilinger (interviewed by Adam Becker)"
+      }
+    },
+    {
+      "id": "physics-philosophy-schism",
+      "order": 29,
+      "title": "物理與哲學的百年鴻溝",
+      "region_id": "challenge",
+      "location_tag": "Ch. 8, 12",
+      "figure_ids": [
+        "albert-einstein",
+        "hilary-putnam",
+        "thomas-kuhn"
+      ],
+      "content_md": "為什麼哲學界早已幾乎一致否決哥本哈根詮釋，霍金、泰森與克勞斯等知名物理學家卻仍公開嘲諷「哲學已死」？貝克精準點出兩大結構原因：第一，戰後美國物理訓練全面刪掉人文與哲學底蘊，遠不如當年讀馬赫的愛因斯坦與讀康德的波耳；第二，大眾對哲學的印象被歐陸哲學佔據，鮮少知道當代還有一批精通數學與量子力學的**分析派物理哲學家**。\n\n拒絕思考哲學並不會讓物理學家「沒有哲學」——只會讓他們在不自覺中繼承了一套早就被淘汰半世紀的粗劣實證論。",
+      "coords": [
+        1945.0,
+        560.0
+      ]
+    },
+    {
+      "id": "pluralism-humility",
+      "order": 30,
+      "title": "全書總結：多元詮釋與偉大志業",
+      "region_id": "experiments",
+      "location_tag": "Ch. 12",
+      "figure_ids": [
+        "john-bell",
+        "albert-einstein",
+        "grete-hermann"
+      ],
+      "content_md": "走完近百年量子實在論的波瀾史，如果你問作者貝克：「所以，究竟什麼才是真實的？」他給出最誠實也最成熟的回答：**「我不知道。」**\n\n科學確實會受戰爭、經費、權威與性別偏見影響，但絕不是憑空編造的相對主義——因為**真實世界會反擊（Reality pushes back）**。面對手握無比成功方程式卻尚未跨越量子重力的今天，物理學家不該再躲回哥本哈根的軟枕頭，而應同時學習多種嚴謹詮釋、保持**多元與謙卑**，重拾約翰·貝爾所謂的「**偉大志業（The Great Enterprise）**」：真正理解這個世界。",
+      "coords": [
+        2035.0,
+        900.0
+      ],
+      "excerpt": {
+        "text": "We have a wildly successful theory, an embarrassment of interpretations, and a major challenge in moving past our theory to the next one. Pluralism about interpretations might be the right answer, pragmatically, while we face that challenge. Or if not pluralism, at least humility.",
+        "location": "Ch. 12 · Outrageous Fortune",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "measurement-problem",
+      "to": "schrodingers-cat",
+      "strength": "strong",
+      "relation": "將微觀疊加態一路放大到巨觀貓咪，讓塌縮邊界無所遁形"
+    },
+    {
+      "from": "measurement-problem",
+      "to": "complementarity",
+      "strength": "strong",
+      "relation": "波耳拒絕交代塌縮機制，改以「互補性」迴避客觀量子實在"
+    },
+    {
+      "from": "measurement-problem",
+      "to": "von-neumann-cut",
+      "strength": "strong",
+      "relation": "馮紐曼將塌縮正式寫進公設，迫使「觀察者／被觀察者」強行切分"
+    },
+    {
+      "from": "matrix-vs-wave",
+      "to": "complementarity",
+      "strength": "strong",
+      "relation": "波耳在哥本哈根日夜施壓薛丁格，將波動與粒子衝突收編進互補性"
+    },
+    {
+      "from": "matrix-vs-wave",
+      "to": "einstein-berlin-mach",
+      "strength": "weak",
+      "relation": "海森堡捨棄軌道的馬赫主義立場，直接引發愛因斯坦在柏林的反駁"
+    },
+    {
+      "from": "complementarity",
+      "to": "copenhagen-myth",
+      "strength": "strong",
+      "relation": "構成「哥本哈根正統」最具權威卻也最晦澀的核心教義"
+    },
+    {
+      "from": "complementarity",
+      "to": "solvay-locality",
+      "strength": "strong",
+      "relation": "波耳在科莫演說後一個月於索爾維會議直面愛因斯坦的局域性挑戰"
+    },
+    {
+      "from": "copenhagen-myth",
+      "to": "shut-up-calculate",
+      "strength": "strong",
+      "relation": "1955 年被命名成「早已定案的正統」，替戰後計算派提供絕佳藉口"
+    },
+    {
+      "from": "copenhagen-myth",
+      "to": "bohm-exile",
+      "strength": "weak",
+      "relation": "面對玻姆的挑戰，私下分歧的哥本哈根元老聯手築起沉默防線"
+    },
+    {
+      "from": "copenhagen-myth",
+      "to": "copenhagen-incoherent",
+      "strength": "strong",
+      "relation": "語意游移不定讓哥本哈根在現代實驗與哲學檢驗前顯露根本自相矛盾"
+    },
+    {
+      "from": "von-neumann-cut",
+      "to": "hermann-bell-refutation",
+      "strength": "strong",
+      "relation": "看似無敵的數學神盾，先被赫爾曼點破、三十年後被貝爾徹底擊碎"
+    },
+    {
+      "from": "von-neumann-cut",
+      "to": "everett-many-worlds",
+      "strength": "strong",
+      "relation": "艾弗雷特痛批馮紐曼塌縮會滑向唯我論，乾脆徹底取消塌縮"
+    },
+    {
+      "from": "von-neumann-cut",
+      "to": "bohm-pilot-wave",
+      "strength": "weak",
+      "relation": "玻姆 1952 年直接做出反例，證明馮紐曼的「不可能」並不成立"
+    },
+    {
+      "from": "shut-up-calculate",
+      "to": "quantum-underground",
+      "strength": "strong",
+      "relation": "冷戰經費退潮與教科書禁令把所有追問基礎的年輕人逼入地下社群"
+    },
+    {
+      "from": "shut-up-calculate",
+      "to": "physics-philosophy-schism",
+      "strength": "strong",
+      "relation": "戰後高度專業化與反哲學風氣，讓物理界完全錯過哲學界的實在論革命"
+    },
+    {
+      "from": "copenhagen-incoherent",
+      "to": "pluralism-humility",
+      "strength": "strong",
+      "relation": "徹底揚棄無解的舊正統，走向多元詮釋與知識謙卑"
+    },
+    {
+      "from": "einstein-berlin-mach",
+      "to": "solvay-locality",
+      "strength": "strong",
+      "relation": "愛因斯坦拒絕馬赫式反實在論，進一步以相對論局域性挑戰量子完備性"
+    },
+    {
+      "from": "einstein-berlin-mach",
+      "to": "positivism-collapse",
+      "strength": "strong",
+      "relation": "預言了三十年後孔恩與漢森提出的「觀察滲透理論」實在論革命"
+    },
+    {
+      "from": "solvay-locality",
+      "to": "epr-dilemma",
+      "strength": "strong",
+      "relation": "將 1927 單電子半球螢幕悖論升級為雙粒子無懈可擊的 EPR 兩難"
+    },
+    {
+      "from": "solvay-locality",
+      "to": "de-broglie-1927",
+      "strength": "weak",
+      "relation": "愛因斯坦在 1927 索爾維會議上唯一讚許的方向就是德布羅意的導航波"
+    },
+    {
+      "from": "epr-dilemma",
+      "to": "schrodingers-cat",
+      "strength": "strong",
+      "relation": "EPR 直接促使薛丁格提出「糾纏」概念與「薛丁格的貓」"
+    },
+    {
+      "from": "epr-dilemma",
+      "to": "bells-theorem",
+      "strength": "strong",
+      "relation": "貝爾將 EPR 的「局域 vs 完備」兩難，精煉為可做實驗檢驗的「局域 vs 正確」"
+    },
+    {
+      "from": "schrodingers-cat",
+      "to": "everett-many-worlds",
+      "strength": "strong",
+      "relation": "艾弗雷特讓糾纏從貓一路擴散到觀察者與整個宇宙，分裂出平行分支"
+    },
+    {
+      "from": "schrodingers-cat",
+      "to": "grw-collapse",
+      "strength": "strong",
+      "relation": "GRW 自發塌縮理論直接讓龐大糾纏貓咪在百萬分之一秒內自行塌縮"
+    },
+    {
+      "from": "schrodingers-cat",
+      "to": "decoherence",
+      "strength": "weak",
+      "relation": "策（Zeh）發現與環境糾纏的退相干會迅速切斷活貓與死貓分支的干涉"
+    },
+    {
+      "from": "hermann-bell-refutation",
+      "to": "bells-theorem",
+      "strength": "strong",
+      "relation": "掃清「不可能」的虛假路障後，貝爾轉而追問：能否造出「局域」的隱變數理論？"
+    },
+    {
+      "from": "hermann-bell-refutation",
+      "to": "bohm-pilot-wave",
+      "strength": "weak",
+      "relation": "以脈絡性為玻姆導航波平反：測量會真實改變既有屬性，而非屬性不存在"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "clauser-1972",
+      "strength": "strong",
+      "relation": "將哲學論戰轉化為實驗室可測量的不等式，直接引爆 1972 年首次實測"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "aspect-1982",
+      "strength": "strong",
+      "relation": "貝爾親提的「飛行中切換偏振片」構想，成為阿斯佩 1982 黃金實驗藍圖"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "quantum-info-boom",
+      "strength": "strong",
+      "relation": "費曼與埃克特直接從貝爾定理催生出量子電腦與無條件安全量子密碼學"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "everett-many-worlds",
+      "strength": "weak",
+      "relation": "貝爾定理留下的三條出路之一，正是放棄單一結果的多重世界"
+    },
+    {
+      "from": "positivism-collapse",
+      "to": "popper-falsifiability",
+      "strength": "strong",
+      "relation": "奎因的整體論既擊倒實證論的「驗證原則」，也一併瓦解波普爾的「可證偽性」"
+    },
+    {
+      "from": "positivism-collapse",
+      "to": "physics-philosophy-schism",
+      "strength": "strong",
+      "relation": "哲學界已徹底淘汰哥本哈根背後的哲學支柱，但物理界因學科割裂毫不知情"
+    },
+    {
+      "from": "popper-falsifiability",
+      "to": "pluralism-humility",
+      "strength": "strong",
+      "relation": "破除教條式哲學門檻，讓物理與哲學重新對話以推進下一個基礎理論"
+    },
+    {
+      "from": "de-broglie-1927",
+      "to": "bohm-pilot-wave",
+      "strength": "strong",
+      "relation": "二十五年後玻姆將測量儀器也納入量子描述，補完德布羅意未竟的拼圖"
+    },
+    {
+      "from": "bohm-pilot-wave",
+      "to": "bohm-exile",
+      "strength": "strong",
+      "relation": "打破「唯一正統」神話的論文，換來的卻是冷戰流亡與學界集體噤聲"
+    },
+    {
+      "from": "bohm-pilot-wave",
+      "to": "hermann-bell-refutation",
+      "strength": "strong",
+      "relation": "玻姆「完成了不可能的事」，成為點燃約翰·貝爾挑戰馮紐曼證明的火種"
+    },
+    {
+      "from": "bohm-pilot-wave",
+      "to": "delayed-choice-four-views",
+      "strength": "weak",
+      "relation": "以完全確定、無須回溯改寫過去的方式，俐落解釋惠勒延遲選擇實驗"
+    },
+    {
+      "from": "bohm-exile",
+      "to": "quantum-underground",
+      "strength": "weak",
+      "relation": "麥卡錫主義貼在隱變數上的政治污名，讓往後二十年的基礎研究淪為職涯禁區"
+    },
+    {
+      "from": "everett-many-worlds",
+      "to": "decoherence",
+      "strength": "strong",
+      "relation": "退相干理論補上了「為何不同世界分支不會互相干涉」的數學拼圖"
+    },
+    {
+      "from": "everett-many-worlds",
+      "to": "cosmology-breaks-copenhagen",
+      "strength": "strong",
+      "relation": "德威特為了解決量子宇宙學「沒有宇宙外觀察者」的困境，復活並命名多重世界"
+    },
+    {
+      "from": "everett-many-worlds",
+      "to": "delayed-choice-four-views",
+      "strength": "weak",
+      "relation": "以波函數分支而非回溯因果，簡潔解釋惠勒延遲選擇實驗"
+    },
+    {
+      "from": "decoherence",
+      "to": "cosmology-breaks-copenhagen",
+      "strength": "weak",
+      "relation": "蓋爾曼與哈特爾結合退相干發展出單一世界的「退相干歷史」宇宙學詮釋"
+    },
+    {
+      "from": "decoherence",
+      "to": "copenhagen-incoherent",
+      "strength": "weak",
+      "relation": "不少物理巨擘誤把退相干當成哥本哈根勝利，其實它並未消除疊加態"
+    },
+    {
+      "from": "grw-collapse",
+      "to": "delayed-choice-four-views",
+      "strength": "weak",
+      "relation": "與導航波、多重世界並列為附錄中拆解延遲選擇實驗的三大嚴謹實在論解法"
+    },
+    {
+      "from": "grw-collapse",
+      "to": "pluralism-humility",
+      "strength": "weak",
+      "relation": "證明連「修改薛丁格方程式本身」都能做出零觀察者、可受實驗檢驗的理論"
+    },
+    {
+      "from": "delayed-choice-four-views",
+      "to": "pluralism-humility",
+      "strength": "weak",
+      "relation": "同一組實驗數據能講出四種截然不同的實在故事，卻只有哥本哈根被迫陷入回溯悖論"
+    },
+    {
+      "from": "clauser-1972",
+      "to": "quantum-underground",
+      "strength": "strong",
+      "relation": "克勞澤被導師評為「垃圾科學」的遭遇，映照出 1970 年代量子地下社群的艱難處境"
+    },
+    {
+      "from": "clauser-1972",
+      "to": "aspect-1982",
+      "strength": "strong",
+      "relation": "首次證實貝爾不等式被打破，促使阿斯佩十年後補上「飛行中切換」的最後一塊拼圖"
+    },
+    {
+      "from": "quantum-underground",
+      "to": "aspect-1982",
+      "strength": "weak",
+      "relation": "地下通訊與暑期學校維繫住火種，直到阿斯佩實驗讓量子基礎重返主流殿堂"
+    },
+    {
+      "from": "quantum-underground",
+      "to": "quantum-info-boom",
+      "strength": "weak",
+      "relation": "柏克萊「基礎物理學小組」的狂想討論竟意外催生出量子不可複製定理與量子加密"
+    },
+    {
+      "from": "aspect-1982",
+      "to": "quantum-info-boom",
+      "strength": "strong",
+      "relation": "阿斯佩實驗讓費曼等人徹底改觀，正式引爆量子資訊、計算與密碼學新浪潮"
+    },
+    {
+      "from": "aspect-1982",
+      "to": "zeilinger-buckyballs",
+      "strength": "strong",
+      "relation": "蔡林格接棒將貝爾實驗推展到百公里島際與太空衛星規模"
+    },
+    {
+      "from": "quantum-info-boom",
+      "to": "zeilinger-buckyballs",
+      "strength": "weak",
+      "relation": "催生出衛星量子加密與長距離糾纏分配等當代前沿實驗"
+    },
+    {
+      "from": "cosmology-breaks-copenhagen",
+      "to": "copenhagen-incoherent",
+      "strength": "strong",
+      "relation": "把整個宇宙本身當成量子系統後，哥本哈根依賴「外部古典觀察者」的前提徹底瓦解"
+    },
+    {
+      "from": "cosmology-breaks-copenhagen",
+      "to": "pluralism-humility",
+      "strength": "weak",
+      "relation": "量子重力與宇宙學前沿，讓尋找清晰實在論詮釋成為突破下一代物理的必需品"
+    },
+    {
+      "from": "zeilinger-buckyballs",
+      "to": "copenhagen-incoherent",
+      "strength": "strong",
+      "relation": "實驗親手推翻巨觀邊界，口頭卻堅持古典客觀性，成為現代哥本哈根矛盾的最佳寫照"
+    },
+    {
+      "from": "physics-philosophy-schism",
+      "to": "pluralism-humility",
+      "strength": "strong",
+      "relation": "彌合物理與科學哲學的裂縫，才是走出世代盲點、追問真實世界的解方"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "intro-prologue",
+      "order": 0,
+      "label": "Intro & Prologue",
+      "title": "Introduction & Prologue: The Impossible Done",
+      "summary": "全書總起：點出「微觀原子能同時走兩條路、巨觀鑰匙與貓卻不行」的核心謎題，並以年輕約翰·貝爾在 1952 年震驚看見玻姆打破馮紐曼「不可能證明」作為整本書的戲劇懸念起點。",
+      "primary_node_ids": [
+        "schrodingers-cat",
+        "measurement-problem"
+      ],
+      "referenced_node_ids": [
+        "von-neumann-cut",
+        "bohm-pilot-wave",
+        "bells-theorem"
+      ],
+      "subtitle": "前言與序章：奈米哈姆雷特、薛丁格的貓，與貝爾目睹「不可能的事」"
+    },
+    {
+      "id": "ch-01",
+      "order": 1,
+      "label": "Chapter 1",
+      "title": "The Measure of All Things",
+      "summary": "用直白圖解對比牛頓向量與量子波函數，精準定義貫穿全書的「測量問題」，並首次揭露馮紐曼 1932 年不可能證明如何被哥本哈根派當成封口咒語，以及格蕾特·赫爾曼 1935 年被埋沒的反駁。",
+      "primary_node_ids": [
+        "measurement-problem",
+        "von-neumann-cut"
+      ],
+      "referenced_node_ids": [
+        "copenhagen-myth",
+        "hermann-bell-refutation"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "第 1 章｜萬物的尺度：波函數、測量問題與馮紐曼魔咒"
+    },
+    {
+      "id": "ch-02",
+      "order": 2,
+      "label": "Chapter 2",
+      "title": "Something Rotten in the Eigenstate of Denmark",
+      "summary": "重現 1925–1927 年量子革命誕生現場：海森堡矩陣力學 vs 薛丁格波動力學、愛因斯坦在柏林反駁海森堡「是理論決定觀察」，以及波耳在科莫湖端出「互補性」教義的關鍵轉折。",
+      "primary_node_ids": [
+        "matrix-vs-wave",
+        "einstein-berlin-mach",
+        "complementarity"
+      ],
+      "referenced_node_ids": [
+        "measurement-problem",
+        "solvay-locality"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "第 2 章｜丹麥本徵態裡的腐朽：柏林交鋒、波粒大戰與互補性"
+    },
+    {
+      "id": "ch-03",
+      "order": 3,
+      "label": "Chapter 3",
+      "title": "Street Brawl",
+      "summary": "徹底拆穿「愛因斯坦只因討厭擲骰子而輸給波耳」的教科書寓言：還原德布羅意 1927 導航波、愛因斯坦緊咬不放的「局域性」批判、1935 EPR 論文的真正兩難，以及薛丁格替「量子糾纏」定名。",
+      "primary_node_ids": [
+        "solvay-locality",
+        "epr-dilemma",
+        "de-broglie-1927",
+        "schrodingers-cat"
+      ],
+      "referenced_node_ids": [
+        "copenhagen-myth",
+        "complementarity"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "第 3 章｜街頭混戰：索爾維翻案、德布羅意與 EPR 兩難"
+    },
+    {
+      "id": "ch-04",
+      "order": 4,
+      "label": "Chapter 4",
+      "title": "Copenhagen in Manhattan",
+      "summary": "解開 Part I 最大謎團——充滿漏洞的哥本哈根究竟怎麼贏的？從納粹清洗、馮紐曼意識塌縮、曼哈頓計畫、冷戰國防大科學，一路講到 1955 年海森堡親手發明「哥本哈根詮釋」一詞的政治動機。",
+      "primary_node_ids": [
+        "copenhagen-myth",
+        "von-neumann-cut",
+        "shut-up-calculate"
+      ],
+      "referenced_node_ids": [
+        "bohm-pilot-wave",
+        "physics-philosophy-schism"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "第 4 章｜曼哈頓裡的哥本哈根：戰爭、經費與 1955 年的正統命名"
+    },
+    {
+      "id": "ch-05",
+      "order": 5,
+      "label": "Chapter 5",
+      "title": "Physics in Exile",
+      "summary": "大衛·玻姆的傳奇與悲劇：如何從波耳忠實信徒在與愛因斯坦長談後覺醒，在被普林斯頓解僱、流亡巴西期間發表完整的導航波詮釋，卻遭到歐本海默陣營冷處理與異議陣營分裂的雙重孤立。",
+      "primary_node_ids": [
+        "bohm-pilot-wave",
+        "bohm-exile"
+      ],
+      "referenced_node_ids": [
+        "de-broglie-1927",
+        "von-neumann-cut",
+        "copenhagen-myth",
+        "epr-dilemma"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "第 5 章｜流亡中的物理學：玻姆導航波與麥卡錫時代的集體噤聲"
+    },
+    {
+      "id": "ch-06",
+      "order": 6,
+      "label": "Chapter 6",
+      "title": "It Came from Another World!",
+      "summary": "普林斯頓鬼才休·艾弗雷特如何徹底取消波函數塌縮、讓整個宇宙分裂成無數平行分支，又如何因導師惠勒顧忌波耳顏面而遭大幅刪改論文，最終遠走五角大廈、沉寂十餘年。",
+      "primary_node_ids": [
+        "everett-many-worlds"
+      ],
+      "referenced_node_ids": [
+        "schrodingers-cat",
+        "von-neumann-cut",
+        "bohm-pilot-wave",
+        "complementarity"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "第 6 章｜來自另一個世界！艾弗雷特、惠勒與宇宙波函數"
+    },
+    {
+      "id": "ch-07",
+      "order": 7,
+      "label": "Chapter 7",
+      "title": "The Most Profound Discovery of Science",
+      "summary": "全書邏輯高峰！約翰·貝爾在休假期間一舉拆穿馮紐曼證明、發現量子脈絡性，更透過「羅尼熊賭場」般的精妙不等式，將 EPR 哲學辯論轉化成「局域 vs 正確」的可檢驗實驗戰場。",
+      "primary_node_ids": [
+        "hermann-bell-refutation",
+        "bells-theorem"
+      ],
+      "referenced_node_ids": [
+        "von-neumann-cut",
+        "epr-dilemma",
+        "bohm-pilot-wave",
+        "everett-many-worlds"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "第 7 章｜科學最深刻的發現：擊碎馮紐曼證明與貝爾定理"
+    },
+    {
+      "id": "ch-08",
+      "order": 8,
+      "label": "Chapter 8",
+      "title": "More Things in Heaven and Earth",
+      "summary": "從波耳臨終前一天接受孔恩採訪切入，回顧維也納學派邏輯實證論的興衰，以及奎因、孔恩、普特南如何在哲學上徹底抽空哥本哈根的根基——卻因戰後學科高牆而未被物理界聽見。",
+      "primary_node_ids": [
+        "positivism-collapse",
+        "physics-philosophy-schism"
+      ],
+      "referenced_node_ids": [
+        "einstein-berlin-mach",
+        "complementarity",
+        "shut-up-calculate",
+        "bells-theorem"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "第 8 章｜天地間更多事物：邏輯實證論覆滅與科學實在論崛起"
+    },
+    {
+      "id": "ch-09",
+      "order": 9,
+      "label": "Chapter 9",
+      "title": "Reality Underground",
+      "summary": "1970–80 年代的實驗反攻：克勞澤頂著「垃圾科學」污名完成史上第一次貝爾實驗、迪特·策孤獨開創退相干、地下社群維繫香火，直到阿斯佩 1982 年飛行中切換偏振片徹底打破半世紀沉默。",
+      "primary_node_ids": [
+        "clauser-1972",
+        "quantum-underground",
+        "aspect-1982",
+        "decoherence"
+      ],
+      "referenced_node_ids": [
+        "bells-theorem",
+        "shut-up-calculate",
+        "bohm-exile"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "第 9 章｜地下實在論：克勞澤、策、阿斯佩與衝破沉默高牆"
+    },
+    {
+      "id": "ch-10",
+      "order": 10,
+      "label": "Chapter 10",
+      "title": "Quantum Spring",
+      "summary": "基礎研究開出意外花朵：貝爾〈貝爾特曼的襪子〉與阿斯佩實驗催生量子電腦與量子加密；電腦繪圖讓玻姆導航波復活；GRW 自發塌縮登場；同時警告學界別誤把退相干當成哥本哈根救命稻草。",
+      "primary_node_ids": [
+        "quantum-info-boom",
+        "grw-collapse",
+        "decoherence"
+      ],
+      "referenced_node_ids": [
+        "bells-theorem",
+        "bohm-pilot-wave",
+        "aspect-1982",
+        "schrodingers-cat"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "第 10 章｜量子之春：量子資訊爆發、玻姆復活與 GRW 自發塌縮"
+    },
+    {
+      "id": "ch-11",
+      "order": 11,
+      "label": "Chapter 11",
+      "title": "Copenhagen Versus the Universe",
+      "summary": "大霹靂、暴脹與黑洞讓宇宙本身成了沒有外部觀察者的量子系統，直接宣告哥本哈根在宇宙學中破產；貝克並用海王星／祝融星案例徹底拆除拿波普爾「可證偽性」封殺多重宇宙的教條。",
+      "primary_node_ids": [
+        "cosmology-breaks-copenhagen",
+        "popper-falsifiability"
+      ],
+      "referenced_node_ids": [
+        "everett-many-worlds",
+        "decoherence",
+        "positivism-collapse"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "第 11 章｜哥本哈根對決整個宇宙：宇宙學、多重世界與證偽論批判"
+    },
+    {
+      "id": "ch-12",
+      "order": 12,
+      "label": "Chapter 12",
+      "title": "Outrageous Fortune",
+      "summary": "全書總結：從蔡林格把巴克球送進干涉實驗卻仍口守哥本哈根切入，直指哥本哈根根本自相矛盾；分析社會與性別偏見如何影響科學史，並提出以「多元詮釋與謙卑」迎接下一代物理學革命。",
+      "primary_node_ids": [
+        "zeilinger-buckyballs",
+        "copenhagen-incoherent",
+        "physics-philosophy-schism",
+        "pluralism-humility"
+      ],
+      "referenced_node_ids": [
+        "hermann-bell-refutation",
+        "positivism-collapse",
+        "popper-falsifiability",
+        "shut-up-calculate"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "第 12 章｜狂暴的命運：巴克球干涉、反哲學迷思與多元謙卑"
+    },
+    {
+      "id": "appendix",
+      "order": 13,
+      "label": "Appendix",
+      "title": "Four Views of the Strangest Experiment",
+      "summary": "絕佳的全書總複習：把惠勒 1978 年看似「現在改寫過去」的延遲選擇實驗，一口氣用哥本哈根、導航波、多重世界、自發塌縮四種視角逐一拆解，證明三種實在論全都比惠勒的說法更清晰無悖論。",
+      "primary_node_ids": [
+        "delayed-choice-four-views"
+      ],
+      "referenced_node_ids": [
+        "bohm-pilot-wave",
+        "everett-many-worlds",
+        "grw-collapse",
+        "complementarity"
+      ],
+      "subtitle": "附錄｜最奇異實驗的四種視角：用四大詮釋拆解惠勒延遲選擇"
+    }
+  ],
+  "figures": [
+    {
+      "id": "niels-bohr",
+      "order": 1,
+      "name": "尼爾斯·波耳 (Niels Bohr)",
+      "role": "哥本哈根詮釋教父・互補性原則提出者",
+      "bio_md": "丹麥理論物理學家，1913 年提出原子模型並建立哥本哈根理論物理研究所。在貝克（Adam Becker）筆下，波耳擁有近乎先知般的個人魅力與龐大學術影響力，但他的文字與演講以晦澀難懂著稱。\n\n波耳主張「**不存在量子世界，只有抽象的量子物理描述**」，並以「互補性（Complementarity）」回應愛因斯坦。全書追蹤了他的這套曖昧框架如何成為主宰物理界近一世紀的「哥本哈根正統」，又如何在宇宙學與現代實驗前顯露矛盾。",
+      "summary_role": "Part I–II 核心焦點",
+      "portrait": "portraits/niels-bohr.jpg"
+    },
+    {
+      "id": "albert-einstein",
+      "order": 2,
+      "name": "阿爾伯特·愛因斯坦 (Albert Einstein)",
+      "role": "科學實在論捍衛者・局域性原則提出者",
+      "bio_md": "本書最核心的歷史翻案對象。傳統教科書把愛因斯坦描繪成「固執討厭隨機性、在索爾維會議敗給波耳的過氣老人」；但貝克透過歷史書信證明，愛因斯坦真正擔憂的從來不是「上帝擲骰子」，而是量子力學若自稱完備，就必須承認超光速的**非局域性（鬼魅般的超距作用）**。\n\n從 1926 年柏林反駁海森堡的馬赫主義，到 1935 年 EPR 論文與 1954 年「老鼠看一眼宇宙會不會改變」的最後提問，愛因斯坦始終堅持物理學必須描寫獨立於觀察者的客觀實在。",
+      "summary_role": "全書核心翻案主角",
+      "portrait": "portraits/albert-einstein.jpg"
+    },
+    {
+      "id": "werner-heisenberg",
+      "order": 3,
+      "name": "維爾納·海森堡 (Werner Heisenberg)",
+      "role": "矩陣力學與測不準原理・1955 年命名「哥本哈根詮釋」",
+      "bio_md": "1925 年在黑爾戈蘭島拋棄電子軌道、憑藉可觀測光譜線建立矩陣力學，1927 年提出測不準原理。貝克在第四章揭露一段關鍵歷史：**「哥本哈根詮釋」這個名詞其實直到 1955 年才由海森堡本人發明**。\n\n他在戰後把 1927 年以來彼此矛盾的各方說法包裝成「早已一致的正統」，一方面鞏固了正統權威，另一方面也藉由緊綁波耳來修復自己在納粹核計畫失敗後受損的聲譽。",
+      "summary_role": "Part I 關鍵人物",
+      "portrait": "portraits/werner-heisenberg.jpg"
+    },
+    {
+      "id": "erwin-schrodinger",
+      "order": 4,
+      "name": "埃爾溫·薛丁格 (Erwin Schrödinger)",
+      "role": "波動力學創始人・薛丁格的貓與「糾纏」命名者",
+      "bio_md": "1925 年底在瑞士阿爾卑斯山推導出連續波動的薛丁格方程式，試圖消滅「該死的量子跳躍」。1926 年赴哥本哈根遭波耳日夜追問後，他深感哥本哈根派拒絕交代「微觀原子如何構成巨觀世界」。\n\n1935 年 EPR 論文發表後，薛丁格立刻聲援愛因斯坦，不僅設計出著名的「**薛丁格的貓**」思想實驗，更正式命名了**量子糾纏（Entanglement）**，指出糾纏絕非罕見特例，而是量子力學最核心的本質。",
+      "summary_role": "Part I 實在論盟友",
+      "portrait": "portraits/erwin-schrodinger.jpg"
+    },
+    {
+      "id": "wolfgang-pauli",
+      "order": 5,
+      "name": "沃夫岡·包立 (Wolfgang Pauli)",
+      "role": "馬赫教子・哥本哈根陣營犀利捍衛者",
+      "bio_md": "物理學界畏稱「上帝之鞭」，其教父正是實證論哲學家恩斯特·馬赫。包立將「討論看不見的東西就像爭論針尖能站幾個天使」的實證態度帶入量子論戰。\n\n他在 1927 年索爾維會議痛擊德布羅意的導航波，1935 年因 EPR 論文暴怒稱其為「災難」，1952 年又嘲諷玻姆的理論是「無法兌現的支票」——儘管他私下的量子觀點其實與波耳並不一致。",
+      "summary_role": "Part I–II 正統守門人",
+      "portrait": "portraits/wolfgang-pauli.jpg"
+    },
+    {
+      "id": "john-von-neumann",
+      "order": 6,
+      "name": "約翰·馮紐曼 (John von Neumann)",
+      "role": "1932 年「不可能證明」與波函數塌縮公設提出者",
+      "bio_md": "二十世紀最傳奇的數學天才之一。他在 1932 年的量子力學數學基礎專書中，一面將「波函數塌縮」正式寫成公設、迫使觀察者與被觀察系統切分（甚至開啟「意識導致塌縮」之門），一面附上一條宣稱「不存在更完備隱變數理論」的**不可能證明**。\n\n往後三十年，哥本哈根擁護者只要唸出「馮紐曼證明了」就能像咒語般讓反對者閉嘴——直到玻姆做出反例、貝爾親手拆穿其中一個荒謬假設。",
+      "summary_role": "Part I 數學權威・Part II 被破解對象",
+      "portrait": "portraits/john-von-neumann.jpg"
+    },
+    {
+      "id": "grete-hermann",
+      "order": 7,
+      "name": "格蕾特·赫爾曼 (Grete Hermann)",
+      "role": "早在 1935 年即拆穿馮紐曼證明漏洞的數學哲學家",
+      "bio_md": "德國數學家與哲學家，曾在哥廷根與海森堡深入討論量子力學。早在 1935 年——比約翰·貝爾早了整整三十年——赫爾曼就在論文中精準指出馮紐曼「不可能證明」藏著一個毫無根據的循環假設。\n\n然而，既因為她是物理圈外的哲學家，也因為當時學界根深蒂固的性別偏見，這篇足以改寫歷史的論文整整被忽視了三十年。貝克在終章以她為證，揭示社會與性別偏見如何扭曲科學史進程。",
+      "summary_role": "Part I 與終章被埋沒的先見者",
+      "portrait": "portraits/grete-hermann.jpg"
+    },
+    {
+      "id": "louis-de-broglie",
+      "order": 8,
+      "name": "路易·德布羅意 (Louis de Broglie)",
+      "role": "物質波發現者・1927 年原始導航波提出者",
+      "bio_md": "法國貴族出身的物理學家。在 1927 年第五屆索爾維會議上，他比玻姆早了二十五年提出**導航波理論（Pilot-Wave Theory）**，讓真實粒子與波和平共存並受波引導。\n\n當時他因無法用純古典方式回應克萊默斯關於反射鏡反衝的質詢而黯然放棄；直到 1952 年看見玻姆補完最後一塊拼圖（將儀器也視為量子系統），德布羅意才重拾導航波，讓巴黎成為少數反哥本哈根的據點。",
+      "summary_role": "Part I 先驅・Part II 回歸異議者",
+      "portrait": "portraits/louis-de-broglie.jpg"
+    },
+    {
+      "id": "david-bohm",
+      "order": 9,
+      "name": "大衛·玻姆 (David Bohm)",
+      "role": "導航波詮釋復活者・冷戰流亡的量子異議先鋒",
+      "bio_md": "歐本海默在柏克萊的高徒，原本深信波耳互補性，但在撰寫量子教科書並與愛因斯坦長談後徹底轉向。因麥卡錫主義拒供同事名單而被普林斯頓解僱、流亡巴西期間，他於 1952 年發表完整**導航波詮釋**，成為第一個徹底打破馮紐曼「不可能」魔咒的反例。\n\n儘管遭歐本海默陣營冷暴力忽視、羅森菲爾德打壓出版，連愛因斯坦都嫌它「太廉價」且非局域，這兩篇論文卻在英國震撼了年輕的約翰·貝爾，點燃整場量子基礎革命。",
+      "summary_role": "Part II 開場主角（第 5 章）",
+      "portrait": "portraits/david-bohm.jpg"
+    },
+    {
+      "id": "hugh-everett",
+      "order": 10,
+      "name": "休·艾弗雷特三世 (Hugh Everett III)",
+      "role": "多重世界詮釋（宇宙波函數）創始人",
+      "bio_md": "普林斯頓鬼才研究生、冷戰核戰博弈專家。1954 年聽完愛因斯坦關於「老鼠觀察」的提問後，他在 1957 年博士論文中提出最徹底的解法：取消波函數塌縮、讓整個宇宙只遵守一個**宇宙波函數**，每次量子事件都會讓現實分裂成互不干擾的平行分支。\n\n為了討好波耳，導師惠勒強行刪改其論文並稱作「相對態詮釋」；1959 年親赴哥本哈根又遭冷遇。艾弗雷特從此離開學術界進入五角大廈，直到十多年後才由德威特以「多重世界」之名重新喚醒。",
+      "summary_role": "Part II 核心異議者（第 6、11 章）",
+      "portrait": "portraits/hugh-everett.jpg"
+    },
+    {
+      "id": "john-wheeler",
+      "order": 11,
+      "name": "約翰·惠勒 (John Archibald Wheeler)",
+      "role": "艾弗雷特導師・延遲選擇實驗與「It from Bit」提出者",
+      "bio_md": "波耳的忠實門徒、黑洞一詞命名者，也是艾弗雷特與祖瑞克（Zurek）的導師。在貝克筆下，惠勒是個充滿矛盾的關鍵人物：他研究量子宇宙學時極度渴望艾弗雷特的宇宙波函數，卻又因對波耳的崇拜而不敢得罪哥本哈根，親手閹割了學生的原始論文並在 1979 年公開切割。\n\n他在 1978 年提出的**延遲選擇實驗**（本書附錄）與「萬物源於位元（It from Bit）」，將波耳的測量觀推到極致，也成為比較四大詮釋的最佳試金石。",
+      "summary_role": "橫跨全書的矛盾橋樑人物",
+      "portrait": "portraits/john-wheeler.jpg"
+    },
+    {
+      "id": "john-bell",
+      "order": 12,
+      "name": "約翰·貝爾 (John Stewart Bell)",
+      "role": "貝爾定理提出者・拆穿馮紐曼證明與全書精神核心",
+      "bio_md": "來自北愛爾蘭貝爾法斯特的 CERN 加速器物理學家。學生時代就直覺哥本哈根詮釋「腐爛透頂」，1952 年讀到玻姆「完成了不可能的事」後埋下種子。\n\n1964 年休假期間，貝爾先徹底拆穿馮紐曼證明的荒謬，進而推導出被譽為「科學史上最深刻發現」的**貝爾定理**——把愛因斯坦與波耳爭論三十年的哲學僵局，化為可進實驗室裁決的不等式。他以「貝爾特曼的襪子」與犀利文筆喚醒整代物理學家，卻在 1990 年獲諾貝爾獎提名前夕驟逝。",
+      "summary_role": "序章與 Part II–III 靈魂主角",
+      "portrait": "portraits/john-bell.jpg"
+    },
+    {
+      "id": "thomas-kuhn",
+      "order": 13,
+      "name": "湯瑪斯·孔恩 (Thomas Kuhn)",
+      "role": "《科學革命的結構》作者・終結邏輯實證論的關鍵人物",
+      "bio_md": "物理學家出身的科學史與哲學家。1962 年 11 月 17 日，就在波耳逝世前一天，孔恩親自到哥本哈根採訪波耳，記錄下波耳對 EPR 的全盤否定。\n\n具歷史諷刺意味的是，孔恩同年出版的《*科學革命的結構*》徹底推翻了支撐哥本哈根的邏輯實證論：科學從來不只是記錄感官讀數，而是由看不見的「典範（Paradigm）」與理論架構所引導。",
+      "summary_role": "Part II 第 8 章哲學轉折點",
+      "portrait": "portraits/thomas-kuhn.jpg"
+    },
+    {
+      "id": "hilary-putnam",
+      "order": 14,
+      "name": "希拉蕊·普特南 (Hilary Putnam)",
+      "role": "科學實在論大師・無奇蹟論證提出者",
+      "bio_md": "二十世紀最具影響力的美國哲學家之一。他在奎因（Quine）瓦解驗證論後，以「**實在論是唯一不讓科學成功變成奇蹟的哲學**」奠定科學實在論共識。\n\n1965 年，普特南精準拆解哥本哈根把「測量」當成未定義特殊律法的謬誤，指出測量不過是物理交互作用的一種——然而當時物理界與哲學界已經隔閡深重，幾乎無人聽見他的警告。",
+      "summary_role": "Part II 第 8 章哲學批判主力",
+      "portrait": "portraits/hilary-putnam.jpg"
+    },
+    {
+      "id": "john-clauser",
+      "order": 15,
+      "name": "約翰·克勞澤 (John Clauser)",
+      "role": "CHSH 不等式與 1972 年首次貝爾實驗執行者",
+      "bio_md": "叛逆的實驗物理學家。1967 年在圖書館冷門期刊挖出貝爾論文後，聯手西蒙尼等人推導出適合實驗的 CHSH 不等式，1972 年在柏克萊與研究生弗里德曼熬過兩百小時數據收集，完成了人類史上首次貝爾不等式實驗。\n\n諷刺的是，克勞澤原本打賭愛因斯坦會贏、量子力學會出錯，實驗結果卻狠狠打破貝爾不等式、證實非局域關聯；而他也因從事被導師斥為「垃圾科學」的量子基礎研究，付出失去教職的慘痛代價（2022 年獲頒諾貝爾獎）。",
+      "summary_role": "Part III 第 9 章實驗先鋒",
+      "portrait": "portraits/john-clauser.jpg"
+    },
+    {
+      "id": "dieter-zeh",
+      "order": 16,
+      "name": "迪特·策 (H. Dieter Zeh)",
+      "role": "退相干理論 (Decoherence) 創始人",
+      "bio_md": "德國海德堡理論物理學家。他在 1970 年獨立重新發現艾弗雷特分支，更建立起現代**退相干（Decoherence）**數學理論，解釋微觀疊加態一旦與龐大環境糾纏，就會迅速失去干涉能力而看似古典。\n\n他因羅森菲爾德一封怒信遭導師封殺、陷入「退相干黑暗時代」；更始終清醒警告：**退相干本身並不能解決測量問題**，切莫讓哥本哈根派事後收割成果、謊稱「波耳早就這麼想」。",
+      "summary_role": "Part III 第 9–10 章關鍵理論家",
+      "portrait": "portraits/dieter-zeh.jpg"
+    },
+    {
+      "id": "alain-aspect",
+      "order": 17,
+      "name": "阿蘭·阿斯佩 (Alain Aspect)",
+      "role": "1982 年飛行中切換偏振片實驗・擊破哥本哈根沉默高牆",
+      "bio_md": "法國光學研究所實驗物理學家。在貝爾親口確認他已拿到終身職不會毀掉前途後，阿斯佩團隊在 1982 年完成黃金標準的貝爾實驗：在糾纏光子**飛行途中**以不到 40 奈秒的速度切換偏振片方向，徹底堵死儀器事前串通的局域漏洞。\n\n實驗再次證實量子力學勝利、局域隱變數出局。隨後阿斯佩在歐美舉辦數十場巡迴演講，終於撬開籠罩物理界半世紀的哥本哈根沉默高牆（2022 年獲頒諾貝爾獎）。",
+      "summary_role": "Part III 第 9 章歷史轉折點",
+      "portrait": "portraits/alain-aspect.jpg"
+    },
+    {
+      "id": "anton-zeilinger",
+      "order": 18,
+      "name": "安東·蔡林格 (Anton Zeilinger)",
+      "role": "巴克球干涉與長距離糾纏大師・現代哥本哈根矛盾縮影",
+      "bio_md": "奧地利量子光學實驗巨匠（2022 年諾貝爾獎得主），成功實現 143 公里島際糾纏、衛星量子加密，更在 1999 年讓由 60 顆碳原子組成的巨大「巴克球」展現量子自我干涉。\n\n在貝克終章中，蔡林格象徵現代物理學最鮮明的精神分裂：他的實驗親手證明「量子力學沒有任何尺寸邊界」，口頭上卻依然堅守海森堡式反實在論，宣稱只有古典儀器讀數才客觀存在。",
+      "summary_role": "Part III 第 12 章核心對照人物",
+      "portrait": "portraits/anton-zeilinger.jpg"
+    }
+  ]
+}
