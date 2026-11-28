@@ -1,15 +1,35 @@
 (() => {
   const S = window.TabulaStorage;
+  const CACHE_KEY = 'tabula_lib_cache_v1';
+
+  const ICONS = {
+    download: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5.2 7.2 8 10l2.8-2.8M2.8 11.2v2h10.4v-2"/></svg>',
+    ext: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.2H3.2v9.6h9.6V9.5M9.5 3.2h3.3v3.3M8 8l4.8-4.8"/></svg>',
+    arrow: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8h9.6M9 4.2 12.8 8 9 11.8"/></svg>',
+    bookmark: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/></svg>',
+    bookmarkFill: '<svg class="ico-sm" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/></svg>',
+    unbookmark: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/><path d="M6.2 6.5h3.6"/></svg>',
+    trash: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.4h10.4M6 4.4V3h4v1.4M4.3 4.4l.6 8.6h6.2l.6-8.6"/></svg>',
+  };
 
   const state = {
     nav: 'atlases:all',
-    query: '',
-    atlasFilter: 'all',
+    shelfAtlas: 'all',
     kindFilter: 'all',
-    records: [], // { id, origin, updatedAt, data }
+    query: '',
+    records: [],
     readings: [],
     selected: null,
+    lastRemoved: null,
   };
+
+  function esc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function atlasHref(id, extra = {}) {
     const params = new URLSearchParams();
@@ -29,7 +49,17 @@
     showToast._t = setTimeout(() => el.classList.add('hidden'), 4200);
   }
 
-  const CACHE_KEY = 'tabula_lib_cache_v1';
+  function showUndoToast(atlasId, readingId, title) {
+    state.lastRemoved = { atlasId, readingId, key: S.makeReadingKey(atlasId, readingId), title };
+    const toast = document.getElementById('undo-toast');
+    document.getElementById('undo-msg').textContent = `Removed “${title}”`;
+    toast.classList.remove('hidden');
+    clearTimeout(showUndoToast._t);
+    showUndoToast._t = setTimeout(() => {
+      toast.classList.add('hidden');
+      state.lastRemoved = null;
+    }, 5500);
+  }
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -98,14 +128,13 @@
           title: aTitle,
           subtitle: a.meta.author || '',
           year: '',
-          source: 'Source Atlas',
+          source: 'Source Monograph',
           url: '',
           summary: a.meta.subtitle || '',
           atlasTitle: aTitle,
           atlasHref: atlasHref(aId),
           primaryNodes: (a.nodes || []).slice(0, 5),
           referencedNodes: [],
-          nodeCount: (a.nodes || []).length,
         });
       } else {
         for (const r of a.readings || []) {
@@ -126,40 +155,28 @@
             atlasHref: atlasHref(aId, { reading: r.id }),
             primaryNodes,
             referencedNodes,
-            nodeCount: primaryNodes.length + referencedNodes.length,
           });
         }
       }
     }
     state.readings = out;
-
-    const sel = document.getElementById('ws-atlas-filter');
-    const prev = sel.value;
-    sel.innerHTML = '<option value="all">All Atlases</option>' +
-      state.records.map((r) => `<option value="${r.id}">${r.data.meta.title}</option>`).join('');
-    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
-    else state.atlasFilter = 'all';
+    if (state.shelfAtlas !== 'all' && !state.records.some((r) => r.id === state.shelfAtlas)) {
+      state.shelfAtlas = 'all';
+    }
   }
 
-  function updateCounts() {
-    const saved = S.getSavedReadings();
-    document.getElementById('cnt-atlases-all').textContent = String(state.records.length);
-    document.getElementById('cnt-atlases-source').textContent = String(state.records.filter((r) => r.data.meta.mode === 'source').length);
-    document.getElementById('cnt-atlases-domain').textContent = String(state.records.filter((r) => r.data.meta.mode === 'domain').length);
-    document.getElementById('cnt-saved').textContent = String(state.readings.filter((r) => saved.has(r.key)).length);
-  }
-
-  function buildMiniMapSvg(atlas) {
+  function buildMiniMapSvg(atlas, strokeW = 2.8, nodeR = 9.5) {
     const nodeMap = new Map((atlas.nodes || []).map((n) => [n.id, n]));
     const edgesSvg = (atlas.edges || []).map((e) => {
       const s = nodeMap.get(e.from);
       const t = nodeMap.get(e.to);
       if (!s || !t || !s.coords || !t.coords) return '';
-      const dash = e.strength === 'weak' ? 'stroke-dasharray="5 6"' : '';
-      return `<line x1="${s.coords[0]}" y1="${s.coords[1]}" x2="${t.coords[0]}" y2="${t.coords[1]}" stroke="var(--map-edge)" stroke-width="${e.strength === 'strong' ? 3 : 2}" ${dash} />`;
+      const dash = e.strength === 'weak' ? 'stroke-dasharray="6 7"' : '';
+      const sw = e.strength === 'strong' ? strokeW : strokeW * 0.72;
+      return `<line x1="${s.coords[0]}" y1="${s.coords[1]}" x2="${t.coords[0]}" y2="${t.coords[1]}" stroke="var(--map-edge)" stroke-width="${sw}" ${dash} />`;
     }).join('');
     const nodesSvg = (atlas.nodes || []).map((n) => (
-      n.coords ? `<circle cx="${n.coords[0]}" cy="${n.coords[1]}" r="9" fill="var(--map-node)" fill-opacity="0.82" />` : ''
+      n.coords ? `<circle cx="${n.coords[0]}" cy="${n.coords[1]}" r="${nodeR}" fill="var(--map-node)" fill-opacity="0.86" />` : ''
     )).join('');
     const eras = atlas.timeline && atlas.timeline.eras;
     const eraLines = eras && eras.length > 1
@@ -179,21 +196,210 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function removeSavedReference(atlasId, readingId, title) {
+    if (!S.isReadingSaved(atlasId, readingId)) return;
+    S.toggleSavedReading(atlasId, readingId);
+    if (state.selected && state.selected.kind === 'reading' && state.selected.id === S.makeReadingKey(atlasId, readingId)) {
+      state.selected = null;
+    }
+    showUndoToast(atlasId, readingId, title);
+    render();
+  }
+
+  function updateSidebar(saved) {
+    const shelfItems = state.readings.filter((r) => saved.has(r.key));
+    document.getElementById('cnt-atlases-all').textContent = String(state.records.length);
+    document.getElementById('cnt-atlases-source').textContent = String(state.records.filter((r) => r.data.meta.mode === 'source').length);
+    document.getElementById('cnt-atlases-domain').textContent = String(state.records.filter((r) => r.data.meta.mode === 'domain').length);
+    document.getElementById('cnt-shelf').textContent = String(shelfItems.length);
+
+    document.querySelectorAll('.ws-nav-btn').forEach((btn) => {
+      const isShelfBtn = btn.dataset.nav === 'shelf:all';
+      const active = isShelfBtn
+        ? (state.nav === 'shelf:all' && state.shelfAtlas === 'all')
+        : (btn.dataset.nav === state.nav);
+      btn.classList.toggle('active', active);
+    });
+
+    const tree = document.getElementById('ws-shelf-tree');
+    tree.innerHTML = state.records.map((rec) => {
+      const cnt = shelfItems.filter((r) => r.atlasId === rec.id).length;
+      const active = state.nav === 'shelf:all' && state.shelfAtlas === rec.id;
+      return `<button type="button" class="ws-subbtn ${active ? 'active' : ''}" data-shelf-atlas="${esc(rec.id)}"><span>${esc(rec.data.meta.title)}</span><span class="ws-cnt">${cnt}</span></button>`;
+    }).join('');
+
+    tree.querySelectorAll('.ws-subbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.nav = 'shelf:all';
+        state.shelfAtlas = btn.dataset.shelfAtlas;
+        render();
+      });
+    });
+  }
+
+  function renderConceptLinks(label, dotCls, nodes, atlasId) {
+    if (!nodes || !nodes.length) return '';
+    return `
+      <div class="ins-section">
+        <div class="ins-sec-hdr"><span>${label}</span><span>${nodes.length}</span></div>
+        ${nodes.map((n) => `
+          <a class="ins-node-link" href="${atlasHref(atlasId, { node: n.id })}">
+            <span class="ins-node-l"><span class="sem-dot ${dotCls}"></span><span>${esc(n.title)}</span></span>
+            <span class="ins-node-tag">${esc(n.location_tag || '')}</span>
+          </a>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderInspector(saved) {
+    const kickerEl = document.getElementById('ws-ins-kicker');
+    const toolsEl = document.getElementById('ws-ins-tools');
+    const bodyEl = document.getElementById('ws-ins-body');
+    const footEl = document.getElementById('ws-ins-foot');
+
+    if (!state.selected) {
+      kickerEl.textContent = 'Inspector';
+      toolsEl.innerHTML = '';
+      bodyEl.innerHTML = '<div class="ws-empty" style="padding:24px 0;"><strong>Nothing selected</strong>Select an atlas or bookmarked work to inspect its topology and conceptual links.</div>';
+      footEl.innerHTML = '';
+      return;
+    }
+
+    if (state.selected.kind === 'atlas') {
+      const rec = state.records.find((r) => r.id === state.selected.id) || state.selected.rec;
+      const a = rec.data;
+      const readSet = S.getReadNodeIds(a.meta.id);
+      const isDomain = a.meta.mode === 'domain';
+      const idxStr = isDomain ? `${(a.readings || []).length} readings` : `${(a.chapters || []).length} chapters`;
+      const isSource = !isDomain;
+      const isSrcSaved = isSource && saved.has(S.makeReadingKey(a.meta.id, a.meta.id));
+
+      kickerEl.textContent = isDomain ? 'Domain Atlas' : `Source · ${a.meta.source_type}`;
+      toolsEl.innerHTML = `
+        ${isSource ? `<button type="button" class="icon-btn ${isSrcSaved ? 'is-active' : ''}" id="ins-save-src" title="${isSrcSaved ? 'Remove from Reference Shelf' : 'Save to Reference Shelf'}">${isSrcSaved ? ICONS.bookmarkFill : ICONS.bookmark}</button>` : ''}
+        ${rec.origin === 'imported' ? `<button type="button" class="icon-btn is-danger" id="ins-del-atlas" title="Delete imported atlas">${ICONS.trash}</button>` : ''}
+      `;
+
+      bodyEl.innerHTML = `
+        <div>
+          <h2 class="ins-title">${esc(a.meta.title)}</h2>
+          <div class="ins-sub">${esc(a.meta.author)}</div>
+        </div>
+        <div class="map-frame">${buildMiniMapSvg(a, 2.8, 9.5)}</div>
+        ${a.meta.subtitle ? `<p class="ins-desc">${esc(a.meta.subtitle)}</p>` : ''}
+        <div class="spec-grid">
+          <div class="spec-cell"><span class="spec-k">Regions</span><span class="spec-v">${a.regions.length}</span></div>
+          <div class="spec-cell"><span class="spec-k">Progress</span><span class="spec-v">${readSet.size} / ${a.nodes.length}</span></div>
+          <div class="spec-cell"><span class="spec-k">Index</span><span class="spec-v">${esc(idxStr)}</span></div>
+          <div class="spec-cell"><span class="spec-k">Figures</span><span class="spec-v">${(a.figures || []).length}</span></div>
+        </div>
+      `;
+
+      footEl.innerHTML = `
+        <a class="btn-primary" href="${atlasHref(a.meta.id)}"><span>Open Atlas</span>${ICONS.arrow}</a>
+        <div class="ws-ins-subacts">
+          <button type="button" class="btn-outline" id="ins-exp-json">${ICONS.download}<span>Export JSON</span></button>
+          <button type="button" class="btn-outline" id="ins-exp-csv">${ICONS.download}<span>Export CSV</span></button>
+        </div>
+      `;
+
+      const saveSrcBtn = document.getElementById('ins-save-src');
+      if (saveSrcBtn) {
+        saveSrcBtn.addEventListener('click', () => {
+          if (isSrcSaved) {
+            removeSavedReference(a.meta.id, a.meta.id, a.meta.title);
+          } else {
+            S.toggleSavedReading(a.meta.id, a.meta.id);
+            showToast(`Saved “${a.meta.title}” to Reference Shelf.`);
+            render();
+          }
+        });
+      }
+
+      document.getElementById('ins-exp-json').addEventListener('click', () => {
+        const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
+        downloadText(`${latest.meta.id}-atlas.json`, JSON.stringify(latest, null, 2), 'application/json');
+      });
+      document.getElementById('ins-exp-csv').addEventListener('click', () => {
+        const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
+        downloadText(`${latest.meta.id}-nodes.csv`, S.atlasToCsv(latest, readSet), 'text/csv;charset=utf-8');
+      });
+
+      const delBtn = document.getElementById('ins-del-atlas');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          await S.deleteStoredAtlas(rec.id);
+          state.records = state.records.filter((r) => r.id !== rec.id);
+          saveRecordsCache(state.records);
+          buildReadingsIndex();
+          state.selected = null;
+          showToast(`Removed “${a.meta.title}” from local archive.`);
+          render();
+        });
+      }
+      return;
+    }
+
+    const r = state.selected.data;
+    kickerEl.textContent = `Reference · ${r.kind}`;
+    toolsEl.innerHTML = `
+      ${r.url ? `<a class="icon-btn" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="Open external source">${ICONS.ext}</a>` : ''}
+      <button type="button" class="icon-btn is-danger" id="ins-hdr-remove" title="Remove from Reference Shelf">${ICONS.unbookmark}</button>
+    `;
+
+    bodyEl.innerHTML = `
+      <div>
+        <h2 class="ins-title">${esc(r.title)}</h2>
+        <div class="ins-sub">${esc(r.subtitle)}${r.year ? ` · ${esc(r.year)}` : ''}</div>
+      </div>
+      ${r.summary ? `<p class="ins-desc">${esc(r.summary)}</p>` : ''}
+      <div class="spec-grid">
+        <div class="spec-cell"><span class="spec-k">Type</span><span class="spec-v">${esc(r.kind)}</span></div>
+        <div class="spec-cell"><span class="spec-k">Atlas</span><span class="spec-v">${esc(r.atlasTitle)}</span></div>
+        <div class="spec-cell is-wide"><span class="spec-k">Source</span><span class="spec-v">${esc(r.source || 'Primary Monograph')}</span></div>
+      </div>
+      ${renderConceptLinks('Primary Concepts', 'primary', r.primaryNodes, r.atlasId)}
+      ${renderConceptLinks('Referenced Concepts', 'referenced', r.referencedNodes, r.atlasId)}
+    `;
+
+    footEl.innerHTML = `
+      <a class="btn-primary" href="${r.atlasHref}"><span>Open in ${esc(r.atlasTitle)}</span>${ICONS.arrow}</a>
+      <div class="ws-ins-subacts">
+        ${r.url ? `<a class="btn-outline" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${ICONS.ext}<span>External Source</span></a>` : ''}
+        <button type="button" class="btn-outline is-danger" id="ins-remove-saved">${ICONS.unbookmark}<span>Remove</span></button>
+      </div>
+    `;
+
+    const onRemove = () => removeSavedReference(r.atlasId, r.id, r.title);
+    document.getElementById('ins-hdr-remove').addEventListener('click', onRemove);
+    document.getElementById('ins-remove-saved').addEventListener('click', onRemove);
+  }
+
   function render() {
-    updateCounts();
+    const saved = S.getSavedReadings();
+    updateSidebar(saved);
+
     const [section, sub] = state.nav.split(':');
     const q = state.query.trim().toLowerCase();
-    const saved = S.getSavedReadings();
 
     const titles = {
       'atlases:all': 'All Atlases',
       'atlases:source': 'Books & Papers',
       'atlases:domain': 'Domains',
-      'saved:all': 'Saved References',
+      'shelf:all': 'Reference Shelf',
     };
-    document.getElementById('ws-heading').textContent = titles[state.nav] || 'Library';
-    document.getElementById('ws-atlas-filter').classList.toggle('hidden', section !== 'saved');
-    document.getElementById('ws-kind-filter').classList.toggle('hidden', section !== 'saved');
+    let heading = titles[state.nav] || 'Library';
+    if (section === 'shelf' && state.shelfAtlas !== 'all') {
+      const aRec = state.records.find((r) => r.id === state.shelfAtlas);
+      if (aRec) heading = `Reference Shelf / ${aRec.data.meta.title}`;
+    }
+    document.getElementById('ws-heading').textContent = heading;
+
+    document.getElementById('ws-kind-seg').classList.toggle('hidden', section !== 'shelf');
+    const searchInput = document.getElementById('ws-search');
+    searchInput.placeholder = section === 'shelf' ? 'Filter shelf…' : 'Filter atlases…';
+    document.getElementById('ws-search-box').classList.toggle('has-val', Boolean(state.query));
 
     let items = [];
     if (section === 'atlases') {
@@ -206,7 +412,7 @@
     } else {
       items = state.readings.filter((r) => {
         if (!saved.has(r.key)) return false;
-        if (state.atlasFilter !== 'all' && r.atlasId !== state.atlasFilter) return false;
+        if (state.shelfAtlas !== 'all' && r.atlasId !== state.shelfAtlas) return false;
         if (state.kindFilter !== 'all' && r.kind !== state.kindFilter) return false;
         if (!q) return true;
         return `${r.title} ${r.subtitle} ${r.source || ''} ${r.atlasTitle}`.toLowerCase().includes(q);
@@ -221,158 +427,87 @@
     listEl.innerHTML = '';
 
     if (!items.length) {
-      const msg = section === 'saved'
-        ? '<strong>No saved references yet</strong>在任一圖譜的 Readings 面板中點擊「+ Save」，即可將該書、論文或權威文章收錄至此處，並保留其所屬圖譜與核心概念定位。'
-        : '<strong>No matching atlases</strong>調整搜尋條件，或拖曳一份 .atlas.json 至視窗匯入新圖譜。';
+      const msg = section === 'shelf'
+        ? '<strong>Reference Shelf is empty</strong>在任一圖譜的 Readings 面板點擊「+ Save」，即可將書目、論文或權威文章收錄至此，並保留其所屬圖譜與核心概念定位。'
+        : '<strong>No matching atlases</strong>調整篩選關鍵字，或將 .atlas.json 檔案拖曳至視窗匯入新圖譜。';
       listEl.innerHTML = `<div class="ws-empty">${msg}</div>`;
     } else {
       for (const item of items) {
-        const btn = document.createElement('button');
         const sel = state.selected && state.selected.kind === item.kind && state.selected.id === item.id;
-        btn.className = `ws-row ${sel ? 'selected' : ''}`;
         if (item.kind === 'atlas') {
           const a = item.rec.data;
           const rc = S.getReadNodeIds(a.meta.id).size;
           const tot = a.nodes.length;
           const pct = tot ? Math.round((rc / tot) * 100) : 0;
+          const isDomain = a.meta.mode === 'domain';
+          const idxLabel = isDomain ? `${(a.readings || []).length} readings` : `${(a.chapters || []).length} chapters`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `c-plate-row ${sel ? 'selected' : ''}`;
           btn.innerHTML = `
+            <div class="c-thumb">${buildMiniMapSvg(a, 4.2, 13)}</div>
             <div>
-              <div class="ws-row-title">${a.meta.title}</div>
-              <div class="ws-row-meta">${a.meta.author} · ${a.regions.map((r) => r.short_label || r.title).join(' / ')}</div>
+              <div class="row-top">
+                <span class="row-title">${esc(a.meta.title)}</span>
+                <span class="kind-tag ${isDomain ? 'is-domain' : 'is-source'}">${isDomain ? 'Domain' : esc(a.meta.source_type)}</span>
+              </div>
+              <div class="row-sub">${esc(a.meta.author)}</div>
+              <div class="row-meta-pills">
+                <span>${a.regions.length} regions</span><span>·</span>
+                <span>${tot} concepts</span><span>·</span>
+                <span>${esc(idxLabel)}</span>
+              </div>
             </div>
-            <div class="ws-row-right">
-              <span>${rc}/${tot}</span>
-              <span class="ws-bar"><i style="width:${pct}%"></i></span>
+            <div>
+              <span class="prog"><span>${rc}/${tot}</span><span class="prog-bar"><i style="width:${pct}%"></i></span></span>
             </div>
           `;
+          btn.addEventListener('click', () => { state.selected = item; render(); });
+          btn.addEventListener('dblclick', () => { window.location.href = atlasHref(a.meta.id); });
+          listEl.appendChild(btn);
         } else {
           const r = item.data;
-          btn.innerHTML = `
+          const row = document.createElement('div');
+          row.className = `c-ref-row ${sel ? 'selected' : ''}`;
+          row.setAttribute('role', 'button');
+          row.tabIndex = 0;
+          row.innerHTML = `
             <div>
-              <div class="ws-row-title">${r.title}</div>
-              <div class="ws-row-meta">${r.subtitle}${r.source ? ` · ${r.source}` : ''} · ${r.atlasTitle}</div>
+              <div class="row-top">
+                <span class="row-title">${esc(r.title)}</span>
+                <span class="kind-tag">${esc(r.kind)}</span>
+              </div>
+              <div class="row-sub">${esc(r.subtitle)}${r.year ? ` (${esc(r.year)})` : ''}${r.source ? ` · ${esc(r.source)}` : ''}</div>
+              <div class="row-meta-pills">
+                <span>Atlas: ${esc(r.atlasTitle)}</span><span>·</span>
+                <span>${r.primaryNodes.length} primary</span>
+                ${r.referencedNodes.length ? `<span>· ${r.referencedNodes.length} referenced</span>` : ''}
+              </div>
             </div>
-            <div class="ws-row-right">
-              <span>${r.year || ''}</span>
-              <span>${r.kind}</span>
+            <div class="c-ref-acts">
+              ${r.url ? `<a class="icon-btn hover-only" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="Open external source">${ICONS.ext}</a>` : ''}
+              <button type="button" class="icon-btn is-danger hover-only" data-row-remove title="Remove from Reference Shelf">${ICONS.unbookmark}</button>
             </div>
           `;
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('[data-row-remove]') || e.target.closest('a')) return;
+            state.selected = item;
+            render();
+          });
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.selected = item; render(); }
+          });
+          row.querySelector('[data-row-remove]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeSavedReference(r.atlasId, r.id, r.title);
+          });
+          listEl.appendChild(row);
         }
-        btn.addEventListener('click', () => { state.selected = item; render(); });
-        listEl.appendChild(btn);
       }
     }
 
     renderInspector(saved);
-  }
-
-  function renderNodeLinks(label, nodes, atlasId) {
-    if (!nodes || !nodes.length) return '';
-    return `
-      <div class="ws-ins-group">
-        <div class="ws-ins-group-lbl">${label}</div>
-        ${nodes.map((n) => `
-          <a class="ws-ins-node-link" href="${atlasHref(atlasId, { node: n.id })}">
-            <span>${n.title}</span>
-            <span class="ws-ins-node-tag">${n.location_tag || ''}</span>
-          </a>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  function renderInspector(saved) {
-    const ins = document.getElementById('ws-inspector');
-    if (!state.selected) {
-      ins.innerHTML = '<div class="ws-ins-sub">Select an atlas or saved reference to inspect details.</div>';
-      return;
-    }
-
-    if (state.selected.kind === 'atlas') {
-      const rec = state.selected.rec;
-      const a = rec.data;
-      const readSet = S.getReadNodeIds(a.meta.id);
-      const colCnt = a.meta.mode === 'domain' ? `${(a.readings || []).length} readings` : `${(a.chapters || []).length} chapters`;
-      const isSource = a.meta.mode === 'source';
-      const isSrcSaved = isSource && saved.has(S.makeReadingKey(a.meta.id, a.meta.id));
-
-      ins.innerHTML = `
-        <div>
-          <div class="ws-ins-kicker">${a.meta.mode === 'domain' ? 'Domain Atlas' : `Source · ${a.meta.source_type}`}</div>
-          <h2 class="ws-ins-title">${a.meta.title}</h2>
-          <div class="ws-ins-sub">${a.meta.author}</div>
-        </div>
-        <div class="ws-ins-map">${buildMiniMapSvg(a)}</div>
-        ${a.meta.subtitle ? `<p class="ws-ins-desc">${a.meta.subtitle}</p>` : ''}
-        <dl class="ws-ins-dl">
-          <div><dt>Regions</dt><dd>${a.regions.length}</dd></div>
-          <div><dt>Progress</dt><dd>${readSet.size} / ${a.nodes.length} read</dd></div>
-          <div><dt>Index</dt><dd>${colCnt}</dd></div>
-          <div><dt>Figures</dt><dd>${(a.figures || []).length}</dd></div>
-          <div><dt>Storage</dt><dd>${rec.origin === 'imported' ? 'Local IndexedDB' : 'Built-in Example'}</dd></div>
-        </dl>
-        <a class="ws-cta" href="${atlasHref(a.meta.id)}">Open Atlas →</a>
-        <div class="ws-ins-actions">
-          ${isSource ? `<button type="button" class="ws-text-act ${isSrcSaved ? 'is-active' : ''}" id="ins-save-src">${isSrcSaved ? '★ Saved' : '+ Save Reference'}</button>` : ''}
-          <button type="button" class="ws-text-act" id="ins-exp-json">Export JSON</button>
-          <button type="button" class="ws-text-act" id="ins-exp-csv">Export CSV</button>
-          ${rec.origin === 'imported' ? '<button type="button" class="ws-text-act is-danger" id="ins-del-atlas">Delete</button>' : ''}
-        </div>
-      `;
-      const saveSrcBtn = document.getElementById('ins-save-src');
-      if (saveSrcBtn) {
-        saveSrcBtn.addEventListener('click', () => {
-          S.toggleSavedReading(a.meta.id, a.meta.id);
-          render();
-        });
-      }
-      document.getElementById('ins-exp-json').addEventListener('click', () => {
-        const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
-        downloadText(`${latest.meta.id}-atlas.json`, JSON.stringify(latest, null, 2), 'application/json');
-      });
-      document.getElementById('ins-exp-csv').addEventListener('click', () => {
-        const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
-        downloadText(`${latest.meta.id}-nodes.csv`, S.atlasToCsv(latest, readSet), 'text/csv;charset=utf-8');
-      });
-      const delBtn = document.getElementById('ins-del-atlas');
-      if (delBtn) {
-        delBtn.addEventListener('click', async () => {
-          await S.deleteStoredAtlas(rec.id);
-          state.records = state.records.filter((r) => r.id !== rec.id);
-          saveRecordsCache(state.records);
-          buildReadingsIndex();
-          state.selected = null;
-          showToast(`Removed "${a.meta.title}" from local library.`);
-          render();
-        });
-      }
-    } else {
-      const r = state.selected.data;
-      ins.innerHTML = `
-        <div>
-          <div class="ws-ins-kicker">${r.kind}${r.year ? ` · ${r.year}` : ''}</div>
-          <h2 class="ws-ins-title">${r.title}</h2>
-          <div class="ws-ins-sub">${r.subtitle}</div>
-        </div>
-        ${r.summary ? `<p class="ws-ins-desc">${r.summary}</p>` : ''}
-        <dl class="ws-ins-dl">
-          <div><dt>Source</dt><dd>${r.source || '—'}</dd></div>
-          <div><dt>Atlas</dt><dd>${r.atlasTitle}</dd></div>
-        </dl>
-        ${renderNodeLinks('Primary Concepts', r.primaryNodes, r.atlasId)}
-        ${renderNodeLinks('Referenced Concepts', r.referencedNodes, r.atlasId)}
-        <a class="ws-cta" href="${r.atlasHref}">View in ${r.atlasTitle} →</a>
-        <div class="ws-ins-actions">
-          ${r.url ? `<a class="ws-text-act is-link" href="${r.url}" target="_blank" rel="noopener noreferrer">Open Source ↗</a>` : ''}
-          <button type="button" class="ws-text-act is-danger" id="ins-remove-saved">Remove</button>
-        </div>
-      `;
-      document.getElementById('ins-remove-saved').addEventListener('click', () => {
-        S.toggleSavedReading(r.atlasId, r.id);
-        state.selected = null;
-        render();
-      });
-    }
   }
 
   async function importAtlasFile(file) {
@@ -392,19 +527,20 @@
       saveRecordsCache(state.records);
       buildReadingsIndex();
       state.nav = 'atlases:all';
-      document.querySelectorAll('.ws-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === state.nav));
+      state.shelfAtlas = 'all';
       state.selected = { kind: 'atlas', id: rec.id, rec };
-      showToast(`Imported "${parsed.meta.title}" (${parsed.nodes.length} concepts) into local IndexedDB.`);
+      showToast(`Imported “${parsed.meta.title}” (${parsed.nodes.length} concepts) into local archive.`);
       render();
     } catch (err) {
       showToast(`Import failed: ${err.message}`, true);
     }
   }
 
+  // Navigation & Controls
   document.querySelectorAll('.ws-nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.nav = btn.dataset.nav;
-      document.querySelectorAll('.ws-nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      state.shelfAtlas = btn.dataset.shelfAtlas || 'all';
       render();
     });
   });
@@ -413,9 +549,57 @@
     btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
   });
 
-  document.getElementById('ws-search').addEventListener('input', (e) => { state.query = e.target.value; render(); });
-  document.getElementById('ws-atlas-filter').addEventListener('change', (e) => { state.atlasFilter = e.target.value; render(); });
-  document.getElementById('ws-kind-filter').addEventListener('change', (e) => { state.kindFilter = e.target.value; render(); });
+  document.querySelectorAll('#ws-kind-seg .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.kindFilter = btn.dataset.kind;
+      document.querySelectorAll('#ws-kind-seg .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      render();
+    });
+  });
+
+  const searchInput = document.getElementById('ws-search');
+  searchInput.addEventListener('input', (e) => {
+    state.query = e.target.value;
+    render();
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.query) {
+      state.query = '';
+      searchInput.value = '';
+      render();
+    }
+  });
+  document.getElementById('ws-search-clr').addEventListener('click', () => {
+    state.query = '';
+    searchInput.value = '';
+    searchInput.focus();
+    render();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
+  document.getElementById('undo-btn').addEventListener('click', () => {
+    if (!state.lastRemoved) return;
+    const { atlasId, readingId, key } = state.lastRemoved;
+    if (!S.isReadingSaved(atlasId, readingId)) {
+      S.toggleSavedReading(atlasId, readingId);
+    }
+    const restored = state.readings.find((r) => r.key === key);
+    if (restored && state.nav === 'shelf:all') {
+      state.selected = { kind: 'reading', id: key, data: restored };
+    }
+    state.lastRemoved = null;
+    document.getElementById('undo-toast').classList.add('hidden');
+    render();
+  });
 
   const fileInput = document.getElementById('file-import');
   document.getElementById('btn-import').addEventListener('click', () => fileInput.click());
@@ -444,7 +628,7 @@
     if (file) importAtlasFile(file);
   });
 
-  // Hydrate synchronously before first paint (eliminates empty-frame flash on back-navigation)
+  // Hydrate synchronously before first paint (zero empty-frame flash on back-navigation)
   applyTheme(S.getLibraryTheme());
   let lastFp = '';
   const cached = loadRecordsCache();

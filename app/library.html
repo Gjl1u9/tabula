@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,6 +17,7 @@
   <script>
     (function(){try{document.body.dataset.theme=document.documentElement.dataset.theme||'light';}catch(_){}})();
   </script>
+
   <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
     <div class="drop-box">Drop <code>.atlas.json</code> to import into Tabula Library</div>
   </div>
@@ -35,49 +36,110 @@
         <span class="ws-ver">v1.0</span>
       </div>
 
-      <div class="ws-sec-lbl">Atlases</div>
-      <button class="ws-nav-btn active" data-nav="atlases:all"><span>All Atlases</span><span class="ws-cnt" id="cnt-atlases-all">0</span></button>
-      <button class="ws-nav-btn" data-nav="atlases:source"><span>Books &amp; Papers</span><span class="ws-cnt" id="cnt-atlases-source">0</span></button>
-      <button class="ws-nav-btn" data-nav="atlases:domain"><span>Domains</span><span class="ws-cnt" id="cnt-atlases-domain">0</span></button>
+      <nav class="ws-nav" aria-label="Archive views">
+        <button class="ws-nav-btn active" data-nav="atlases:all">
+          <span class="ws-nav-l">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 3.5 6 2.3l4 1.4 3.8-1.2v10L10 13.7 6 12.3l-3.8 1.2v-10Z"/><path d="M6 2.3v10M10 3.7v10"/></svg>
+            <span>All Atlases</span>
+          </span>
+          <span class="ws-cnt" id="cnt-atlases-all">0</span>
+        </button>
 
-      <div class="ws-sec-lbl">References</div>
-      <button class="ws-nav-btn" data-nav="saved:all"><span>Saved</span><span class="ws-cnt" id="cnt-saved">0</span></button>
+        <button class="ws-nav-btn" data-nav="atlases:source">
+          <span class="ws-nav-l">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.2h4.2c.7 0 1.3.5 1.3 1.2v8.8c0-.6-.5-1-1.2-1H2.5V3.2Z"/><path d="M13.5 3.2H9.3c-.7 0-1.3.5-1.3 1.2v8.8c0-.6.5-1 1.2-1h4.3V3.2Z"/></svg>
+            <span>Books &amp; Papers</span>
+          </span>
+          <span class="ws-cnt" id="cnt-atlases-source">0</span>
+        </button>
+
+        <button class="ws-nav-btn" data-nav="atlases:domain">
+          <span class="ws-nav-l">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M2.6 8h10.8M8 2.4c1.7 1.6 2.5 3.5 2.5 5.6S9.7 12 8 13.6C6.3 12 5.5 10.1 5.5 8S6.3 4 8 2.4Z"/></svg>
+            <span>Domains</span>
+          </span>
+          <span class="ws-cnt" id="cnt-atlases-domain">0</span>
+        </button>
+
+        <div class="ws-nav-sep" role="separator"></div>
+
+        <button class="ws-nav-btn" data-nav="shelf:all" data-shelf-atlas="all">
+          <span class="ws-nav-l">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.8-4 2.8v-11Z"/></svg>
+            <span>Reference Shelf</span>
+          </span>
+          <span class="ws-cnt" id="cnt-shelf">0</span>
+        </button>
+
+        <div id="ws-shelf-tree" class="ws-subnav" aria-label="Reference Shelf by atlas"></div>
+      </nav>
 
       <div class="ws-side-foot">
         <input id="file-import" type="file" accept=".json,application/json" hidden />
-        <button id="btn-import" class="ws-foot-btn" type="button">+ Import .atlas.json…</button>
-        <div class="ws-theme-row" role="group" aria-label="Theme">
-          <button class="ws-th-btn active" data-theme-set="light">Light</button>
-          <span class="ws-th-sep">/</span>
-          <button class="ws-th-btn" data-theme-set="dark">Dark</button>
+        <button id="btn-import" class="btn-outline ws-import-btn" type="button">
+          <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M5 5.8 8 2.8l3 3M2.8 11.2v2h10.4v-2"/></svg>
+          <span>Import .atlas.json</span>
+        </button>
+
+        <div class="seg ws-theme-seg" role="group" aria-label="Theme">
+          <button type="button" class="seg-btn active" data-theme-set="light">
+            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
+            <span>Light</span>
+          </button>
+          <button type="button" class="seg-btn" data-theme-set="dark">
+            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 9.9A5.2 5.2 0 0 1 6.1 3.2a5.3 5.3 0 1 0 6.7 6.7Z"/></svg>
+            <span>Dark</span>
+          </button>
         </div>
       </div>
     </aside>
 
-    <!-- Center Continuous List Pane -->
+    <!-- Center Continuous Catalog Pane -->
     <main class="ws-main">
       <header class="ws-topbar">
         <h1 id="ws-heading">All Atlases</h1>
-        <div class="ws-topbar-right">
-          <select id="ws-atlas-filter" class="ws-select hidden" aria-label="Filter by atlas">
-            <option value="all">All Atlases</option>
-          </select>
-          <select id="ws-kind-filter" class="ws-select hidden" aria-label="Filter by kind">
-            <option value="all">All Types</option>
-            <option value="book">Books</option>
-            <option value="paper">Papers</option>
-            <option value="article">Articles</option>
-          </select>
-          <input id="ws-search" class="ws-search" type="text" placeholder="Filter…" autocomplete="off" />
+        <div class="ws-toolbar">
+          <div id="ws-kind-seg" class="seg hidden" role="group" aria-label="Filter by kind">
+            <button type="button" class="seg-btn active" data-kind="all">All</button>
+            <button type="button" class="seg-btn" data-kind="book">Books</button>
+            <button type="button" class="seg-btn" data-kind="paper">Papers</button>
+            <button type="button" class="seg-btn" data-kind="article">Articles</button>
+          </div>
+          <label id="ws-search-box" class="search-box">
+            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+            <input id="ws-search" type="text" placeholder="Filter atlases…" autocomplete="off" />
+            <span class="search-kbd">/</span>
+            <button type="button" class="search-clr" id="ws-search-clr" aria-label="Clear filter">×</button>
+          </label>
         </div>
       </header>
 
       <div id="ws-status" class="ws-toast hidden" role="status"></div>
-      <div id="ws-list" class="ws-list"></div>
+
+      <div class="ws-list-wrap">
+        <div id="ws-list" class="ws-list"></div>
+        <footer class="list-colophon">
+          <span>Local-first archive · IndexedDB</span>
+          <span>Drop .atlas.json anywhere to import</span>
+        </footer>
+      </div>
     </main>
 
     <!-- Right Detail Inspector -->
-    <aside id="ws-inspector" class="ws-inspector" aria-label="Item inspector"></aside>
+    <aside id="ws-inspector" class="ws-inspector" aria-label="Item inspector">
+      <div class="ws-ins-hdr">
+        <span id="ws-ins-kicker" class="ins-kicker">Inspector</span>
+        <div id="ws-ins-tools" class="ws-ins-tools"></div>
+      </div>
+      <div id="ws-ins-body" class="ws-ins-body"></div>
+      <div id="ws-ins-foot" class="ws-ins-foot"></div>
+    </aside>
+  </div>
+
+  <!-- Undo Toast for Reference Removal -->
+  <div id="undo-toast" class="undo-toast hidden" role="status">
+    <span id="undo-msg">Removed from Reference Shelf.</span>
+    <button type="button" class="undo-btn" id="undo-btn">Undo</button>
   </div>
 
   <script src="storage.js"></script>
