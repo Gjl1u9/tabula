@@ -548,7 +548,7 @@
     {
       "id": "wealth-of-nations",
       "order": 1,
-      "group": "Classical & Marginal Foundations",
+      "group": "Classical: Marginal & Early Foundations",
       "label": "1776 · Book",
       "title": "The Wealth of Nations",
       "subtitle": "Adam Smith — 國富論",
@@ -561,7 +561,7 @@
     {
       "id": "ricardo-principles",
       "order": 2,
-      "group": "Classical & Marginal Foundations",
+      "group": "Classical: Marginal & Early Foundations",
       "label": "1817 · Book",
       "title": "On the Principles of Political Economy and Taxation",
       "subtitle": "David Ricardo — 政治經濟學及賦稅原理",
@@ -574,7 +574,7 @@
     {
       "id": "das-kapital",
       "order": 3,
-      "group": "Classical & Marginal Foundations",
+      "group": "Classical: Marginal & Early Foundations",
       "label": "1867 · Book",
       "title": "Capital, Vol. I (Das Kapital)",
       "subtitle": "Karl Marx — 資本論第一卷",
@@ -587,7 +587,7 @@
     {
       "id": "marshall-principles",
       "order": 4,
-      "group": "Classical & Marginal Foundations",
+      "group": "Classical: Marginal & Early Foundations",
       "label": "1890 · Book",
       "title": "Principles of Economics",
       "subtitle": "Alfred Marshall — 經濟學原理",
@@ -600,7 +600,7 @@
     {
       "id": "general-theory",
       "order": 5,
-      "group": "Mid-20th Century Turning Points",
+      "group": "Mid-20th: Macro & Micro Turning Points",
       "label": "1936 · Book",
       "title": "The General Theory of Employment, Interest and Money",
       "subtitle": "John Maynard Keynes — 就業、利息與貨幣通論",
@@ -613,7 +613,7 @@
     {
       "id": "coase-firm-social-cost",
       "order": 6,
-      "group": "Mid-20th Century Turning Points",
+      "group": "Mid-20th: Macro & Micro Turning Points",
       "label": "1937 / 1960 · Papers",
       "title": "The Nature of the Firm & The Problem of Social Cost",
       "subtitle": "Ronald Coase — 廠商的本質／社會成本問題",
@@ -626,7 +626,7 @@
     {
       "id": "hayek-knowledge-1945",
       "order": 7,
-      "group": "Mid-20th Century Turning Points",
+      "group": "Mid-20th: Macro & Micro Turning Points",
       "label": "1945 · Paper",
       "title": "The Use of Knowledge in Society",
       "subtitle": "Friedrich Hayek — 知識在社會中的運用",
@@ -639,7 +639,7 @@
     {
       "id": "monetary-history-1963",
       "order": 8,
-      "group": "Mid-20th Century Turning Points",
+      "group": "Mid-20th: Macro & Micro Turning Points",
       "label": "1963 · Book",
       "title": "A Monetary History of the United States, 1867–1960",
       "subtitle": "Milton Friedman & Anna Schwartz — 美國貨幣史",
@@ -652,7 +652,7 @@
     {
       "id": "akerlof-lemons-1970",
       "order": 9,
-      "group": "Mid-20th Century Turning Points",
+      "group": "Mid-20th: Macro & Micro Turning Points",
       "label": "1970 · Paper",
       "title": "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism",
       "subtitle": "George Akerlof — 檸檬市場",
@@ -665,7 +665,7 @@
     {
       "id": "prospect-theory-1979",
       "order": 10,
-      "group": "Modern Behavioral & Institutional Works",
+      "group": "Modern: Behavioral & Institutional Works",
       "label": "1979 · Paper",
       "title": "Prospect Theory: An Analysis of Decision under Risk",
       "subtitle": "Daniel Kahneman & Amos Tversky — 展望理論",
@@ -678,7 +678,7 @@
     {
       "id": "north-institutions-1990",
       "order": 11,
-      "group": "Modern Behavioral & Institutional Works",
+      "group": "Modern: Behavioral & Institutional Works",
       "label": "1990 · Book",
       "title": "Institutions, Institutional Change and Economic Performance",
       "subtitle": "Douglass North — 制度、制度變遷與經濟成就",
@@ -691,7 +691,7 @@
     {
       "id": "piketty-capital-2013",
       "order": 12,
-      "group": "Modern Behavioral & Institutional Works",
+      "group": "Modern: Behavioral & Institutional Works",
       "label": "2013 (FR) / 2014 (EN) · Book",
       "title": "Capital in the Twenty-First Century",
       "subtitle": "Thomas Piketty — 二十一世紀資本論",

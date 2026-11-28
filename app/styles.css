@@ -887,17 +887,20 @@ body[data-edition="plate"] .pc-img { filter: grayscale(85%) sepia(15%) contrast(
 }
 .lab-pill:hover { background: var(--prussian); color: var(--paper-hi); }
 
-/* Chapters Directory & Static Group Headers */
+/* Chapters / Readings Directory & Static Group Headers */
 .lib-filter-bar {
   display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
+.lib-filter-bar::-webkit-scrollbar { display: none; }
 .lib-filter-bar.hidden { display: none; }
 .lib-tab {
-  flex: 1;
+  flex: 1 0 auto;
   border: none; border-bottom: 2px solid transparent; background: transparent;
-  padding: 7px 4px; font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+  padding: 7px 11px; font-family: var(--font-ui); font-size: 13px; font-weight: 600;
   color: var(--ink-dim); cursor: pointer; white-space: nowrap;
 }
 .lib-tab.active { color: var(--crimson); border-bottom-color: var(--crimson); background: var(--paper-hi); }
