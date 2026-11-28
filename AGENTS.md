@@ -12,6 +12,7 @@ Tabula is a local-first visual reading atlas for structured guided orientation a
 4. **Two-Layer Verification (`mode: "domain"`)**: Domain-exploration atlases may be drafted from model knowledge, but must undergo a second-layer verification pass (e.g., dedicated subagent researching authoritative sources) before publication.
 5. **Authoritative Reading Sources (`readings[]`)**: Any `article` entry must come from a primary originator/lecture (e.g., Nobel Lecture, AEA Presidential Address), authoritative academic review/institution (e.g., *SEP*, *JEP*, *NBER*, *IMF*, *VoxEU*), or vetted editorial science/tech publication (e.g., *Quanta*, *ACM Queue*, *The Economist*). Exclude SEO farms, generic secondary blog summaries, and Wikipedia. Never guess `url`; verify every URL externally.
 6. **Single Source of Truth**: Relationships are stored once (`edges[]`, `nodes[].figure_ids`, `chapters[].primary_node_ids / referenced_node_ids`); reverse indices are derived at runtime.
+7. **Compliant Generation Paths (No Consumer OAuth Piggybacking)**: Any built-in `Make Atlas` generator must authenticate solely via standard **BYOK API Keys** (Gemini AI Studio / Anthropic Console / OpenAI Platform / OpenRouter / local Ollama). Never build custom consumer OAuth flows or harvest/proxy consumer CLI tokens (`~/.claude/`, Gemini CLI OAuth) inside Tabula; subscription-based generation is served strictly via standalone Skills executed inside vendors' own official CLIs.
 
 ---
 

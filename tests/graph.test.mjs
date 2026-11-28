@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const G = require('../app/graph.js');
+const S = require('../app/storage.js');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXAMPLE_ATLAS_PATH = path.resolve(__dirname, '../examples/what-is-real/atlas.json');
@@ -168,4 +169,15 @@ test('domain mode Economics atlas maps readings, timeline eras, and yearToX mono
 
   const keynesReadings = G.deriveNodeChapters(idx, 'keynes-effective-demand');
   assert.ok(keynesReadings.some((r) => r.ch.id === 'general-theory' && r.level === 'primary'));
+});
+
+test('TabulaStorage validates client imports and exports Notion-compatible CSV', () => {
+  assert.deepEqual(S.validateAtlasClient(EXAMPLE_ATLAS), []);
+  assert.deepEqual(S.validateAtlasClient(ECONOMICS_ATLAS), []);
+  assert.ok(S.validateAtlasClient({ schema_version: '2.0' }).length > 0);
+
+  const csv = S.atlasToCsv(ECONOMICS_ATLAS, new Set(['keynes-effective-demand']));
+  assert.ok(csv.startsWith('\uFEFFOrder,Title,Region,Location / Year,Status,Figures,Upstream,Downstream,Summary'));
+  assert.ok(csv.includes('凱因斯革命與有效需求原理'));
+  assert.ok(csv.includes(',Read,'));
 });

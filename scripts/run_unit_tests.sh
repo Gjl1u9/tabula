@@ -9,8 +9,10 @@ python3 scripts/validate_atlas.py examples/what-is-real/atlas.json
 python3 scripts/validate_atlas.py examples/economics/atlas.json
 
 echo "[2/4] Checking JavaScript syntax..."
+node --check app/storage.js
 node --check app/graph.js
 node --check app/app.js
+node --check app/library.js
 node --check tests/graph.test.mjs
 node --check playwright.config.mjs
 node --check tests/e2e/atlas.spec.mjs

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabula — Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="library.css" />
+</head>
+<body data-theme="light">
+  <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-box">Drop <code>.atlas.json</code> to import into Tabula Library</div>
+  </div>
+
+  <div class="ws-app">
+    <!-- Left Navigation Sidebar -->
+    <aside class="ws-sidebar" aria-label="Library navigation">
+      <div class="ws-brand-row">
+        <span class="ws-brand">Tabula</span>
+        <span class="ws-ver">v1.0</span>
+      </div>
+
+      <div class="ws-sec-lbl">Atlases</div>
+      <button class="ws-nav-btn active" data-nav="atlases:all"><span>All Atlases</span><span class="ws-cnt" id="cnt-atlases-all">0</span></button>
+      <button class="ws-nav-btn" data-nav="atlases:source"><span>Books &amp; Papers</span><span class="ws-cnt" id="cnt-atlases-source">0</span></button>
+      <button class="ws-nav-btn" data-nav="atlases:domain"><span>Domains</span><span class="ws-cnt" id="cnt-atlases-domain">0</span></button>
+
+      <div class="ws-sec-lbl">Reading List</div>
+      <button class="ws-nav-btn" data-nav="readings:saved"><span>Saved Queue</span><span class="ws-cnt" id="cnt-read-saved">0</span></button>
+      <button class="ws-nav-btn" data-nav="readings:finished"><span>Finished</span><span class="ws-cnt" id="cnt-read-done">0</span></button>
+      <button class="ws-nav-btn" data-nav="readings:all"><span>All Works</span><span class="ws-cnt" id="cnt-read-all">0</span></button>
+
+      <div class="ws-side-foot">
+        <input id="file-import" type="file" accept=".json,application/json" hidden />
+        <button id="btn-import" class="ws-foot-btn" type="button">+ Import .atlas.json…</button>
+        <div class="ws-theme-row" role="group" aria-label="Theme">
+          <button class="ws-th-btn active" data-theme-set="light">Light</button>
+          <span class="ws-th-sep">/</span>
+          <button class="ws-th-btn" data-theme-set="dark">Dark</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Continuous List Pane -->
+    <main class="ws-main">
+      <header class="ws-topbar">
+        <h1 id="ws-heading">All Atlases</h1>
+        <div class="ws-topbar-right">
+          <select id="ws-atlas-filter" class="ws-select hidden" aria-label="Filter by atlas">
+            <option value="all">All Atlases</option>
+          </select>
+          <select id="ws-kind-filter" class="ws-select hidden" aria-label="Filter by kind">
+            <option value="all">All Types</option>
+            <option value="book">Books</option>
+            <option value="paper">Papers</option>
+            <option value="article">Articles</option>
+          </select>
+          <input id="ws-search" class="ws-search" type="text" placeholder="Filter…" autocomplete="off" />
+        </div>
+      </header>
+
+      <div id="ws-status" class="ws-toast hidden" role="status"></div>
+      <div id="ws-list" class="ws-list"></div>
+    </main>
+
+    <!-- Right Detail Inspector -->
+    <aside id="ws-inspector" class="ws-inspector" aria-label="Item inspector"></aside>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

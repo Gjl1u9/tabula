@@ -43,3 +43,8 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Symptom**: `validate_atlas.py` crashed on macOS system Python 3.9 with `TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'`.
 - **Root Cause**: PEP 604 union syntax (`Path | None`) evaluated at runtime requires Python 3.10+ unless deferred.
 - **Rule**: Include `from __future__ import annotations` at the top of every Python script in `scripts/` and `tests/` so tooling runs cleanly on macOS system Python 3.9+.
+
+## 8. Third-Party Consumer OAuth Piggybacking Risk
+- **Symptom**: Routing consumer CLI OAuth tokens (e.g., Gemini CLI / Code Assist or Claude Pro/Max OAuth) through third-party apps triggers automated `403 ToS` account restrictions and violates vendor consumer terms.
+- **Root Cause**: Consumer subscription OAuth tokens are restricted to official first-party clients; developer/third-party apps must use billed developer API keys.
+- **Rule**: Built-in `Make Atlas` must authenticate strictly via standard **BYOK API Keys** (or local Ollama). Never harvest, proxy, or implement consumer OAuth logins; serve subscription users via standalone Skills executed inside official CLIs.

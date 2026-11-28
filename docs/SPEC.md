@@ -164,7 +164,23 @@ Every graphical cue on the canvas carries a single unambiguous meaning across al
 
 ---
 
-## 6. Storage Roadmap (Next Phase)
+## 6. Local-First Library & Storage Architecture
 
-1. **v1.0 (Current)**: Canonical single-file JSON (`atlas.json`) validated against `schema/atlas.schema.json`, served locally or bundled for static preview; user read progress and panel width persisted in `localStorage`.
-2. **v1.1 (Planned)**: Local-first multi-atlas library using browser `IndexedDB` + drag-and-drop `.atlas.json` import/export (Web) or watched local directory (lightweight Tauri desktop shell), plus deterministic auto-layout for arbitrary region counts without manual coordinates.
+1. **Multi-Atlas Storage (`IndexedDB`)**: User-imported `.atlas.json` files and built-in seeded examples are stored locally in browser `IndexedDB` (`tabula_db_v1`), with no login or remote backend required. User read progress (`tabula_read_<id>_v1`), saved reading queue (`tabula_saved_readings_v1`), and UI preferences persist in `localStorage`.
+2. **Three-Pane Library Workspace (`library.html`)**:
+   - Uses a neutral **Light / Dark** theme only (decoupled from the five map canvas print editions).
+   - Continuous three-pane desktop layout (left navigation sidebar, center hairline-divided list, right detail inspector with live SVG topology preview) with zero dashboard KPI blocks or card stacks.
+   - **Opt-In Reading List**: Global `Reading List` defaults to works explicitly **Saved** by the user from inside atlases (avoiding uncurated cross-atlas noise when 10+ atlases exist), with optional `By Atlas` filtering and a secondary `All Works` explorer.
+3. **Export Formats**: Canonical `.atlas.json` (lossless), static `SVG` map snapshot (for embedding visual overviews in Notion/docs), Notion-friendly `CSV` tables, and Markdown reading notes.
+
+---
+
+## 7. Atlas Generation Architecture (`Make Atlas` — Planned)
+
+To avoid vendor Terms-of-Service violations and account bans associated with third-party consumer OAuth piggybacking (e.g., Google Gemini CLI `403` enforcement and Anthropic consumer OAuth restrictions), Tabula adopts a strict two-track generation policy:
+
+1. **In-App Generation (`Make Atlas`) — Standard BYOK API Key Only**:
+   - Runs as a deterministic 5-stage pipeline (`Intake -> Source Parsing -> Two-Pass JSON Generation -> Fact-Check / Excerpt Verification -> Schema Validation`) using standard developer API keys (Gemini / Anthropic / OpenAI / OpenRouter / local Ollama).
+   - Tabula never builds custom consumer OAuth login screens and never reads or proxies consumer CLI token stores.
+2. **Zero-Extra-Cost Subscription Path — Standalone Official Skill**:
+   - Package Tabula's schema, `validate_atlas.py`, and authoring workflow as a standalone Skill so users with existing Claude Code, Codex CLI, or Gemini subscriptions can generate `.atlas.json` directly inside vendors' own official tools and import the result into Tabula.

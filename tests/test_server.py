@@ -36,6 +36,10 @@ class TestTabulaServer(unittest.TestCase):
     def test_serves_static_assets(self):
         for route, expected_mime in [
             ("/", "text/html"),
+            ("/library.html", "text/html"),
+            ("/library.css", "text/css"),
+            ("/library.js", "javascript"),
+            ("/storage.js", "javascript"),
             ("/graph.js", "javascript"),
             ("/app.js", "javascript"),
             ("/styles.css", "text/css"),

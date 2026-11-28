@@ -13,6 +13,7 @@
   <!-- Compact 44px Editorial Masthead -->
   <header class="masthead">
     <div class="brand">
+      <a href="library.html" class="lib-home-link" title="Back to Tabula Library" aria-label="Back to Tabula Library">←</a>
       <span class="seal-dot" aria-hidden="true">❖</span>
       <h1 id="atlas-title">Tabula</h1>
       <span id="atlas-author" class="book-author"></span>
@@ -319,7 +320,10 @@
     <div id="view-chap-item" class="folio-view hidden">
       <div class="folio-head person-top-bar">
         <button id="btn-back-chap" class="back-link">← All Chapters</button>
-        <button class="close-btn" data-close title="Close (Esc)">×</button>
+        <div class="folio-head-actions">
+          <button id="btn-save-reading" class="save-reading-btn hidden" type="button" title="Save to Reading List Queue">+ Save</button>
+          <button class="close-btn" data-close title="Close (Esc)">×</button>
+        </div>
       </div>
 
       <div class="folio-scroll">
@@ -399,12 +403,15 @@
       <p id="export-desc" class="modal-desc"></p>
       <div class="exp-row">
         <button id="exp-json" class="exp-btn">Atlas JSON (.json)</button>
+        <button id="exp-svg" class="exp-btn">Map Snapshot (.svg)</button>
+        <button id="exp-csv" class="exp-btn">Notion Table (.csv)</button>
         <button id="exp-nodes-md" class="exp-btn">Concepts (.md)</button>
         <button id="exp-people-md" class="exp-btn">Figures (.md)</button>
       </div>
     </div>
   </div>
 
+  <script src="storage.js"></script>
   <script src="graph.js"></script>
   <script src="app.js"></script>
 </body>

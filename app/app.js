@@ -1,5 +1,6 @@
 (() => {
   const G = window.TabulaGraph;
+  const S = window.TabulaStorage;
 
   const STRENGTH_LABEL = {
     strong: 'Strong',
@@ -1522,6 +1523,25 @@
 
     document.getElementById('ci-label').textContent = (ch.label || '').toUpperCase();
     document.getElementById('ci-group').textContent = ch.group || '';
+    const saveBtn = document.getElementById('btn-save-reading');
+    if (saveBtn) {
+      if (state.atlasMode === 'domain' && S) {
+        saveBtn.classList.remove('hidden');
+        const syncSave = () => {
+          const saved = S.isReadingSaved(state.meta.id, ch.id);
+          saveBtn.classList.toggle('is-saved', saved);
+          saveBtn.textContent = saved ? '★ Saved' : '+ Save';
+        };
+        syncSave();
+        saveBtn.onclick = () => {
+          S.toggleSavedReading(state.meta.id, ch.id);
+          syncSave();
+        };
+      } else {
+        saveBtn.classList.add('hidden');
+        saveBtn.onclick = null;
+      }
+    }
     document.getElementById('ci-title').textContent = ch.title;
     document.getElementById('ci-subtitle').textContent = ch.subtitle || '';
     const srcBar = document.getElementById('ci-source-bar');
@@ -1885,6 +1905,23 @@
   document.getElementById('exp-json').addEventListener('click', () => {
     downloadFile(`${state.meta.id}-atlas.json`, JSON.stringify(state.atlas, null, 2), 'application/json');
   });
+  document.getElementById('exp-svg').addEventListener('click', () => {
+    const clone = svg.cloneNode(true);
+    const camG = clone.querySelector('#camera-group');
+    if (camG) camG.setAttribute('transform', 'translate(0, 0) scale(1)');
+    const cs = getComputedStyle(document.body);
+    const vars = ['--paper', '--paper-hi', '--paper-deep', '--ink', '--ink-mid', '--ink-dim', '--crimson', '--prussian', '--amber', '--brass', '--read-ink', '--halo']
+      .map((v) => `${v}:${cs.getPropertyValue(v).trim()};`).join('');
+    const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    styleEl.textContent = `:root{${vars}} .city-label{font-family:Georgia,serif;font-size:12.5px;font-weight:700;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-width:4.5px;} .city-chap{font-family:monospace;font-size:9px;fill:var(--ink-dim);text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-width:3px;} .realm-title{font-family:Georgia,serif;font-size:14px;font-weight:600;letter-spacing:4px;fill:#3d2e1f;fill-opacity:0.42;text-anchor:middle;} .tl-meridian{stroke:var(--ink-dim);stroke-width:0.85;stroke-opacity:0.24;stroke-dasharray:4 5;} .tl-era-label{font-family:Georgia,serif;font-size:10.5px;font-weight:700;letter-spacing:2.4px;fill:var(--ink-mid);fill-opacity:0.68;text-anchor:middle;} .tl-year-tick{font-family:monospace;font-size:10px;fill:var(--ink-dim);text-anchor:middle;} .landmass{stroke-width:1.4;} .land-0{fill:#e4cebc;stroke:#8c4832;} .land-1{fill:#cdd7d5;stroke:#3e585d;} .land-2{fill:#d6dcc7;stroke:#4e6443;} .land-3{fill:#d7d0dc;stroke:#58496b;} .land-4{fill:#e3dab9;stroke:#7f6830;} .land-5{fill:#d5cbd0;stroke:#6a4452;}`;
+    clone.insertBefore(styleEl, clone.firstChild);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    downloadFile(`${state.meta.id}-${state.edition}.svg`, new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8');
+  });
+  document.getElementById('exp-csv').addEventListener('click', () => {
+    if (!S) return;
+    downloadFile(`${state.meta.id}-nodes.csv`, S.atlasToCsv(state.atlas, state.readIds), 'text/csv;charset=utf-8');
+  });
   document.getElementById('exp-nodes-md').addEventListener('click', () => {
     const md = state.nodes.map((n) => {
       const q = n.excerpt ? `\n> “${n.excerpt.text}”\n> — ${[n.excerpt.attribution, n.excerpt.location].filter(Boolean).join(' · ')}\n` : '';
@@ -1902,9 +1939,15 @@
   // ============================================================================
   async function init() {
     const atlasParam = new URLSearchParams(window.location.search).get('atlas');
-    const endpoint = atlasParam ? `/api/atlas?id=${encodeURIComponent(atlasParam)}` : '/api/atlas';
-    const res = await fetch(endpoint, { cache: 'no-store' });
-    const data = await res.json();
+    let data = null;
+    if (atlasParam && S) {
+      try { data = await S.getStoredAtlas(atlasParam); } catch (_) {}
+    }
+    if (!data) {
+      const endpoint = atlasParam ? `/api/atlas?id=${encodeURIComponent(atlasParam)}` : '/api/atlas';
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      data = await res.json();
+    }
     state.atlas = data;
     state.meta = data.meta;
     const idx = G.buildGraphIndex(data);

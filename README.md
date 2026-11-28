@@ -58,9 +58,11 @@ git config core.hooksPath .githooks
 # Run fast unit, schema & server integration tests (zero third-party deps)
 ./scripts/run_unit_tests.sh
 
-# Launch local reference viewer
+# Launch local reference viewer & 3-pane Library workspace
 python3 server.py
-# Open http://localhost:8768
+# Library Workspace: http://localhost:8768/library.html
+# Source Example:    http://localhost:8768/
+# Domain Example:    http://localhost:8768/?atlas=economics
 ```
 
 ### On-Demand Browser E2E Tests (Manual / Future CI)

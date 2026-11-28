@@ -48,6 +48,15 @@ Scholarly monograph broadsheet on pure off-white paper (`#fcfbf8`), zero backgro
 ### Dark-Mode Interaction Invariant
 - On dark editions (`blueprint`, `chart`), toolbar hover rules must always be scoped with `:not(.active)` so hovered active buttons preserve their inverted light-on-dark contrast.
 
+---
+
+## 6. Library Workspace Design (`library.html`)
+
+- **Decoupled from Map Print Editions**: The five print editions (`Atlas`, `Plate`, `Blueprint`, `Chart`, `Folio`) belong exclusively to the map canvas. The Library management workspace uses only a clean neutral **Light / Dark** theme (`data-theme="light" | "dark"`).
+- **Non-Blocky Continuous Three-Pane Layout**: Left sidebar (`224px` navigation + import/theme actions), center continuous hairline-divided list (`1fr` with minimal inline search), right preview inspector (`340px` with live mini SVG topology preview + metadata + open/export actions).
+- **Explicit Anti-Patterns**: No KPI counter boxes, no dashed dropzone banners sitting above content, no card-grid stacks with pill clutter.
+- **Opt-In Reading Queue**: `Saved Queue` displays only works explicitly bookmarked by the user; browsing uncurated works across all atlases is separated into `All Works` with `By Atlas` filtering.
+
 ### Dynamic Region Palette (2–6 Regions)
 Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.land-5`) in `Atlas` and 6 pale engraving washes (`PLATE_TINTS[0..5]`) in `Plate`.
 
