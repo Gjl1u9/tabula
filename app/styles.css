@@ -359,18 +359,20 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
   opacity: 1;
   transform: scale(1);
 }
-#camera-group { will-change: transform; }
+#camera-group {
+  transform-origin: 0 0;
+  will-change: transform;
+}
 .paper-grain-overlay {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.42;
-  mix-blend-mode: multiply;
+  opacity: 0.24;
 }
-body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
+body[data-edition="plate"] .paper-grain-overlay { opacity: 0.16; }
 body[data-edition="blueprint"] .paper-grain-overlay,
-body[data-edition="chart"] .paper-grain-overlay { opacity: 0.14; mix-blend-mode: overlay; }
+body[data-edition="chart"] .paper-grain-overlay { opacity: 0.08; }
 body[data-edition="folio"] .paper-grain-overlay { opacity: 0; }
 
 /* Dynamic Region Palette (Supports 2..6 regions) */
@@ -440,16 +442,31 @@ body[data-edition="folio"] .paper-grain-overlay { opacity: 0; }
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 0.2s, stroke-opacity 0.2s, stroke-width 0.2s;
+  transition: stroke 0.26s cubic-bezier(0.22, 1, 0.36, 1), stroke-opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
+.route-line.is-hovered {
+  transition-duration: 0.1s;
+}
 .route-arrow {
-  transition: fill 0.2s, fill-opacity 0.2s;
+  transition: fill 0.26s cubic-bezier(0.22, 1, 0.36, 1), fill-opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+}
+.route-arrow.is-hovered {
+  transition-duration: 0.1s;
 }
 
 /* Engraved Concept Nodes */
-.city-node { cursor: pointer; transition: opacity 0.22s ease; }
+.city-node {
+  cursor: pointer;
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.city-node .node-core {
+  transition: fill 0.22s ease, stroke 0.22s ease, r 0.22s ease;
+}
+.city-node .node-halo {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .city-node.dim { opacity: 0.15; }
 .city-node.lib-referenced { opacity: 0.84; }
 
@@ -594,10 +611,12 @@ body[data-edition="folio"] .paper-grain-overlay { opacity: 0; }
   padding: 0 9px;
   display: flex; align-items: center; gap: 8px;
   font-size: 11.5px; color: var(--ink-mid); z-index: 15;
-  transition: right 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.folio-open .weight-key {
-  right: calc(var(--folio-w) + 12px);
+  transform: translate3d(calc(var(--folio-w) * -1), 0, 0);
 }
 body.is-resizing .weight-key { transition: none; }
 
@@ -627,12 +646,13 @@ body.is-resizing .weight-key { transition: none; }
   box-shadow: -10px 0 32px rgba(17, 17, 17, 0.13);
   z-index: 28;
   display: flex; flex-direction: column;
-  transform: translateX(0);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: text;
 }
 body.is-resizing .folio { transition: none; }
-.folio.hidden { transform: translateX(105%); }
+.folio.hidden { transform: translate3d(105%, 0, 0); }
 .folio-view { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .folio-view.hidden { display: none; }
 

@@ -274,10 +274,11 @@
       for (let i = 0; i < d.length; i += 4) {
         seed = (seed * 1664525 + 1013904223) >>> 0;
         const n = (seed >>> 24) & 255;
-        d[i] = 175 + ((n - 128) >> 3);
-        d[i + 1] = 158 + ((n - 128) >> 3);
-        d[i + 2] = 128 + ((n - 128) >> 3);
-        d[i + 3] = 28;
+        const g = 128 + ((n - 128) >> 2);
+        d[i] = g;
+        d[i + 1] = g;
+        d[i + 2] = g;
+        d[i + 3] = 22;
       }
       ctx.putImageData(img, 0, 0);
       overlay.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
@@ -326,9 +327,13 @@
     return { x, y, scale };
   }
 
+  function setCameraTransform(x, y, scale) {
+    cameraGroup.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+  }
+
   function applyCamera() {
     state.cam = clampCamera(state.cam);
-    cameraGroup.setAttribute('transform', `translate(${state.cam.x.toFixed(2)}, ${state.cam.y.toFixed(2)}) scale(${state.cam.scale.toFixed(4)})`);
+    setCameraTransform(state.cam.x, state.cam.y, state.cam.scale);
   }
 
   function cancelCameraAnim() {
@@ -338,55 +343,52 @@
     }
   }
 
-  function easeOutQuart(t) {
-    return 1 - Math.pow(1 - t, 4);
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
   }
 
-  function animateCameraTo(targetCam, duration = 420, assumeFolioOpen = null) {
+  function animateCameraTo(targetCam, duration = 380, assumeFolioOpen = null) {
     cancelCameraAnim();
     const start = { ...state.cam };
     const end = clampCamera(targetCam, assumeFolioOpen);
 
     const dist = Math.hypot(end.x - start.x, end.y - start.y);
     const dScale = Math.abs(end.scale - start.scale);
-    if (dist < 2 && dScale < 0.005) {
+    if (dist < 1.5 && dScale < 0.004) {
       state.cam = end;
-      applyCamera();
+      setCameraTransform(end.x, end.y, end.scale);
       return;
     }
 
-    const m = getViewportMetrics(assumeFolioOpen);
     const startCX = (1100 - start.x) / start.scale;
     const startCY = (590 - start.y) / start.scale;
     const endCX = (1100 - end.x) / end.scale;
     const endCY = (590 - end.y) / end.scale;
-    const midDip = dist > 560 ? Math.min(0.11, (dist - 560) / 6200) : 0;
+    // Gentle zoom arc only on very long cross-map flights; short/medium clicks glide monotonically
+    const midDip = dist > 1100 ? Math.min(0.08, (dist - 1100) / 9000) : 0;
     let t0 = null;
 
     function step(now) {
       if (t0 === null) t0 = now;
       const rawT = Math.min(1, (now - t0) / duration);
-      const t = easeOutQuart(rawT);
+      const t = easeOutCubic(rawT);
       const baseScale = start.scale + (end.scale - start.scale) * t;
       const arcScale = Math.max(MIN_SCALE, baseScale * (1 - midDip * Math.sin(Math.PI * t)));
 
       const curCX = startCX + (endCX - startCX) * t;
       const curCY = startCY + (endCY - startCY) * t;
-
-      const mapW = (MAP_BOUNDS.maxX - MAP_BOUNDS.minX) * arcScale;
-      const mapH = (MAP_BOUNDS.maxY - MAP_BOUNDS.minY) * arcScale;
-      let cx = 1100 - curCX * arcScale;
-      let cy = 590 - curCY * arcScale;
-      if (mapW <= m.openW) cx = m.openLeft + (m.openW - mapW) / 2 - MAP_BOUNDS.minX * arcScale;
-      else cx = Math.max(m.openRight - MAP_BOUNDS.maxX * arcScale, Math.min(m.openLeft - MAP_BOUNDS.minX * arcScale, cx));
-      if (mapH <= m.visH) cy = m.visTop + (m.visH - mapH) / 2 - MAP_BOUNDS.minY * arcScale;
-      else cy = Math.max(m.visBottom - MAP_BOUNDS.maxY * arcScale, Math.min(m.visTop - MAP_BOUNDS.minY * arcScale, cy));
+      const cx = 1100 - curCX * arcScale;
+      const cy = 590 - curCY * arcScale;
 
       state.cam = { x: cx, y: cy, scale: arcScale };
-      cameraGroup.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${arcScale.toFixed(4)})`);
+      setCameraTransform(cx, cy, arcScale);
 
       if (rawT < 1) state.camAnimRaf = requestAnimationFrame(step);
-      else { state.cam = end; applyCamera(); state.camAnimRaf = null; }
+      else {
+        state.cam = end;
+        setCameraTransform(end.x, end.y, end.scale);
+        state.camAnimRaf = null;
+      }
     }
     state.camAnimRaf = requestAnimationFrame(step);
   }
@@ -405,7 +407,7 @@
     const targetScale = Math.max(state.cam.scale, 1.32);
     const openCenterX = m.openLeft + m.openW * 0.5;
     const openCenterY = m.visTop + m.visH * 0.5;
-    animateCameraTo({ x: openCenterX - wx * targetScale, y: openCenterY - wy * targetScale, scale: targetScale }, 420, assumeFolioOpen);
+    animateCameraTo({ x: openCenterX - wx * targetScale, y: openCenterY - wy * targetScale, scale: targetScale }, 380, assumeFolioOpen);
   }
 
   function frameNodes(nodeIds, assumeFolioOpen = true) {
@@ -422,16 +424,16 @@
     const scale = Math.min(1.55, Math.max(MIN_SCALE, Math.min((m.openW * 0.88) / spanX, (m.visH * 0.78) / spanY)));
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    animateCameraTo({ x: m.openLeft + m.openW * 0.5 - cx * scale, y: m.visTop + m.visH * 0.52 - cy * scale, scale }, 440, assumeFolioOpen);
     renderAll();
+    animateCameraTo({ x: m.openLeft + m.openW * 0.5 - cx * scale, y: m.visTop + m.visH * 0.52 - cy * scale, scale }, 400, assumeFolioOpen);
   }
 
   function resetCamera(animate = true) {
     state.hoveredId = null;
     const target = clampCamera({ x: 0, y: 0, scale: 1.0 });
-    if (animate) animateCameraTo(target, 480);
-    else { cancelCameraAnim(); state.cam = target; applyCamera(); }
     renderAll();
+    if (animate) animateCameraTo(target, 420);
+    else { cancelCameraAnim(); state.cam = target; applyCamera(); }
   }
 
   // ============================================================================
@@ -537,15 +539,19 @@
     return res;
   }
 
-  function makeArrowhead(tip, tx, ty, size, fill, opacity) {
+  function arrowPoints(tip, tx, ty, size) {
     const backX = tip.x - tx * size, backY = tip.y - ty * size;
     const notchX = tip.x - tx * (size * 0.72), notchY = tip.y - ty * (size * 0.72);
     const nx = -ty, ny = tx, hw = size * 0.42;
     const lx = backX + nx * hw, ly = backY + ny * hw;
     const rx = backX - nx * hw, ry = backY - ny * hw;
+    return `${tip.x.toFixed(2)},${tip.y.toFixed(2)} ${lx.toFixed(2)},${ly.toFixed(2)} ${notchX.toFixed(2)},${notchY.toFixed(2)} ${rx.toFixed(2)},${ry.toFixed(2)}`;
+  }
+
+  function makeArrowhead(tip, tx, ty, size, fill, opacity) {
     return el('polygon', {
       class: 'route-arrow',
-      points: `${tip.x.toFixed(2)},${tip.y.toFixed(2)} ${lx.toFixed(2)},${ly.toFixed(2)} ${notchX.toFixed(2)},${notchY.toFixed(2)} ${rx.toFixed(2)},${ry.toFixed(2)}`,
+      points: arrowPoints(tip, tx, ty, size),
       fill, 'fill-opacity': opacity,
     });
   }
@@ -863,29 +869,71 @@
   }
 
   // ============================================================================
-  // Render Edges & Nodes (Strict 1-Symbol = 1-Meaning)
+  // Persistent SVG DOM Pool (Zero Tear-Down on Click/Hover -> True CSS Transitions)
   // ============================================================================
-  function renderEdges(ctx) {
+  const edgeDomPool = new Map(); // edgeKey -> { edge, src, dst, path, arrow, hit, hitMounted, meta }
+  const nodeDomPool = new Map(); // nodeId  -> { node, g, halo, core, check, pin, label, tag, pulse }
+
+  function ensureEdgeDom() {
+    if (edgeDomPool.size === state.edges.length && edgesLayer.childElementCount > 0) return;
     edgesLayer.innerHTML = '';
-    const pal = EDITION_PALETTE[state.edition];
+    edgeDomPool.clear();
 
     for (const edge of state.edges) {
       const src = state.nodeMap.get(edge.from);
       const dst = state.nodeMap.get(edge.to);
       if (!src || !dst) continue;
+      const edgeKey = `${src.id}->${dst.id}`;
+      const isStrong = edge.strength === 'strong';
+      const path = el('path', { class: 'route-line' });
+      if (!isStrong) path.setAttribute('stroke-dasharray', '3.5 3.5');
+      const arrow = el('polygon', { class: 'route-arrow' });
+      const hit = el('path', { fill: 'none', stroke: 'transparent', 'stroke-width': 13, cursor: 'pointer' });
 
+      const entry = {
+        edge, src, dst, path, arrow, hit, hitMounted: false,
+        meta: { baseW: 1, baseOp: 0.4, stroke: '#5c4936', midPt: { x: 0, y: 0 }, tipText: `${STRENGTH_LABEL[edge.strength]} · ${edge.relation}` },
+      };
+
+      hit.addEventListener('mouseenter', () => {
+        path.classList.add('is-hovered');
+        arrow.classList.add('is-hovered');
+        path.setAttribute('stroke-width', (entry.meta.baseW + 1.15).toFixed(2));
+        path.setAttribute('stroke-opacity', '0.98');
+        arrow.setAttribute('fill-opacity', '0.98');
+        showRouteTooltip(entry.meta.midPt.x, entry.meta.midPt.y, entry.meta.tipText, entry.meta.stroke);
+      });
+      hit.addEventListener('mouseleave', () => {
+        path.setAttribute('stroke-width', String(entry.meta.baseW));
+        path.setAttribute('stroke-opacity', String(entry.meta.baseOp));
+        arrow.setAttribute('fill-opacity', String(entry.meta.baseOp));
+        path.classList.remove('is-hovered');
+        arrow.classList.remove('is-hovered');
+        document.getElementById('edge-tooltip').style.display = 'none';
+      });
+
+      edgesLayer.appendChild(path);
+      edgesLayer.appendChild(arrow);
+      edgeDomPool.set(edgeKey, entry);
+    }
+  }
+
+  function renderEdges(ctx) {
+    ensureEdgeDom();
+    const pal = EDITION_PALETTE[state.edition];
+
+    for (const [edgeKey, entry] of edgeDomPool.entries()) {
+      const { edge, src, dst, path, arrow, hit } = entry;
       const isStrong = edge.strength === 'strong';
       const p0 = { x: src.coords[0], y: src.coords[1] };
       const p3 = { x: dst.coords[0], y: dst.coords[1] };
       const isBigDst = (ctx.kind === 'concept' && dst.id === ctx.focusId) || (ctx.kind === 'chapter' && ctx.primary.has(dst.id));
       const isBigSrc = (ctx.kind === 'concept' && src.id === ctx.focusId) || (ctx.kind === 'chapter' && ctx.primary.has(src.id));
       const routed = routeEdgeCached(src.id, dst.id, p0, p3, isBigSrc ? 10.5 : 8.5, isBigDst ? 12.5 : 10);
-      const edgeKey = `${src.id}->${dst.id}`;
 
       let stroke = pal.neutral;
       let strokeW = isStrong ? 1.4 : 0.85;
       let opacity = isStrong ? 0.46 : 0.28;
-      let dash = isStrong ? '' : '3.5 3.5';
       let arrowSize = isStrong ? 8.0 : 6.2;
       let showArrow = true;
 
@@ -932,33 +980,30 @@
         if (!lensMatch) { opacity = 0.06; showArrow = false; }
       }
 
-      const path = el('path', { d: routed.d, class: 'route-line', stroke, 'stroke-width': strokeW, 'stroke-opacity': opacity });
-      if (dash) path.setAttribute('stroke-dasharray', dash);
-      edgesLayer.appendChild(path);
+      if (path.getAttribute('d') !== routed.d) path.setAttribute('d', routed.d);
+      path.setAttribute('stroke', stroke);
+      path.setAttribute('stroke-width', String(strokeW));
+      path.setAttribute('stroke-opacity', String(opacity));
 
-      let arrowEl = null;
+      arrow.setAttribute('points', arrowPoints(routed.tip, routed.tx, routed.ty, arrowSize));
+      arrow.setAttribute('fill', stroke);
+      arrow.setAttribute('fill-opacity', showArrow ? String(opacity) : '0');
+
+      entry.meta.baseW = strokeW;
+      entry.meta.baseOp = opacity;
+      entry.meta.stroke = stroke;
+      entry.meta.midPt = routed.midPt;
+
+      // Keep hit path mounted ONLY for visible edges (zero ghost tooltips on dimmed 0.05 edges)
       if (showArrow) {
-        arrowEl = makeArrowhead(routed.tip, routed.tx, routed.ty, arrowSize, stroke, opacity);
-        edgesLayer.appendChild(arrowEl);
-
-        // Local transient edge hover ONLY on visible edges (zero state.mode change, zero dimming!)
-        const hit = el('path', { d: routed.d, fill: 'none', stroke: 'transparent', 'stroke-width': 13, cursor: 'pointer' });
-        const baseW = strokeW;
-        const baseOp = opacity;
-        const tipText = `${STRENGTH_LABEL[edge.strength]} · ${edge.relation}`;
-        hit.addEventListener('mouseenter', () => {
-          path.setAttribute('stroke-width', (baseW + 1.15).toFixed(2));
-          path.setAttribute('stroke-opacity', '0.98');
-          if (arrowEl) arrowEl.setAttribute('fill-opacity', '0.98');
-          showRouteTooltip(routed.midPt.x, routed.midPt.y, tipText, stroke);
-        });
-        hit.addEventListener('mouseleave', () => {
-          path.setAttribute('stroke-width', String(baseW));
-          path.setAttribute('stroke-opacity', String(baseOp));
-          if (arrowEl) arrowEl.setAttribute('fill-opacity', String(baseOp));
-          document.getElementById('edge-tooltip').style.display = 'none';
-        });
-        edgesLayer.appendChild(hit);
+        if (hit.getAttribute('d') !== routed.d) hit.setAttribute('d', routed.d);
+        if (!entry.hitMounted) {
+          edgesLayer.appendChild(hit);
+          entry.hitMounted = true;
+        }
+      } else if (entry.hitMounted) {
+        hit.remove();
+        entry.hitMounted = false;
       }
     }
   }
@@ -995,96 +1040,38 @@
     tip.style.display = 'block';
   }
 
-  function renderNodes(ctx) {
+  function ensureNodeDom() {
+    if (nodeDomPool.size === state.nodes.length && nodesLayer.childElementCount > 0) return;
     nodesLayer.innerHTML = '';
-    const pal = EDITION_PALETTE[state.edition];
+    nodeDomPool.clear();
 
     for (const n of state.nodes) {
-      const isRead = state.readIds.has(n.id);
-      let isSelected = false, isChapPrimary = false, isChapReferenced = false, isFootprint = false;
-      let isUp = false, isDown = false, dim = false;
-
-      if (ctx.kind === 'concept' || ctx.kind === 'hover') {
-        isSelected = n.id === ctx.focusId;
-        isUp = ctx.lin.allUp.has(n.id);
-        isDown = ctx.lin.allDown.has(n.id);
-        dim = !isSelected && !isUp && !isDown;
-      } else if (ctx.kind === 'chapter') {
-        isChapPrimary = ctx.primary.has(n.id);
-        isChapReferenced = ctx.referenced.has(n.id);
-        dim = !isChapPrimary && !isChapReferenced;
-      } else if (ctx.kind === 'figure') {
-        isFootprint = ctx.set.has(n.id);
-        dim = !isFootprint;
-      } else {
-        dim = state.lens !== 'all' && n.region_id !== state.lens;
-      }
-
       const g = el('g', {
-        class: [
-          'city-node',
-          dim ? 'dim' : '',
-          isSelected ? 'selected' : '',
-          isChapPrimary ? 'lib-primary' : '',
-          isChapReferenced ? 'lib-referenced' : '',
-          isFootprint ? 'footprint' : '',
-          isRead ? 'is-read' : '',
-        ].filter(Boolean).join(' '),
+        class: 'city-node',
         transform: `translate(${n.coords[0]}, ${n.coords[1]})`,
       });
 
-      if (state.pulseNodeId === n.id) {
-        g.appendChild(el('circle', { class: 'arrival-pulse', r: 10 }));
-      }
+      const halo = el('circle', { class: 'node-halo', r: 15.5, fill: 'none', stroke: 'none', opacity: 0, 'pointer-events': 'none' });
+      const core = el('circle', { class: 'node-core', r: 6.0 });
+      const check = el('path', {
+        d: 'M -3.1,0.2 L -0.9,2.5 L 3.4,-2.4',
+        fill: 'none',
+        'stroke-width': 1.65,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'pointer-events': 'none',
+        style: 'display:none;',
+      });
+      const pin = el('circle', { r: 2.0, 'pointer-events': 'none', style: 'display:none;' });
+      const label = el('text', { class: 'city-label', y: 22 }, n.title);
+      const tag = el('text', { class: 'city-chap', y: 34 }, n.location_tag || '');
 
-      // Strict 1-Symbol = 1-Meaning Outer Rings:
-      // - Crimson solid outer ring: Selected concept or Chapter Primary
-      // - Amber DASHED outer ring: Chapter Referenced ONLY (never decorative!)
-      // - Brass solid outer ring: Figure footprint
-      if (isSelected || isChapPrimary) {
-        g.appendChild(el('circle', { r: 15.5, fill: pal.activeHalo, stroke: pal.down, 'stroke-width': 1.4 }));
-      } else if (isChapReferenced) {
-        g.appendChild(el('circle', { r: 14, fill: pal.refHalo, stroke: pal.amber, 'stroke-width': 1.2, 'stroke-dasharray': '3 2.5' }));
-      } else if (isFootprint) {
-        g.appendChild(el('circle', { r: 15.5, fill: pal.footHalo, stroke: pal.foot, 'stroke-width': 1.4 }));
-      }
-
-      const isNeutral = !isSelected && !isChapPrimary && !isChapReferenced && !isFootprint && !isUp && !isDown;
-      const dotR = isSelected || isChapPrimary ? 8.0 : isRead ? 7.2 : isChapReferenced ? 6.4 : 6.0;
-      const dotFill = isSelected || isChapPrimary ? pal.down
-        : isChapReferenced ? pal.refFill
-        : isFootprint ? pal.foot
-        : isUp ? pal.up
-        : isDown ? pal.down
-        : isRead ? pal.read
-        : pal.dotFill;
-      const dotStroke = isSelected || isChapPrimary || isDown ? pal.down
-        : isChapReferenced ? pal.refStroke
-        : isUp ? pal.up
-        : isRead ? pal.read
-        : pal.dotStroke;
-
-      // NO decorative dashed ring on default nodes in any edition
-      g.appendChild(el('circle', { r: dotR, fill: dotFill, stroke: dotStroke, 'stroke-width': isSelected || isChapPrimary ? 1.8 : 1.4 }));
-
-      if (isRead && !isChapReferenced) {
-        g.appendChild(el('path', {
-          d: 'M -3.1,0.2 L -0.9,2.5 L 3.4,-2.4',
-          fill: 'none',
-          stroke: pal.checkInk,
-          'stroke-width': 1.65,
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-          'pointer-events': 'none',
-        }));
-      } else if (isNeutral) {
-        g.appendChild(el('circle', { r: 2.0, fill: pal.dotStroke }));
-      }
-
-      g.appendChild(el('text', { class: 'city-label', y: 22 }, n.title));
-      // NO decorative Fig. XII prefix in Plate edition — strictly location_tag (+ ✓ if read)
-      const baseTag = n.location_tag || '';
-      g.appendChild(el('text', { class: 'city-chap', y: 34 }, isRead ? `✓ ${baseTag}`.trim() : baseTag));
+      g.appendChild(halo);
+      g.appendChild(core);
+      g.appendChild(check);
+      g.appendChild(pin);
+      g.appendChild(label);
+      g.appendChild(tag);
 
       g.addEventListener('mouseenter', () => {
         if (state.mode.type === 'overview' && state.hoveredId !== n.id) {
@@ -1108,7 +1095,119 @@
         e.stopPropagation();
         toggleNodeRead(n.id);
       });
+
       nodesLayer.appendChild(g);
+      nodeDomPool.set(n.id, { node: n, g, halo, core, check, pin, label, tag, pulse: null });
+    }
+  }
+
+  function renderNodes(ctx) {
+    ensureNodeDom();
+    const pal = EDITION_PALETTE[state.edition];
+
+    for (const [id, entry] of nodeDomPool.entries()) {
+      const { node: n, g, halo, core, check, pin, tag } = entry;
+      const isRead = state.readIds.has(id);
+      let isSelected = false, isChapPrimary = false, isChapReferenced = false, isFootprint = false;
+      let isUp = false, isDown = false, dim = false;
+
+      if (ctx.kind === 'concept' || ctx.kind === 'hover') {
+        isSelected = id === ctx.focusId;
+        isUp = ctx.lin.allUp.has(id);
+        isDown = ctx.lin.allDown.has(id);
+        dim = !isSelected && !isUp && !isDown;
+      } else if (ctx.kind === 'chapter') {
+        isChapPrimary = ctx.primary.has(id);
+        isChapReferenced = ctx.referenced.has(id);
+        dim = !isChapPrimary && !isChapReferenced;
+      } else if (ctx.kind === 'figure') {
+        isFootprint = ctx.set.has(id);
+        dim = !isFootprint;
+      } else {
+        dim = state.lens !== 'all' && n.region_id !== state.lens;
+      }
+
+      g.classList.toggle('dim', dim);
+      g.classList.toggle('selected', isSelected);
+      g.classList.toggle('lib-primary', isChapPrimary);
+      g.classList.toggle('lib-referenced', isChapReferenced);
+      g.classList.toggle('footprint', isFootprint);
+      g.classList.toggle('is-read', isRead);
+
+      // Arrival pulse ring (lightweight single-element toggle without rebuilding node)
+      if (state.pulseNodeId === id) {
+        if (!entry.pulse) {
+          entry.pulse = el('circle', { class: 'arrival-pulse', r: 10 });
+          g.insertBefore(entry.pulse, halo);
+        }
+      } else if (entry.pulse) {
+        entry.pulse.remove();
+        entry.pulse = null;
+      }
+
+      // Strict 1-Symbol = 1-Meaning Outer Rings (stroke-dasharray ONLY on Referenced)
+      if (isSelected || isChapPrimary) {
+        halo.setAttribute('r', '15.5');
+        halo.setAttribute('fill', pal.activeHalo);
+        halo.setAttribute('stroke', pal.down);
+        halo.setAttribute('stroke-width', '1.4');
+        halo.removeAttribute('stroke-dasharray');
+        halo.setAttribute('opacity', '1');
+      } else if (isChapReferenced) {
+        halo.setAttribute('r', '14');
+        halo.setAttribute('fill', pal.refHalo);
+        halo.setAttribute('stroke', pal.amber);
+        halo.setAttribute('stroke-width', '1.2');
+        halo.setAttribute('stroke-dasharray', '3 2.5');
+        halo.setAttribute('opacity', '1');
+      } else if (isFootprint) {
+        halo.setAttribute('r', '15.5');
+        halo.setAttribute('fill', pal.footHalo);
+        halo.setAttribute('stroke', pal.foot);
+        halo.setAttribute('stroke-width', '1.4');
+        halo.removeAttribute('stroke-dasharray');
+        halo.setAttribute('opacity', '1');
+      } else {
+        halo.setAttribute('opacity', '0');
+        halo.removeAttribute('stroke-dasharray');
+      }
+
+      const isNeutral = !isSelected && !isChapPrimary && !isChapReferenced && !isFootprint && !isUp && !isDown;
+      const dotR = isSelected || isChapPrimary ? 8.0 : isRead ? 7.2 : isChapReferenced ? 6.4 : 6.0;
+      const dotFill = isSelected || isChapPrimary ? pal.down
+        : isChapReferenced ? pal.refFill
+        : isFootprint ? pal.foot
+        : isUp ? pal.up
+        : isDown ? pal.down
+        : isRead ? pal.read
+        : pal.dotFill;
+      const dotStroke = isSelected || isChapPrimary || isDown ? pal.down
+        : isChapReferenced ? pal.refStroke
+        : isUp ? pal.up
+        : isRead ? pal.read
+        : pal.dotStroke;
+
+      core.setAttribute('r', String(dotR));
+      core.setAttribute('fill', dotFill);
+      core.setAttribute('stroke', dotStroke);
+      core.setAttribute('stroke-width', isSelected || isChapPrimary ? '1.8' : '1.4');
+
+      if (isRead && !isChapReferenced) {
+        check.setAttribute('stroke', pal.checkInk);
+        check.style.display = '';
+        pin.style.display = 'none';
+      } else if (isNeutral) {
+        check.style.display = 'none';
+        pin.setAttribute('fill', pal.dotStroke);
+        pin.style.display = '';
+      } else {
+        check.style.display = 'none';
+        pin.style.display = 'none';
+      }
+
+      const baseTag = n.location_tag || '';
+      const nextTag = isRead ? `✓ ${baseTag}`.trim() : baseTag;
+      if (tag.textContent !== nextTag) tag.textContent = nextTag;
     }
   }
 
@@ -1285,8 +1384,8 @@
     state.pulseNodeId = null;
     setMode({ type: 'overview' });
     applyFolioWidth(state.folioW);
-    applyCamera();
     renderAll();
+    animateCameraTo(state.cam, 300, false);
   }
 
   function syncReadIcon(id) {
@@ -1403,11 +1502,17 @@
       cList.appendChild(card);
     });
 
+    renderAll();
     showFolioView('view-event');
     document.querySelector('#view-event .folio-scroll').scrollTop = 0;
     if (centerOnMap) panToCoords(n.coords[0], n.coords[1], true);
-    renderAll();
-    setTimeout(() => { if (state.pulseNodeId === id) state.pulseNodeId = null; }, 900);
+    setTimeout(() => {
+      if (state.pulseNodeId === id) {
+        state.pulseNodeId = null;
+        const entry = nodeDomPool.get(id);
+        if (entry && entry.pulse) { entry.pulse.remove(); entry.pulse = null; }
+      }
+    }, 900);
   }
 
   function openFiguresDir(query = '') {
@@ -1944,7 +2049,10 @@
   document.getElementById('exp-svg').addEventListener('click', () => {
     const clone = svg.cloneNode(true);
     const camG = clone.querySelector('#camera-group');
-    if (camG) camG.setAttribute('transform', 'translate(0, 0) scale(1)');
+    if (camG) {
+      camG.removeAttribute('transform');
+      camG.style.transform = '';
+    }
     const cs = getComputedStyle(document.body);
     const vars = ['--paper', '--paper-hi', '--paper-deep', '--ink', '--ink-mid', '--ink-dim', '--crimson', '--prussian', '--amber', '--brass', '--read-ink', '--halo']
       .map((v) => `${v}:${cs.getPropertyValue(v).trim()};`).join('');
