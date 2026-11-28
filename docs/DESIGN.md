@@ -1,6 +1,6 @@
-# Tabula — Visual Design System (`Atlas` & `Plate`)
+# Tabula — Visual Design System (Five Print Editions)
 
-This document locks the visual baseline established by the v1.0 reference viewer so future UI iterations remain consistent across components and editions.
+This document locks the visual baseline across Tabula's five curated archival print editions (`Atlas`, `Plate`, `Blueprint`, `Chart`, `Folio`) so future UI iterations remain consistent across light and dark modes.
 
 ---
 
@@ -34,7 +34,19 @@ Warm cotton-rag parchment with organic stippled regions, subtle compass rose, an
 ### Edition B: `Plate` (`body[data-edition="plate"]`)
 19th-century natural history engraving plate on cool rag paper (`#ebe8dd` / `#f4f2ea`), double-ruled specimen borders (`PLATE I`..`VI`) with `45°` diagonal copperplate hatching, horizontal S-branching phylogenetic curves, and desaturated engraving inks (`#1d1d1b`, `#8f2822`, `#21495b`, `#9c7429`, `#2a5649`).
 
-- **Prohibited in `Plate`**: No decorative `Fig. XII` numbering beneath nodes; no decorative dashed outer rings on unread nodes.
+- **Prohibited across all editions**: No decorative `Fig. XII` numbering beneath nodes; no decorative dashed outer rings on unread nodes.
+
+### Edition C: `Blueprint` (`body[data-edition="blueprint"]` — Dark)
+19th-century architectural cyanotype on deep Prussian blue (`#16293a` / `#1b3145`), fine dual-scale drafting grid (`24px` / `120px`), corner brackets (`ZONE 01..06`), and registration crosshairs. Highlight tokens shift to warm drafting amber (`#e08d4f`) for Primary/Downstream, ice cyan (`#77c6e0`) for Upstream, warm gold (`#dfbe6f`) for Referenced, and muted sage-teal (`#6ec4a7`) for Read (with dark `#10202e` checkmark stroke).
+
+### Edition D: `Chart` (`body[data-edition="chart"]` — Dark)
+17th-century engraved nocturne celestial chart on obsidian slate (`#15171c` / `#1e2128`), concentric antique-gold meridian arcs, muted mineral-night region polygons, and warm vellum-white typography (`#ece6d8`). Highlights use muted vermilion (`#d96d5b`), slate-blue (`#7da9c9`), antique gold (`#d4b06a`), and verdigris-sage (`#72b899`).
+
+### Edition E: `Folio` (`body[data-edition="folio"]` — Light Minimal)
+Scholarly monograph broadsheet on pure off-white paper (`#fcfbf8`), zero background fills, zero hatching, and zero paper grain (`opacity: 0`). Regions are separated strictly by crisp horizontal hairline rules with Roman section headings (`I..VI`) for maximum density legibility.
+
+### Dark-Mode Interaction Invariant
+- On dark editions (`blueprint`, `chart`), toolbar hover rules must always be scoped with `:not(.active)` so hovered active buttons preserve their inverted light-on-dark contrast.
 
 ### Dynamic Region Palette (2–6 Regions)
 Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.land-5`) in `Atlas` and 6 pale engraving washes (`PLATE_TINTS[0..5]`) in `Plate`.
@@ -73,7 +85,7 @@ Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.la
   - Never nest a bordered control box inside another bordered toolbar box. Grouped controls share a single `1px solid var(--rule-strong)` outer frame (`26px` height) divided internally into flush full-height cells by `1px solid var(--rule)` hairlines (e.g., `[ LINKS | Direct | Full ]`, `[ EDITION | Atlas | Plate | ✓ X / N ]`).
   - Framed icon buttons use tight optical padding (icon spans ~65% of the button frame, e.g., `17×17px` SVG inside `26×26px` fit-to-frame button; `12×12px` SVG inside `18×18px` toggle box).
   - Top-left: Single `26×26px` fit-to-frame button (`⌖`) + `[ LINKS | Direct | Full ]` flush bar (mouse wheel / trackpad handles zoom; no `+`/`−` stack and no `Part` filter on canvas).
-  - Bottom-left: `[ EDITION | Atlas | Plate | ✓ X / N ]` flush bar.
+  - Bottom-left: `[ EDITION | Atlas | Plate | Blueprint | Chart | Folio | ✓ X / N ]` flush bar.
   - Bottom-right: Compact key (`Strong | Weak | Upstream | Downstream | ✓ Read`), automatically shifted left of open folio (`right: calc(var(--folio-w) + 12px)`).
 - **Reading Folio**:
   - Resizable left edge (`340px` to `78vw`, default `455px`), persisted in `localStorage`, double-click edge to reset.

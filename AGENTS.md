@@ -18,7 +18,7 @@ Tabula is a local-first visual reading atlas for structured guided orientation a
 
 | Canonical Term | Meaning | Deprecated / Do Not Use |
 | :--- | :--- | :--- |
-| `Atlas` / `Plate` | The two supported print editions (`antique` / `plate`) | `Swiss`, `Washi`, `Transit` |
+| `Atlas` / `Plate` / `Blueprint` / `Chart` / `Folio` | The five supported print editions (`antique`, `plate`, `blueprint`, `chart`, `folio`) | `Swiss`, `Washi`, `Transit` |
 | `Region` | Dynamic spatial zone (`2..6` per atlas, `regions[]`) | Hardcoded 4-continent assumption |
 | `Node` | Single concept or argument landmark (`nodes[]`) | `Event` (in schema/docs) |
 | `Edge` (`strong` / `weak`) | Top-level directed dependency (`edges[]`) | Nested `links[]`, 3-tier `weight 1/2/3`, `Core/Major/Echo` |

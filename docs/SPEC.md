@@ -125,13 +125,16 @@ Every graphical cue on the canvas carries a single unambiguous meaning across al
 ## 5. Print Editions & Editorial UI Standards
 
 ### 5.1 Supported Editions
-1. **`Atlas` (Antique Parchment Cartography)**: Warm cotton parchment, organic stippled regions, compass rose, barbed tangent-aligned Bezier arrows, classical serif typography (`Cinzel`, `Cormorant Garamond`, `Noto Serif TC`).
-2. **`Plate` (19th-Century Natural History Engraving)**: Cool rag paper, double-ruled specimen frames with diagonal copperplate hatching, phylogenetic S-branching curves, muted engraving palette. No arbitrary decorative `Fig. XII` numbering.
+1. **`Atlas` (`antique`, Light)**: Warm cotton parchment, organic stippled regions, compass rose, barbed tangent-aligned Bezier arrows, classical serif typography (`Cinzel`, `Cormorant Garamond`, `Noto Serif TC`).
+2. **`Plate` (`plate`, Light)**: 19th-century natural history engraving on cool rag paper, double-ruled specimen frames with diagonal copperplate hatching, phylogenetic S-branching curves, muted engraving palette. No arbitrary decorative `Fig. XII` numbering.
+3. **`Blueprint` (`blueprint`, Dark)**: 19th-century architectural cyanotype on deep Prussian blue (`#16293a`), engineering grid, corner brackets, and registration crosshairs; ice-cyan upstream and warm amber downstream.
+4. **`Chart` (`chart`, Dark)**: Engraved nocturne celestial chart on obsidian slate (`#15171c`), concentric antique-gold meridian arcs, muted night-mineral regions, and engraved star compass.
+5. **`Folio` (`folio`, Light Minimal)**: Ultra-clean scholarly broadsheet on pure off-white paper (`#fcfbf8`), zero background fills or paper grain, divided strictly by horizontal rules and Roman section headings.
 
 ### 5.2 Chrome & Folio Layout Rules
 - **Sharp architectural corners**: `border-radius: 0` on all panels, cards, inputs, and modals (circular geometry reserved for semantic markers/dots and portraits).
 - **Compact chrome**: `44px` masthead, `24–26px` toolbar controls and utility icons (`Search`, `?` Shortcuts, `Export`).
-- **On-canvas controls**: Top-left contains only a single `26×26px` fit-to-frame (`⌖`) button and `Links: Direct | Full` segmented switch (mouse wheel / trackpad handles zoom; no `+`/`−` stack and no `PART` dropdown). Bottom-left contains `Edition: Atlas | Plate` and local `✓ X / N` read counter.
+- **On-canvas controls**: Top-left contains only a single `26×26px` fit-to-frame (`⌖`) button and `Links: Direct | Full` segmented switch (mouse wheel / trackpad handles zoom; no `+`/`−` stack and no `PART` dropdown). Bottom-left contains `Edition: Atlas | Plate | Blueprint | Chart | Folio` and local `✓ X / N` read counter.
 - **Collapsible Reading Sections (Accordion)**: Inside Concept (`Upstream`, `Downstream`, `Chapters`) and Figure (`Associated Concepts`, `Connected Figures`) folios, relation lists default to **collapsed single-line headers** showing exact counts with a subdued right-end `[+]` / `[−]` square toggle box, expanding on click.
 - **Minimal Read Toggle**: A single `24×24px` check-circle icon placed beside `×` in the Concept header, paired with right-click (`contextmenu`) or `Shift+Click` directly on any map node to toggle Read without opening the drawer.
 
