@@ -57,6 +57,8 @@
   const state = {
     atlas: null,
     meta: null,
+    atlasMode: 'source',
+    timeline: null,
     regions: [],
     regionMap: new Map(),
     nodes: [],
@@ -141,6 +143,27 @@
     updateFocusPill();
   }
 
+  function colTerms() {
+    if (state.atlasMode === 'domain') {
+      return {
+        plural: 'Readings',
+        singular: 'Reading',
+        kicker: 'Literature Lens',
+        heading: 'Essential Literature',
+        back: '← All Readings',
+        searchPh: 'Filter books & papers by title, author, or theme…',
+      };
+    }
+    return {
+      plural: 'Chapters',
+      singular: 'Chapter',
+      kicker: 'Chapter Lens',
+      heading: 'Table of Contents',
+      back: '← All Chapters',
+      searchPh: 'Filter chapters by title or theme…',
+    };
+  }
+
   function updateFocusPill() {
     const pill = document.getElementById('focus-pill');
     const txt = document.getElementById('focus-pill-text');
@@ -148,7 +171,7 @@
     if (m.type === 'chapter') {
       const ch = state.chapMap.get(m.id);
       if (ch) {
-        txt.textContent = `Chapter · ${ch.label}: ${ch.title} (${ch.primary_node_ids.length} primary · ${ch.referenced_node_ids.length} referenced)`;
+        txt.textContent = `${colTerms().singular} · ${ch.label}: ${ch.title} (${ch.primary_node_ids.length} primary · ${ch.referenced_node_ids.length} referenced)`;
         pill.classList.remove('hidden');
         return;
       }
@@ -464,6 +487,53 @@
   // ============================================================================
   // Dual Curated Print Editions: Atlas & Plate (Dynamic 2..6 Regions)
   // ============================================================================
+  function renderTimelineAxis() {
+    if (!state.timeline || !state.timeline.eras || !state.timeline.eras.length) return;
+    const segs = G.computeEraSegments(state.timeline, 110, 2090);
+    const topY = state.edition === 'plate' ? 76 : 62;
+    const botY = 1126;
+
+    // Subtle horizontal chronological baseline rules
+    ornamentsLayer.appendChild(el('line', {
+      x1: 110, y1: topY + 6, x2: 2090, y2: topY + 6,
+      stroke: 'var(--ink-dim)', 'stroke-width': 0.7, 'stroke-opacity': 0.28,
+    }));
+    ornamentsLayer.appendChild(el('line', {
+      x1: 110, y1: botY - 14, x2: 2090, y2: botY - 14,
+      stroke: 'var(--ink-dim)', 'stroke-width': 0.7, 'stroke-opacity': 0.28,
+    }));
+
+    segs.forEach((seg, i) => {
+      // Meridian line at era start (rendered above landmasses, below edges/nodes)
+      if (i > 0) {
+        ornamentsLayer.appendChild(el('line', {
+          x1: seg.x0, y1: topY + 6, x2: seg.x0, y2: botY - 14,
+          class: 'tl-meridian',
+        }));
+      }
+      // Year tick at era start
+      ornamentsLayer.appendChild(el('line', {
+        x1: seg.x0, y1: topY + 2, x2: seg.x0, y2: topY + 10,
+        stroke: 'var(--ink-mid)', 'stroke-width': 1, 'stroke-opacity': 0.55,
+      }));
+      ornamentsLayer.appendChild(el('text', { x: seg.x0, y: topY - 4, class: 'tl-year-tick' }, String(seg.start_year)));
+      ornamentsLayer.appendChild(el('text', { x: seg.x0, y: botY + 2, class: 'tl-year-tick' }, String(seg.start_year)));
+
+      // Era label centered in segment
+      ornamentsLayer.appendChild(el('text', {
+        x: seg.xMid, y: topY - 3, class: 'tl-era-label',
+      }, (seg.label || '').toUpperCase()));
+    });
+
+    const last = segs[segs.length - 1];
+    ornamentsLayer.appendChild(el('line', {
+      x1: last.x1, y1: topY + 2, x2: last.x1, y2: topY + 10,
+      stroke: 'var(--ink-mid)', 'stroke-width': 1, 'stroke-opacity': 0.55,
+    }));
+    ornamentsLayer.appendChild(el('text', { x: last.x1, y: topY - 4, class: 'tl-year-tick' }, String(last.end_year)));
+    ornamentsLayer.appendChild(el('text', { x: last.x1, y: botY + 2, class: 'tl-year-tick' }, String(last.end_year)));
+  }
+
   function renderEditionStage() {
     backdropLayer.innerHTML = '';
     regionsLayer.innerHTML = '';
@@ -471,12 +541,13 @@
     const boxes = computeRegionBoxes();
     if (state.edition === 'plate') renderPlateStage(boxes);
     else renderAntiqueStage(boxes);
+    renderTimelineAxis();
   }
 
   function metaStatsLine() {
     const parts = [`${state.nodes.length} CONCEPTS`];
     if (state.figures.length) parts.push(`${state.figures.length} FIGURES`);
-    parts.push(`${state.chapters.length} CHAPTERS`);
+    parts.push(`${state.chapters.length} ${colTerms().plural.toUpperCase()}`);
     return parts.join(' · ');
   }
 
@@ -1331,7 +1402,7 @@
     for (const ch of state.chapters) {
       const hay = `${ch.label} ${ch.title} ${ch.subtitle || ''} ${ch.group || ''} ${ch.summary}`.toLowerCase();
       if (!q || hay.includes(q)) {
-        matches.push({ type: 'chapter', id: ch.id, title: `${ch.label}: ${ch.title}`, sub: ch.subtitle || ch.group || '', badge: 'Chapter', kindCls: 'kind-chap' });
+        matches.push({ type: 'chapter', id: ch.id, title: `${ch.label}: ${ch.title}`, sub: ch.subtitle || ch.group || '', badge: colTerms().singular, kindCls: 'kind-chap' });
       }
     }
     for (const f of state.figures) {
@@ -1382,10 +1453,18 @@
   // Dynamic Masthead & Chapter Group Bar Builders
   // ============================================================================
   function buildDynamicChrome() {
+    const ct = colTerms();
     document.title = `${state.meta.title} — Tabula`;
     document.getElementById('atlas-title').textContent = state.meta.title;
     document.getElementById('atlas-author').textContent = state.meta.author || '';
+    document.getElementById('btn-chapters-label').textContent = ct.plural;
+    document.getElementById('btn-chapters').title = `Open ${ct.plural} Index`;
+    document.getElementById('ev-chap-label').textContent = ct.plural;
+    document.getElementById('chap-dir-kicker').textContent = ct.kicker;
+    document.getElementById('chap-dir-heading').textContent = ct.heading;
     document.getElementById('chap-dir-source').textContent = state.meta.title;
+    document.getElementById('btn-back-chap').textContent = ct.back;
+    document.getElementById('chap-search').placeholder = ct.searchPh;
     document.getElementById('chap-count').textContent = String(state.chapters.length);
 
     const btnPeople = document.getElementById('btn-people');
@@ -1451,7 +1530,7 @@
 
     const exCnt = state.nodes.filter((n) => n.excerpt).length;
     document.getElementById('export-desc').innerHTML =
-      `Canonical Tabula v1.0 dataset (<code>${state.meta.id}</code>): ${state.regions.length} regions, ${state.nodes.length} concepts (${exCnt} excerpts), ${state.edges.length} edges, ${state.chapters.length} chapters${state.figures.length ? `, ${state.figures.length} figures` : ''}.`;
+      `Canonical Tabula v1.0 dataset (<code>${state.meta.id}</code>, mode: <code>${state.atlasMode}</code>): ${state.regions.length} regions, ${state.nodes.length} concepts (${exCnt} excerpts), ${state.edges.length} edges, ${state.chapters.length} ${ct.plural.toLowerCase()}${state.figures.length ? `, ${state.figures.length} figures` : ''}.`;
   }
 
   // ============================================================================
@@ -1613,11 +1692,16 @@
   // Bootstrap Canonical Tabula v1.0 Atlas
   // ============================================================================
   async function init() {
-    const res = await fetch('/api/atlas', { cache: 'no-store' });
+    const atlasParam = new URLSearchParams(window.location.search).get('atlas');
+    const endpoint = atlasParam ? `/api/atlas?id=${encodeURIComponent(atlasParam)}` : '/api/atlas';
+    const res = await fetch(endpoint, { cache: 'no-store' });
     const data = await res.json();
     state.atlas = data;
     state.meta = data.meta;
-    Object.assign(state, G.buildGraphIndex(data));
+    const idx = G.buildGraphIndex(data);
+    Object.assign(state, idx);
+    state.atlasMode = idx.mode;
+    state.timeline = idx.timeline;
 
     state.readStorageKey = `tabula_read_${state.meta.id}_v1`;
     try {

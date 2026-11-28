@@ -53,6 +53,20 @@ class TestTabulaServer(unittest.TestCase):
         self.assertEqual(data["schema_version"], "1.0")
         self.assertEqual(len(data["nodes"]), 30)
 
+    def test_serves_domain_economics_atlas_and_index(self):
+        status, _, list_body = self._get("/api/atlases")
+        self.assertEqual(status, 200)
+        ids = {a["id"] for a in json.loads(list_body.decode("utf-8"))["atlases"]}
+        self.assertIn("what-is-real", ids)
+        self.assertIn("economics", ids)
+
+        status, _, eco_body = self._get("/api/atlas?id=economics")
+        self.assertEqual(status, 200)
+        eco = json.loads(eco_body.decode("utf-8"))
+        self.assertEqual(eco["meta"]["mode"], "domain")
+        self.assertEqual(len(eco["nodes"]), 25)
+        self.assertEqual(len(eco["readings"]), 12)
+
     def test_serves_portraits_and_returns_404_for_missing(self):
         status, ctype, body = self._get("/portraits/john-bell.jpg")
         self.assertEqual(status, 200)

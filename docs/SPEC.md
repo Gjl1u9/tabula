@@ -1,7 +1,7 @@
 # Tabula — Formal Specification (v1.0)
 
-Status: Draft v1.0  
-Scope: Single-Source Guided Reading (`mode: "source"`), with forward-compatibility hooks for Domain Exploration (`mode: "domain"`).
+Status: v1.0 (Source + Domain Modes)  
+Scope: Single-Source Guided Reading (`mode: "source"`) and Domain Exploration (`mode: "domain"`).
 
 ---
 
@@ -9,8 +9,8 @@ Scope: Single-Source Guided Reading (`mode: "source"`), with forward-compatibili
 
 Tabula is a **local-first visual reading atlas** designed for two distinct user intents:
 
-1. **Single-Source Guided Reading (`mode: "source"`)**: Structural orientation and conceptual mapping for a specific book, academic paper, or monograph. *(Defined in full in v1.0.)*
-2. **Domain Exploration (`mode: "domain"`)**: Broad conceptual cartography across a discipline, mapping milestones, figures, and recommended reading materials. *(Planned for v1.1 on the same core graph schema.)*
+1. **Single-Source Guided Reading (`mode: "source"`)**: Structural orientation and conceptual mapping for a specific book, academic paper, or monograph.
+2. **Domain Exploration (`mode: "domain"`)**: Broad conceptual cartography across a discipline, combining geographic thematic `regions[]` (Y-axis) with a segmented equal-width `timeline.eras[]` chronology (X-axis) and essential literature `readings[]` (replacing `chapters[]`).
 
 ### Explicit Non-Goals
 - **No note-taking / PKM editor**: Tabula does not include rich-text editing, bi-directional block linking, daily journals, or workspace sync. It is a read-first companion upstream of tools like Obsidian or Heptabase.
@@ -32,7 +32,8 @@ All atlas instances must conform to `schema/atlas.schema.json`. To prevent drift
 | `regions` | `Region[]` | Yes | Dynamic array of 2–6 thematic spatial zones. |
 | `nodes` | `Node[]` | Yes | Core conceptual or argumentative landmarks. |
 | `edges` | `Edge[]` | Yes | Standalone directed dependency graph (`strong` / `weak`). |
-| `chapters` | `Chapter[]` | Yes | Structural sections/chapters of the source material. |
+| `chapters` / `readings` | `Chapter[]` / `Reading[]` | Yes (mode-dependent) | `chapters[]` for `mode: "source"`, or `readings[]` (essential books & papers) for `mode: "domain"`. Both share identical `primary_node_ids` / `referenced_node_ids` semantics. |
+| `timeline` | `{ eras: Era[] }` | Required in `domain` | Optional segmented chronological axis (`2..6` equal-width era bands with vertical meridian guides) for `mode: "domain"`. |
 | `figures` | `Figure[]` | No (default `[]`) | Key people/voices in the source. If empty, the Figures index is hidden. |
 
 ### 2.2 Entities & Relationships

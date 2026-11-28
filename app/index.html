@@ -27,7 +27,7 @@
           <path d="M2.5 3.2h4.2c.7 0 1.3.5 1.3 1.2v8.8c0-.6-.5-1-1.2-1H2.5V3.2Z"/>
           <path d="M13.5 3.2H9.3c-.7 0-1.3.5-1.3 1.2v8.8c0-.6.5-1 1.2-1h4.3V3.2Z"/>
         </svg>
-        <span>Chapters</span>
+        <span id="btn-chapters-label">Chapters</span>
         <sup id="chap-count" class="idx-count">0</sup>
       </button>
       <button id="btn-people" class="idx-btn idx-btn-people" title="Open Figures Index">
@@ -205,7 +205,7 @@
 
         <section class="folio-block acc-section sec-biblio" id="ev-chap-wrap">
           <button type="button" class="acc-toggle k-amber" id="acc-btn-chap" aria-expanded="false" aria-controls="ev-chap-list">
-            <span class="acc-title"><i class="sec-dot dot-lib"></i>Chapters <span id="ev-chap-cnt" class="acc-count">0</span></span>
+            <span class="acc-title"><i class="sec-dot dot-lib"></i><span id="ev-chap-label">Chapters</span> <span id="ev-chap-cnt" class="acc-count">0</span></span>
             <span class="acc-box" aria-hidden="true">
               <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
                 <path class="acc-v" d="M6 1.8v8.4"/>
@@ -290,12 +290,12 @@
       </div>
     </div>
 
-    <!-- View D: Chapters Directory -->
+    <!-- View D: Chapters / Readings Directory -->
     <div id="view-chapters-dir" class="folio-view hidden">
       <div class="folio-head">
         <div>
-          <div class="folio-kicker"><span>Chapter Lens</span><span id="chap-dir-source"></span></div>
-          <h2>Table of Contents</h2>
+          <div class="folio-kicker"><span id="chap-dir-kicker">Chapter Lens</span><span id="chap-dir-source"></span></div>
+          <h2 id="chap-dir-heading">Table of Contents</h2>
         </div>
         <button class="close-btn" data-close title="Close (Esc)">×</button>
       </div>

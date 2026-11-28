@@ -1,0 +1,875 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "economics",
+    "mode": "domain",
+    "title": "Economics",
+    "author": "Domain Exploration · 1776–2020s",
+    "subtitle": "Core Theories, Intellectual Lineages & Essential Literature",
+    "source_type": "domain",
+    "language": "zh-Hant"
+  },
+  "timeline": {
+    "eras": [
+      {
+        "id": "classical",
+        "label": "Classical Era",
+        "start_year": 1750,
+        "end_year": 1870
+      },
+      {
+        "id": "marginal",
+        "label": "Marginal & Neoclassical",
+        "start_year": 1870,
+        "end_year": 1930
+      },
+      {
+        "id": "macro-keynes",
+        "label": "Macro & Synthesis",
+        "start_year": 1930,
+        "end_year": 1975
+      },
+      {
+        "id": "modern",
+        "label": "Modern Pluralism",
+        "start_year": 1975,
+        "end_year": 2025
+      }
+    ]
+  },
+  "regions": [
+    {
+      "id": "micro",
+      "title": "Markets & Micro Foundations",
+      "short_label": "Markets & Micro",
+      "subtitle": "Division of labor, price formation, equilibrium, game theory, and information",
+      "latin_title": "TERRA MERCATORUM",
+      "order": 1
+    },
+    {
+      "id": "macro",
+      "title": "Macro & Monetary Policy",
+      "short_label": "Macro & Money",
+      "subtitle": "Business cycles, aggregate demand, inflation, expectations, and central banking",
+      "latin_title": "TERRA MONETARIA",
+      "order": 2
+    },
+    {
+      "id": "institutions",
+      "title": "Institutions, State & Distribution",
+      "short_label": "Institutions & State",
+      "subtitle": "Capital accumulation, transaction costs, property rights, social choice, and inequality",
+      "latin_title": "TERRA INSTITUTIONUM",
+      "order": 3
+    },
+    {
+      "id": "behavioral",
+      "title": "Behavioral & Empirical Turn",
+      "short_label": "Behavioral & Empirical",
+      "subtitle": "Bounded rationality, heuristics, natural experiments, and causal inference",
+      "latin_title": "ARCHIPELAGUS EMPIRICUS",
+      "order": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "division-invisible-hand",
+      "order": 1,
+      "title": "分工與價格協調機制",
+      "region_id": "micro",
+      "location_tag": "1776",
+      "year": 1776,
+      "figure_ids": ["adam-smith"],
+      "content_md": "亞當·斯密在《國富論》中指出，國家財富的增長並非源自貴金屬囤積，而是來自**勞動分工（Division of Labor）**所帶動的生產力躍升，而分工的細化程度又受限於市場規模。\n\n在分散決策的交換經濟中，個別參與者依據自身利益與相對價格調整生產與消費，往往能在無中央指揮的條件下促成資源配置，即後世所稱的**看不見的手（Invisible Hand）**。斯密同時明言此機制依賴法治、競爭與防範壟斷的制度前提，而非無條件放任。",
+      "coords": [218, 175]
+    },
+    {
+      "id": "comparative-advantage",
+      "order": 2,
+      "title": "比較利益與國際分工",
+      "region_id": "micro",
+      "location_tag": "1817",
+      "year": 1817,
+      "figure_ids": ["david-ricardo"],
+      "content_md": "大衛·李嘉圖於 1817 年提出**比較利益（Comparative Advantage）**原理，修補了斯密以絕對生產力解釋貿易的侷限。即使一國在所有商品的生產效率上皆優於另一國，雙方仍可各自專注於**機會成本相對較低**的部門並透過貿易獲益。\n\n此模型將國際貿易從零和博弈重新界定為基於相對成本差異的互利分工，奠定現代貿易理論的出發點，同時也引發後續關於要素分配效應與產業結構轉型的長期討論。",
+      "coords": [395, 228]
+    },
+    {
+      "id": "marginal-revolution",
+      "order": 3,
+      "title": "邊際效用革命與主觀價值論",
+      "region_id": "micro",
+      "location_tag": "1871",
+      "year": 1871,
+      "year_end": 1874,
+      "figure_ids": ["william-jevons", "leon-walras"],
+      "content_md": "1870 年代初，傑文斯（1871）、門格爾（1871）與瓦爾拉斯（1874）幾乎同時以**邊際效用（Marginal Utility）**取代古典經濟學的勞動價值論，解開了「水與鑽石悖論」：決定市場價格的並非商品的總效用或投入勞動量，而是消費者對**最後一單位增量**的主觀評價。\n\n這場轉向將微積分與最佳化方法引入經濟分析，標誌著新古典經濟學的起點，並使瓦爾拉斯得以建構多市場同步出清的**一般均衡（General Equilibrium）**數學框架。",
+      "coords": [645, 165]
+    },
+    {
+      "id": "marshall-supply-demand",
+      "order": 4,
+      "title": "局部均衡與供需剪刀模型",
+      "region_id": "micro",
+      "location_tag": "1890",
+      "year": 1890,
+      "figure_ids": ["alfred-marshall"],
+      "content_md": "阿爾弗雷德·馬歇爾於 1890 年《經濟學原理》中整合古典成本論與邊際效用論，以「剪刀的上下兩刃」比喻**供給（生產成本）與需求（邊際效用）**共同決定均衡價格與產量。\n\n透過「其他條件不變（ceteris paribus）」的**局部均衡（Partial Equilibrium）**分析法，以及**彈性（Elasticity）**、消費者剩餘與長短期成本曲線等工具，馬歇爾建立了沿用至今的標準微觀經濟學教學與政策分析架構。",
+      "coords": [855, 228]
+    },
+    {
+      "id": "game-theory-nash",
+      "order": 5,
+      "title": "賽局理論與納許均衡",
+      "region_id": "micro",
+      "location_tag": "1950",
+      "year": 1950,
+      "figure_ids": ["john-nash"],
+      "content_md": "在馮·諾伊曼與摩根斯坦（1944）奠定賽局理論基礎後，約翰·納許於 1950–1951 年提出非合作賽局的**納許均衡（Nash Equilibrium）**概念：當所有參與者在給定他人策略下皆無誘因單方面改變自身策略時，系統達到穩定解。\n\n賽局理論使微觀經濟學得以脫離「所有廠商都是價格接受者」的完全競爭假設，正式分析寡占競爭、談判、承諾問題與策略互動，成為產業組織與機制設計的核心分析語言。",
+      "coords": [1285, 160]
+    },
+    {
+      "id": "arrow-debreu-ge",
+      "order": 6,
+      "title": "阿羅—德布魯一般均衡證明",
+      "region_id": "micro",
+      "location_tag": "1954",
+      "year": 1954,
+      "figure_ids": ["kenneth-arrow"],
+      "content_md": "肯尼斯·阿羅與傑拉德·德布魯於 1954 年運用不動點定理，嚴格證明在凸性偏好、完全市場與無外部性等公理條件下，瓦爾拉斯所設想的**競爭性一般均衡必然存在**，並結合福利經濟學第一、第二定理精確界定市場效率的邊界。\n\n該證明的真正影響不僅在於形式化「看不見的手」，更在於清楚列出該結論成立所需的嚴苛假設——此後數十年的市場失靈、資訊不對稱與不完全市場研究，皆以逐條放鬆這些假設為起點。",
+      "coords": [1430, 232]
+    },
+    {
+      "id": "asymmetric-information",
+      "order": 7,
+      "title": "資訊不對稱與逆選擇",
+      "region_id": "micro",
+      "location_tag": "1970",
+      "year": 1970,
+      "figure_ids": ["george-akerlof"],
+      "content_md": "喬治·阿克洛夫於 1970 年〈檸檬市場〉中證明，當賣方掌握的品質資訊多於買方時，買方僅願支付平均品質的價格，導致高品質商品退出市場，最終引發**逆選擇（Adverse Selection）**甚至市場萎縮。\n\n結合麥可·史賓斯的**市場訊號（Signaling，1973）**與約瑟夫·史迪格里茲的**篩選機制（Screening）**，資訊經濟學證明即使在競爭市場中，資訊分佈不均仍會系統性造成非出清與效率損失。",
+      "coords": [1575, 172]
+    },
+    {
+      "id": "mechanism-market-design",
+      "order": 8,
+      "title": "機制設計與配對市場工程",
+      "region_id": "micro",
+      "location_tag": "2002",
+      "year": 2002,
+      "figure_ids": ["alvin-roth"],
+      "content_md": "在賽局理論與資訊經濟學基礎上發展出的**機制設計（Mechanism Design）**，將經濟分析從「給定規則預測結果」反轉為「給定目標設計誘因相容規則」。\n\n從赫維茲、馬斯金與邁爾森的理論框架，到維克里、米爾格羅姆與威爾森的**頻譜拍賣設計**，再到阿爾文·羅斯（2002 年於 *Econometrica* 發表〈作為工程師的經濟學家〉）與沙普利在住院醫師配對及腎臟交換推動的**市場設計（Market Design）**實務，微觀經濟學轉向具工程性質的制度建構。",
+      "coords": [1885, 215]
+    },
+    {
+      "id": "says-law-classical-money",
+      "order": 9,
+      "title": "薩伊定律與古典貨幣中性",
+      "region_id": "macro",
+      "location_tag": "1803",
+      "year": 1803,
+      "figure_ids": [],
+      "content_md": "古典宏觀觀點以尚—巴蒂斯特·薩伊於 1803 年《政治經濟學概論》的論述為代表，認為生產過程同時創造等值購買力，因此整體經濟不會長期存在全面性的需求不足；價格、工資與利率的彈性調整將使市場自動恢復充分就業。\n\n在**古典二分法（Classical Dichotomy）**下，貨幣僅決定一般物價水準而不影響實質產出（貨幣中性）。這套預設在 1930 年代大蕭條持續高失業的現實面前遭遇根本挑戰。",
+      "coords": [330, 445]
+    },
+    {
+      "id": "keynes-effective-demand",
+      "order": 10,
+      "title": "凱因斯革命與有效需求原理",
+      "region_id": "macro",
+      "location_tag": "1936",
+      "year": 1936,
+      "figure_ids": ["john-maynard-keynes"],
+      "content_md": "約翰·梅納德·凱因斯於 1936 年《就業、利息與貨幣通論》中反轉古典因果：短期內的總產出與就業並非由供給能力自動決定，而是受制於**有效需求（Effective Demand）**（消費加上受預期與不確定性支配的投資）。\n\n由於名目工資具向下僵固性、且利率可能陷入流動性陷阱，經濟體可能停滯在**非自願失業均衡**；此時財政政策與總合需求管理成為穩定經濟循環的核心工具，獨立的現代總體經濟學由此誕生。",
+      "coords": [1145, 415]
+    },
+    {
+      "id": "is-lm-neoclassical-synthesis",
+      "order": 11,
+      "title": "IS-LM 模型與新古典綜合",
+      "region_id": "macro",
+      "location_tag": "1937",
+      "year": 1937,
+      "figure_ids": [],
+      "content_md": "約翰·希克斯於 1937 年提出 **IS-LM 模型**，將凱因斯的商品市場均衡（IS 曲線）與貨幣市場均衡（LM 曲線）納入聯立方程組，隨後經漢森與薩繆森推廣為戰後主流的**新古典綜合學派（Neoclassical Synthesis）**。\n\n該架構嘗試調和兩大傳統：短期內因價格調整緩慢而適用凱因斯需求管理，長期內則回歸古典充分就業與生產力成長軌道。",
+      "coords": [1265, 505]
+    },
+    {
+      "id": "phillips-curve-stagflation",
+      "order": 12,
+      "title": "菲利浦曲線與停滯性通膨",
+      "region_id": "macro",
+      "location_tag": "1958",
+      "year": 1958,
+      "figure_ids": [],
+      "content_md": "威廉·菲利浦於 1958 年觀察英國歷史資料，發現名目工資成長率與失業率之間存在穩定的負相關；薩繆森與索洛（1960）進一步將其詮釋為政策制定者可在**通膨與失業之間權衡取捨**的菜單。\n\n然而 1970 年代石油危機期間同時出現高通膨與高失業（**停滯性通膨，Stagflation**），證實未納入通膨預期的原始菲利浦曲線並不穩定，直接動搖戰後凱因斯綜合架構的主導地位。",
+      "coords": [1405, 418]
+    },
+    {
+      "id": "monetarism-friedman",
+      "order": 13,
+      "title": "貨幣主義與自然失業率假說",
+      "region_id": "macro",
+      "location_tag": "1963",
+      "year": 1963,
+      "figure_ids": ["milton-friedman"],
+      "content_md": "米爾頓·傅利曼與安娜·施瓦茨於 1963 年《美國貨幣史》中主張，1930 年代大蕭條之所以演變為長期嚴重衰退，主因並非資本主義內在崩潰，而是聯準會未能防止貨幣供給劇烈收縮。\n\n傅利曼（1968）與埃德蒙·費爾普斯（1967）各自獨立提出**自然失業率假說（Natural Rate of Unemployment）**，指出一旦納入通膨預期調整，長期菲利浦曲線為垂直線，持續擴張貨幣僅會推升通膨而無法永久壓低失業率。",
+      "coords": [1510, 512]
+    },
+    {
+      "id": "rational-expectations-lucas",
+      "order": 14,
+      "title": "理性預期革命與盧卡斯批判",
+      "region_id": "macro",
+      "location_tag": "1972",
+      "year": 1972,
+      "figure_ids": ["robert-lucas"],
+      "content_md": "羅伯特·盧卡斯（1972、1976）將穆斯（1961）的**理性預期（Rational Expectations）**系統性導入總體模型，提出著名的**盧卡斯批判（Lucas Critique）**：當政策規則改變時，理性個體會同步調整預期與決策行為，因此直接套用歷史總體計量參數來預測新政策效果必然失準。\n\n此批判迫使現代總體經濟學全面轉向具備**微觀基礎（Microfoundations）**的動態跨期模型，並催生後續的實質景氣循環（RBC）與新古典宏觀學派。",
+      "coords": [1645, 422]
+    },
+    {
+      "id": "new-keynesian-dsge",
+      "order": 15,
+      "title": "新凱因斯主義與現代央行規則",
+      "region_id": "macro",
+      "location_tag": "1999",
+      "year": 1999,
+      "figure_ids": [],
+      "content_md": "1980–2000 年代形成的**新凱因斯主義（New Keynesian Economics）**吸收了理性預期與動態微觀基礎，但重新引入獨占性競爭與**名目價格僵固性（Sticky Prices）**，建構出動態隨機一般均衡（DSGE）標準框架（如 Clarida–Galí–Gertler 1999 與 Woodford 2003）。\n\n在實務政策上，該框架結合**泰勒法則（Taylor Rule）**與通膨目標制，成為全球主要央行的基準分析工具；2008 年全球金融危機後，該領域進一步納入金融摩擦、異質性家戶（HANK）與非傳統貨幣政策。",
+      "coords": [1865, 485]
+    },
+    {
+      "id": "marx-capital-accumulation",
+      "order": 16,
+      "title": "剩餘價值與資本積累危機",
+      "region_id": "institutions",
+      "location_tag": "1867",
+      "year": 1867,
+      "figure_ids": ["karl-marx"],
+      "content_md": "卡爾·馬克思在 1867 年《資本論》第一卷中承繼古典勞動價值論，但將分析焦點轉向生產關係與階級分配：資本主義利潤源自勞動力商品所創造價值與其再生產工資之間的差額（**剩餘價值，Surplus Value**）。\n\n馬克思主張，資本競逐積累與技術替代勞動會內生出週期性危機、資本集中與分配兩極化，挑戰古典學派將市場視為和諧均衡機制的觀點，並深遠影響政治經濟學與歷史制度分析。",
+      "coords": [585, 715]
+    },
+    {
+      "id": "coase-transaction-costs",
+      "order": 17,
+      "title": "交易成本、廠商本質與寇斯定理",
+      "region_id": "institutions",
+      "location_tag": "1937",
+      "year": 1937,
+      "year_end": 1960,
+      "figure_ids": ["ronald-coase"],
+      "content_md": "羅納德·寇斯於 1937 年〈廠商的本質〉追問：若價格機制已能有效配置資源，為何經濟體中仍存在依賴內部層級指揮的企業？答案在於使用市場本身存在搜尋、談判與履約等**交易成本（Transaction Costs）**，廠商邊界正取決於內部組織成本與市場交易成本的權衡。\n\n1960 年〈社會成本問題〉進一步指出（後稱**寇斯定理**）：僅在交易成本為零時，初始產權歸屬才不影響最終資源配置效率；在真實世界交易成本為正的條件下，法律制度與產權界定直接決定經濟效率。",
+      "coords": [1170, 680]
+    },
+    {
+      "id": "hayek-knowledge-problem",
+      "order": 18,
+      "title": "分散知識問題與價格訊號",
+      "region_id": "institutions",
+      "location_tag": "1945",
+      "year": 1945,
+      "figure_ids": ["friedrich-hayek"],
+      "content_md": "弗里德里希·海耶克於 1945 年〈知識在社會中的運用〉回應社會主義經濟計算論戰，指出經濟問題的核心不在於已知資源的最佳化計算，而在於關鍵知識（特定時空的偏好、技藝與稀缺資訊）**高度分散於無數個體之中**，無法由單一中央機構完整彙總。\n\n在此視角下，市場價格體系本質上是一套精簡的**資訊壓縮與通訊機制**，使個體無需知曉全盤原因即可對稀缺性變化作出協調反應。",
+      "coords": [1295, 760]
+    },
+    {
+      "id": "public-choice-arrow",
+      "order": 19,
+      "title": "社會選擇不可能定理與公共選擇",
+      "region_id": "institutions",
+      "location_tag": "1951",
+      "year": 1951,
+      "figure_ids": ["kenneth-arrow"],
+      "content_md": "肯尼斯·阿羅於 1951 年《社會選擇與個人價值》證明，在三個以上選項的情況下，不存在任何投票規則能同時滿足帕累托效率、無關選項獨立性與非獨裁等合理公理（**阿羅不可能定理**）。\n\n結合詹姆斯·布坎南與戈登·圖洛克（1962）開創的**公共選擇理論（Public Choice）**，經濟學將自利誘因與尋租分析套用於政治家、官僚與選民，揭示與「市場失靈」相對的「政府失靈」問題。",
+      "coords": [1445, 682]
+    },
+    {
+      "id": "new-institutional-economics",
+      "order": 20,
+      "title": "新制度經濟學與長期經濟分流",
+      "region_id": "institutions",
+      "location_tag": "1990",
+      "year": 1990,
+      "figure_ids": ["douglass-north", "ronald-coase"],
+      "content_md": "道格拉斯·諾斯（1990）承接寇斯的交易成本框架，將制度定義為「社會的博弈規則」，區分正式法律規範與非正式文化慣例，解釋為何低效率制度會因**路徑依賴（Path Dependence）**與既得利益鎖定而長期存續。\n\n隨後阿西莫格魯、強森與羅賓森透過歷史自然實驗進一步論證，決定國家長期繁榮或停滯的關鍵變數在於**包容性制度與榨取性制度**的差異，而非單純地理或氣候條件。",
+      "coords": [1740, 745]
+    },
+    {
+      "id": "capital-inequality-piketty",
+      "order": 21,
+      "title": "資本回報率與長期財富分配",
+      "region_id": "institutions",
+      "location_tag": "2013",
+      "year": 2013,
+      "figure_ids": ["thomas-piketty"],
+      "content_md": "湯瑪斯·皮凱提於 2013 年《二十一世紀資本論》彙整多國逾兩百年的稅務與遺產資料，挑戰庫茲涅茨（1955）認為工業化後期所得不平等會自然收斂的假說。\n\n皮凱提以經驗不等式 **r > g**（資本稅後回報率高於經濟成長率）概括長期趨勢：當既有財富累積速度快於勞動所得成長，除非受到戰爭衝擊或累進稅制等制度干預，財富集中度將傾向再度擴大。該研究也引發關於資本折舊、房地產權重與替代彈性的廣泛實證辯論。",
+      "coords": [1975, 690]
+    },
+    {
+      "id": "bounded-rationality",
+      "order": 22,
+      "title": "有限理性與滿意決策模型",
+      "region_id": "behavioral",
+      "location_tag": "1955",
+      "year": 1955,
+      "figure_ids": ["herbert-simon"],
+      "content_md": "赫伯特·賽蒙於 1955 年提出**有限理性（Bounded Rationality）**概念，質疑新古典模型假設決策者具備無限計算能力與完整資訊。\n\n賽蒙指出，真實個體與組織在注意力、時間與認知容量受限下，並非進行全域效用最大化，而是採用啟發式規則尋找達到可接受門檻的**滿意解（Satisficing）**。此觀點成為行為經濟學與組織決策理論的共同源頭。",
+      "coords": [1360, 955]
+    },
+    {
+      "id": "prospect-theory",
+      "order": 23,
+      "title": "展望理論與損失趨避",
+      "region_id": "behavioral",
+      "location_tag": "1979",
+      "year": 1979,
+      "figure_ids": ["daniel-kahneman"],
+      "content_md": "丹尼爾·康納曼與阿莫斯·特沃斯基於 1979 年發表**展望理論（Prospect Theory）**，以系統性實驗證據修正馮·諾伊曼—摩根斯坦的期望效用理論。\n\n研究發現，人們對結果的評價取決於相對於**參考點（Reference Point）**的得失而非最終財富水準，且損失帶來的心理衝擊顯著大於等額獲利（**損失趨避，Loss Aversion**），同時會高估極小機率事件。該理論奠定了現代行為經濟學與行為財務學的實證基石。",
+      "coords": [1625, 922]
+    },
+    {
+      "id": "credibility-revolution",
+      "order": 24,
+      "title": "實證可信度革命與自然實驗",
+      "region_id": "behavioral",
+      "location_tag": "1994",
+      "year": 1994,
+      "figure_ids": ["david-card"],
+      "content_md": "1990 年代起，以大衛·卡德、喬舒亞·安格里斯特與吉多·因本斯為代表的學者推動實證經濟學的**可信度革命（Credibility Revolution）**，以差異中差異法（DiD）、工具變數（IV）與斷點迴歸（RDD）等準實驗設計，取代易受內生性偏誤影響的傳統結構迴歸。\n\n例如卡德與克魯格（1994）對最低工資調漲的自然實驗研究，示範了如何利用制度外生變異識別真實因果效應，深刻改變當代應用微觀經濟學的研究標準。",
+      "coords": [1795, 998]
+    },
+    {
+      "id": "rct-development-economics",
+      "order": 25,
+      "title": "隨機對照實驗與發展經濟學",
+      "region_id": "behavioral",
+      "location_tag": "2003",
+      "year": 2003,
+      "figure_ids": ["esther-duflo"],
+      "content_md": "2003 年阿比吉特·班納吉、艾絲特·杜芙若與森迪爾·穆萊納森於麻省理工學院創立貧困行動實驗室（J-PAL），並與麥可·克雷默等人將臨床醫學式的**隨機對照實驗（Randomized Controlled Trials, RCT）**大規模引入發展經濟學（三位學者於 2019 年獲諾貝爾經濟學獎），將減貧命題拆解為教育、醫療、小額信貸與公共衛生等可檢驗的具體干預方案。\n\n此方法與可信度革命一脈相承，大幅提升微觀政策因果推論的嚴謹度，同時也引發關於實驗結果**外部效度（External Validity）**與一般均衡外溢效應的持續方法論檢討。",
+      "coords": [1940, 932]
+    }
+  ],
+  "edges": [
+    {
+      "from": "division-invisible-hand",
+      "to": "comparative-advantage",
+      "strength": "strong",
+      "relation": "李嘉圖以相對機會成本擴展斯密的分工與絕對優勢貿易論"
+    },
+    {
+      "from": "division-invisible-hand",
+      "to": "says-law-classical-money",
+      "strength": "weak",
+      "relation": "市場自動協調觀念構成古典宏觀自動出清假設的思想背景"
+    },
+    {
+      "from": "division-invisible-hand",
+      "to": "marx-capital-accumulation",
+      "strength": "strong",
+      "relation": "馬克思承繼並批判古典勞動價值論與分工異化結構"
+    },
+    {
+      "from": "division-invisible-hand",
+      "to": "hayek-knowledge-problem",
+      "strength": "weak",
+      "relation": "海耶克從資訊與認識論角度重新詮釋價格自發協調秩序"
+    },
+    {
+      "from": "comparative-advantage",
+      "to": "marx-capital-accumulation",
+      "strength": "weak",
+      "relation": "李嘉圖的勞動價值與地租分配框架直接啟發馬克思的剩餘價值分析"
+    },
+    {
+      "from": "marginal-revolution",
+      "to": "marshall-supply-demand",
+      "strength": "strong",
+      "relation": "馬歇爾將邊際效用與古典生產成本整合為供需局部均衡架構"
+    },
+    {
+      "from": "marginal-revolution",
+      "to": "arrow-debreu-ge",
+      "strength": "strong",
+      "relation": "瓦爾拉斯一般均衡體系在阿羅—德布魯定理中完成嚴格公理化證明"
+    },
+    {
+      "from": "marshall-supply-demand",
+      "to": "keynes-effective-demand",
+      "strength": "weak",
+      "relation": "凱因斯師承馬歇爾劍橋傳統，但跳脫局部均衡以建構總合需求架構"
+    },
+    {
+      "from": "marshall-supply-demand",
+      "to": "coase-transaction-costs",
+      "strength": "strong",
+      "relation": "寇斯以邊際替代思維分析廠商內部組織與市場交易成本的邊界"
+    },
+    {
+      "from": "game-theory-nash",
+      "to": "asymmetric-information",
+      "strength": "weak",
+      "relation": "非對稱資訊下的訊號與篩選互動須仰賴賽局均衡概念刻畫"
+    },
+    {
+      "from": "game-theory-nash",
+      "to": "mechanism-market-design",
+      "strength": "strong",
+      "relation": "納許均衡與不完全資訊賽局構成現代機制設計與拍賣理論的數學核心"
+    },
+    {
+      "from": "arrow-debreu-ge",
+      "to": "asymmetric-information",
+      "strength": "strong",
+      "relation": "放鬆完全資訊假設揭示競爭市場在逆選擇下的結構性失靈"
+    },
+    {
+      "from": "arrow-debreu-ge",
+      "to": "rational-expectations-lucas",
+      "strength": "weak",
+      "relation": "動態一般均衡成為新古典宏觀建立微觀基礎的建模藍本"
+    },
+    {
+      "from": "arrow-debreu-ge",
+      "to": "bounded-rationality",
+      "strength": "weak",
+      "relation": "完全理性最佳化公理成為賽蒙提出有限理性批判的直接對照對象"
+    },
+    {
+      "from": "asymmetric-information",
+      "to": "mechanism-market-design",
+      "strength": "strong",
+      "relation": "私人資訊約束直接催生誘因相容的機制與拍賣設計理論"
+    },
+    {
+      "from": "asymmetric-information",
+      "to": "new-keynesian-dsge",
+      "strength": "weak",
+      "relation": "信貸市場資訊摩擦為新凱因斯金融加速器提供微觀機制"
+    },
+    {
+      "from": "says-law-classical-money",
+      "to": "keynes-effective-demand",
+      "strength": "strong",
+      "relation": "凱因斯以有效需求不足與非自願失業直接反駁薩伊定律"
+    },
+    {
+      "from": "keynes-effective-demand",
+      "to": "is-lm-neoclassical-synthesis",
+      "strength": "strong",
+      "relation": "希克斯將《通論》核心關聯形式化為 IS-LM 聯立均衡模型"
+    },
+    {
+      "from": "is-lm-neoclassical-synthesis",
+      "to": "phillips-curve-stagflation",
+      "strength": "strong",
+      "relation": "菲利浦曲線補足 IS-LM 缺乏的物價與工資動態方程式"
+    },
+    {
+      "from": "is-lm-neoclassical-synthesis",
+      "to": "monetarism-friedman",
+      "strength": "strong",
+      "relation": "傅利曼質疑凱因斯財政微調效能，主張以穩定貨幣規則取代"
+    },
+    {
+      "from": "phillips-curve-stagflation",
+      "to": "monetarism-friedman",
+      "strength": "strong",
+      "relation": "停滯性通膨印證通膨預期與自然失業率對原始菲利浦曲線的修正"
+    },
+    {
+      "from": "monetarism-friedman",
+      "to": "rational-expectations-lucas",
+      "strength": "strong",
+      "relation": "盧卡斯將傅利曼的適應性預期推進為前瞻性理性預期模型"
+    },
+    {
+      "from": "rational-expectations-lucas",
+      "to": "new-keynesian-dsge",
+      "strength": "strong",
+      "relation": "新凱因斯模型採納理性預期微觀基礎並結合名目價格僵固性"
+    },
+    {
+      "from": "marx-capital-accumulation",
+      "to": "capital-inequality-piketty",
+      "strength": "weak",
+      "relation": "皮凱提以長期歷史稅務資料重啟資本積累與財富集中的實證檢驗"
+    },
+    {
+      "from": "coase-transaction-costs",
+      "to": "new-institutional-economics",
+      "strength": "strong",
+      "relation": "正交易成本與產權界定成為諾斯制度變遷理論的核心微觀基礎"
+    },
+    {
+      "from": "hayek-knowledge-problem",
+      "to": "mechanism-market-design",
+      "strength": "weak",
+      "relation": "分散私人資訊如何透過規則傳遞啟發赫維茲等人創立機制設計"
+    },
+    {
+      "from": "hayek-knowledge-problem",
+      "to": "new-institutional-economics",
+      "strength": "weak",
+      "relation": "非正式慣例與演進秩序納入長期制度演化的分析視野"
+    },
+    {
+      "from": "public-choice-arrow",
+      "to": "new-institutional-economics",
+      "strength": "strong",
+      "relation": "政治誘因與集體決策限制解釋為何低效率制度會被長期鎖定"
+    },
+    {
+      "from": "bounded-rationality",
+      "to": "prospect-theory",
+      "strength": "strong",
+      "relation": "認知受限假說推進為可實驗檢驗的啟發式偏誤與展望理論"
+    },
+    {
+      "from": "prospect-theory",
+      "to": "rct-development-economics",
+      "strength": "weak",
+      "relation": "行為偏誤與預設選項設計廣泛應用於發展經濟學田野實驗干預"
+    },
+    {
+      "from": "credibility-revolution",
+      "to": "rct-development-economics",
+      "strength": "strong",
+      "relation": "準實驗因果識別標準與發展經濟學大規模隨機對照實驗相互推進"
+    },
+    {
+      "from": "credibility-revolution",
+      "to": "new-institutional-economics",
+      "strength": "weak",
+      "relation": "歷史工具變數與自然實驗方法強化了制度對經濟成長因果效應的實證檢驗"
+    }
+  ],
+  "readings": [
+    {
+      "id": "wealth-of-nations",
+      "order": 1,
+      "group": "Classical & Marginal Foundations",
+      "label": "1776 · Book",
+      "title": "The Wealth of Nations",
+      "subtitle": "Adam Smith — 國富論",
+      "year": 1776,
+      "kind": "book",
+      "summary": "系統闡述勞動分工、市場價格協調與反重商主義原則，奠定古典政治經濟學的基礎框架。",
+      "primary_node_ids": ["division-invisible-hand"],
+      "referenced_node_ids": ["comparative-advantage", "marx-capital-accumulation"]
+    },
+    {
+      "id": "ricardo-principles",
+      "order": 2,
+      "group": "Classical & Marginal Foundations",
+      "label": "1817 · Book",
+      "title": "On the Principles of Political Economy and Taxation",
+      "subtitle": "David Ricardo — 政治經濟學及賦稅原理",
+      "year": 1817,
+      "kind": "book",
+      "summary": "提出比較利益定理、地租理論與勞動價值分析，建立古典經濟學的演繹分析典範。",
+      "primary_node_ids": ["comparative-advantage"],
+      "referenced_node_ids": ["division-invisible-hand", "says-law-classical-money", "marx-capital-accumulation"]
+    },
+    {
+      "id": "das-kapital",
+      "order": 3,
+      "group": "Classical & Marginal Foundations",
+      "label": "1867 · Book",
+      "title": "Capital, Vol. I (Das Kapital)",
+      "subtitle": "Karl Marx — 資本論第一卷",
+      "year": 1867,
+      "kind": "book",
+      "summary": "剖析商品拜物教、剩餘價值剝削與資本積累內在矛盾，開啟政治經濟學批判傳統。",
+      "primary_node_ids": ["marx-capital-accumulation"],
+      "referenced_node_ids": ["division-invisible-hand", "capital-inequality-piketty"]
+    },
+    {
+      "id": "marshall-principles",
+      "order": 4,
+      "group": "Classical & Marginal Foundations",
+      "label": "1890 · Book",
+      "title": "Principles of Economics",
+      "subtitle": "Alfred Marshall — 經濟學原理",
+      "year": 1890,
+      "kind": "book",
+      "summary": "綜合邊際效用與生產成本，建立供需曲線、彈性與局部均衡的標準微觀分析語言。",
+      "primary_node_ids": ["marshall-supply-demand"],
+      "referenced_node_ids": ["marginal-revolution", "coase-transaction-costs"]
+    },
+    {
+      "id": "general-theory",
+      "order": 5,
+      "group": "Mid-20th Century Turning Points",
+      "label": "1936 · Book",
+      "title": "The General Theory of Employment, Interest and Money",
+      "subtitle": "John Maynard Keynes — 就業、利息與貨幣通論",
+      "year": 1936,
+      "kind": "book",
+      "summary": "針對大蕭條提出有效需求原理與非自願失業理論，開創現代總體經濟學與反循環政策框架。",
+      "primary_node_ids": ["keynes-effective-demand"],
+      "referenced_node_ids": ["says-law-classical-money", "is-lm-neoclassical-synthesis", "monetarism-friedman"]
+    },
+    {
+      "id": "coase-firm-social-cost",
+      "order": 6,
+      "group": "Mid-20th Century Turning Points",
+      "label": "1937 / 1960 · Papers",
+      "title": "The Nature of the Firm & The Problem of Social Cost",
+      "subtitle": "Ronald Coase — 廠商的本質／社會成本問題",
+      "year": 1937,
+      "kind": "paper",
+      "summary": "以交易成本解釋企業存在原因，並揭示在正交易成本世界中產權與法律制度對效率的決定性作用。",
+      "primary_node_ids": ["coase-transaction-costs"],
+      "referenced_node_ids": ["marshall-supply-demand", "new-institutional-economics"]
+    },
+    {
+      "id": "hayek-knowledge-1945",
+      "order": 7,
+      "group": "Mid-20th Century Turning Points",
+      "label": "1945 · Paper",
+      "title": "The Use of Knowledge in Society",
+      "subtitle": "Friedrich Hayek — 知識在社會中的運用",
+      "year": 1945,
+      "kind": "paper",
+      "summary": "論證經濟資訊高度分散於個體之中，市場價格系統本質上是核心的分散資訊傳遞機制。",
+      "primary_node_ids": ["hayek-knowledge-problem"],
+      "referenced_node_ids": ["division-invisible-hand", "mechanism-market-design", "new-institutional-economics"]
+    },
+    {
+      "id": "monetary-history-1963",
+      "order": 8,
+      "group": "Mid-20th Century Turning Points",
+      "label": "1963 · Book",
+      "title": "A Monetary History of the United States, 1867–1960",
+      "subtitle": "Milton Friedman & Anna Schwartz — 美國貨幣史",
+      "year": 1963,
+      "kind": "book",
+      "summary": "以長期貨幣與銀行統計重估大蕭條成因，奠定貨幣主義與現代央行危機因應共識。",
+      "primary_node_ids": ["monetarism-friedman"],
+      "referenced_node_ids": ["keynes-effective-demand", "phillips-curve-stagflation", "rational-expectations-lucas"]
+    },
+    {
+      "id": "akerlof-lemons-1970",
+      "order": 9,
+      "group": "Mid-20th Century Turning Points",
+      "label": "1970 · Paper",
+      "title": "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism",
+      "subtitle": "George Akerlof — 檸檬市場",
+      "year": 1970,
+      "kind": "paper",
+      "summary": "以二手車市場模型證明資訊不對稱會導致逆選擇與市場失靈，開創現代資訊經濟學。",
+      "primary_node_ids": ["asymmetric-information"],
+      "referenced_node_ids": ["arrow-debreu-ge", "mechanism-market-design"]
+    },
+    {
+      "id": "prospect-theory-1979",
+      "order": 10,
+      "group": "Modern Behavioral & Institutional Works",
+      "label": "1979 · Paper",
+      "title": "Prospect Theory: An Analysis of Decision under Risk",
+      "subtitle": "Daniel Kahneman & Amos Tversky — 展望理論",
+      "year": 1979,
+      "kind": "paper",
+      "summary": "透過風險決策實驗建立參考點依賴、損失趨避與機率權重函數，成為行為經濟學的核心理論。",
+      "primary_node_ids": ["prospect-theory"],
+      "referenced_node_ids": ["bounded-rationality", "rct-development-economics"]
+    },
+    {
+      "id": "north-institutions-1990",
+      "order": 11,
+      "group": "Modern Behavioral & Institutional Works",
+      "label": "1990 · Book",
+      "title": "Institutions, Institutional Change and Economic Performance",
+      "subtitle": "Douglass North — 制度、制度變遷與經濟成就",
+      "year": 1990,
+      "kind": "book",
+      "summary": "將交易成本、正式法規與文化慣例納入經濟史框架，系統解釋國家長期成長分流與路徑依賴。",
+      "primary_node_ids": ["new-institutional-economics"],
+      "referenced_node_ids": ["coase-transaction-costs", "public-choice-arrow", "credibility-revolution"]
+    },
+    {
+      "id": "piketty-capital-2013",
+      "order": 12,
+      "group": "Modern Behavioral & Institutional Works",
+      "label": "2013 (FR) / 2014 (EN) · Book",
+      "title": "Capital in the Twenty-First Century",
+      "subtitle": "Thomas Piketty — 二十一世紀資本論",
+      "year": 2013,
+      "kind": "book",
+      "summary": "原法文版出版於 2013 年、英譯本出版於 2014 年；以跨國長期所得與財富稅務資料檢視 r > g 趨勢，將分配議題重新帶回主流總體經濟學核心。",
+      "primary_node_ids": ["capital-inequality-piketty"],
+      "referenced_node_ids": ["marx-capital-accumulation", "new-institutional-economics"]
+    }
+  ],
+  "figures": [
+    {
+      "id": "adam-smith",
+      "order": 1,
+      "name": "亞當·斯密 (Adam Smith)",
+      "role": "古典政治經濟學奠基者",
+      "summary_role": "1723–1790 · Classical",
+      "bio_md": "蘇格蘭道德哲學家與經濟學家。1776 年出版《國富論》，以勞動分工、市場交換與價格協調重新定義國家財富來源，批判重商主義管制，同時重視法治與反壟斷制度基礎。"
+    },
+    {
+      "id": "david-ricardo",
+      "order": 2,
+      "name": "大衛·李嘉圖 (David Ricardo)",
+      "role": "比較利益與古典演繹模型代表",
+      "summary_role": "1772–1823 · Classical",
+      "bio_md": "英國古典經濟學家，將經濟分析推進至嚴謹的抽象演繹模型，提出比較利益原理、級差地租理論與李嘉圖等價假說的雛形。"
+    },
+    {
+      "id": "karl-marx",
+      "order": 3,
+      "name": "卡爾·馬克思 (Karl Marx)",
+      "role": "政治經濟學批判與資本積累理論家",
+      "summary_role": "1818–1883 · Political Economy",
+      "bio_md": "德國哲學家與經濟學家。透過剩餘價值、資本有機構成與歷史唯物論分析資本主義生產關係與週期性危機，奠定馬克思主義政治經濟學傳統。"
+    },
+    {
+      "id": "william-jevons",
+      "order": 4,
+      "name": "威廉·傑文斯 (William Stanley Jevons)",
+      "role": "邊際效用革命先驅之一",
+      "summary_role": "1835–1882 · Marginalist",
+      "bio_md": "英國經濟學家與邏輯學家，1871 年出版《政治經濟學理論》，獨立提出最終效用程度（邊際效用）概念，推動經濟學轉向數學化與主觀價值分析。"
+    },
+    {
+      "id": "leon-walras",
+      "order": 5,
+      "name": "萊昂·瓦爾拉斯 (Léon Walras)",
+      "role": "一般均衡理論創始人",
+      "summary_role": "1834–1910 · General Equilibrium",
+      "bio_md": "法國數理經濟學家，洛桑學派奠基者。1874 年於《純粹政治經濟學要義》中以聯立方程系統刻畫所有市場同時出清的一般均衡，為現代數理微觀與總體建模奠基。"
+    },
+    {
+      "id": "alfred-marshall",
+      "order": 6,
+      "name": "阿爾弗雷德·馬歇爾 (Alfred Marshall)",
+      "role": "劍橋學派與局部均衡架構奠基者",
+      "summary_role": "1842–1924 · Neoclassical",
+      "bio_md": "英國經濟學家，1890 年《經濟學原理》整合供給成本與需求邊際效用，確立供需曲線、價格彈性與局部均衡分析，培育出凱因斯與庇古等關鍵學者。"
+    },
+    {
+      "id": "john-maynard-keynes",
+      "order": 7,
+      "name": "約翰·梅納德·凱因斯 (John Maynard Keynes)",
+      "role": "現代總體經濟學創始人",
+      "summary_role": "1883–1946 · Macroeconomics",
+      "bio_md": "英國經濟學家，1936 年《通論》以有效需求、乘數效應與流動性偏好改寫總體經濟思維，深刻影響戰後財政政策與布雷頓森林體系設計。"
+    },
+    {
+      "id": "friedrich-hayek",
+      "order": 8,
+      "name": "弗里德里希·海耶克 (Friedrich Hayek)",
+      "role": "奧地利學派與分散知識理論家",
+      "summary_role": "1899–1992 · Austrian · Nobel 1974",
+      "bio_md": "奧地利裔英國經濟學家，1974 年諾貝爾經濟學獎得主。強調知識分散性、價格訊號與自發秩序，對中央計劃經濟與總體微調提出系統性認識論批判。"
+    },
+    {
+      "id": "ronald-coase",
+      "order": 9,
+      "name": "羅納德·寇斯 (Ronald Coase)",
+      "role": "交易成本與法律經濟學奠基者",
+      "summary_role": "1910–2013 · Institutions · Nobel 1991",
+      "bio_md": "英國經濟學家，1991 年諾貝爾經濟學獎得主。憑藉〈廠商的本質〉與〈社會成本問題〉兩篇經典論文，將交易成本與產權制度引入主流微觀分析。"
+    },
+    {
+      "id": "john-nash",
+      "order": 10,
+      "name": "約翰·納許 (John F. Nash Jr.)",
+      "role": "非合作賽局均衡奠基者",
+      "summary_role": "1928–2015 · Game Theory · Nobel 1994",
+      "bio_md": "美國數學家，1994 年諾貝爾經濟學獎得主。其 1950 年博士論文《非合作賽局》提出納許均衡，並於同年在 *Econometrica* 另文提出納許談判解，使賽局理論成為分析策略互動、產業競爭與拍賣設計的標準工具。"
+    },
+    {
+      "id": "kenneth-arrow",
+      "order": 11,
+      "name": "肯尼斯·阿羅 (Kenneth Arrow)",
+      "role": "一般均衡與社會選擇理論大師",
+      "summary_role": "1921–2017 · Theory · Nobel 1972",
+      "bio_md": "美國經濟學家，1972 年諾貝爾經濟學獎得主。橫跨一般均衡存在性證明、社會選擇不可能定理、醫療市場資訊不對稱與內生技術學習曲線等多個核心領域。"
+    },
+    {
+      "id": "milton-friedman",
+      "order": 12,
+      "name": "米爾頓·傅利曼 (Milton Friedman)",
+      "role": "芝加哥學派與貨幣主義代表",
+      "summary_role": "1912–2006 · Monetarism · Nobel 1976",
+      "bio_md": "美國經濟學家，1976 年諾貝爾經濟學獎得主。提出恆常所得假說、貨幣主義與自然失業率假說，重塑現代央行對貨幣供給與通膨預期的理解。"
+    },
+    {
+      "id": "herbert-simon",
+      "order": 13,
+      "name": "赫伯特·賽蒙 (Herbert A. Simon)",
+      "role": "有限理性與組織決策先驅",
+      "summary_role": "1916–2001 · Behavioral · Nobel 1978",
+      "bio_md": "美國跨領域學者，1978 年諾貝爾經濟學獎得主（亦獲圖靈獎）。以有限理性與滿意決策模型挑戰完全理性假設，連結經濟學、心理學與人工智慧。"
+    },
+    {
+      "id": "robert-lucas",
+      "order": 14,
+      "name": "羅伯特·盧卡斯 (Robert E. Lucas Jr.)",
+      "role": "理性預期與現代總體建模核心推手",
+      "summary_role": "1937–2023 · New Classical · Nobel 1995",
+      "bio_md": "美國經濟學家，1995 年諾貝爾經濟學獎得主。以理性預期革命與盧卡斯批判徹底改寫總體經濟學方法論，促使現代總體模型全面建立微觀基礎。"
+    },
+    {
+      "id": "george-akerlof",
+      "order": 15,
+      "name": "喬治·阿克洛夫 (George Akerlof)",
+      "role": "資訊不對稱經濟學創始人之一",
+      "summary_role": "1940– · Information · Nobel 2001",
+      "bio_md": "美國經濟學家，2001 年諾貝爾經濟學獎得主。以〈檸檬市場〉揭示品質資訊不對稱引發的逆選擇，並將效率工資與社會認同等心理因素引入總體與勞動分析。"
+    },
+    {
+      "id": "daniel-kahneman",
+      "order": 16,
+      "name": "丹尼爾·康納曼 (Daniel Kahneman)",
+      "role": "行為經濟學與展望理論奠基者",
+      "summary_role": "1934–2024 · Behavioral · Nobel 2002",
+      "bio_md": "以色列裔美國心理學家，2002 年諾貝爾經濟學獎得主。與阿莫斯·特沃斯基合作建立展望理論與判斷啟發式研究，系統改寫經濟學對人類決策行為的假設。"
+    },
+    {
+      "id": "douglass-north",
+      "order": 17,
+      "name": "道格拉斯·諾斯 (Douglass C. North)",
+      "role": "新制度經濟學與經濟史學家",
+      "summary_role": "1920–2015 · Institutions · Nobel 1993",
+      "bio_md": "美國經濟史學家，1993 年諾貝爾經濟學獎得主。透過產權、交易成本與路徑依賴分析歷史制度演變，解釋不同國家長期經濟表現的根本差異。"
+    },
+    {
+      "id": "david-card",
+      "order": 18,
+      "name": "大衛·卡德 (David Card)",
+      "role": "勞動經濟學與自然實驗實證代表",
+      "summary_role": "1956– · Empirical · Nobel 2021",
+      "bio_md": "加拿大裔美國勞動經濟學家，2021 年諾貝爾經濟學獎得主。運用自然實驗檢驗最低工資、移民與教育的因果效應，推動實證經濟學的可信度革命。"
+    },
+    {
+      "id": "thomas-piketty",
+      "order": 19,
+      "name": "湯瑪斯·皮凱提 (Thomas Piketty)",
+      "role": "歷史所得與財富分配實證研究者",
+      "summary_role": "1971– · Distribution",
+      "bio_md": "法國經濟學家，長期建置跨國歷史稅務與財富資料庫（World Inequality Database），於《二十一世紀資本論》系統分析資本回報率與不平等演變。"
+    },
+    {
+      "id": "alvin-roth",
+      "order": 20,
+      "name": "阿爾文·羅斯 (Alvin E. Roth)",
+      "role": "市場設計與配對工程代表學者",
+      "summary_role": "1951– · Market Design · Nobel 2012",
+      "bio_md": "美國經濟學家，2012 年諾貝爾經濟學獎得主。將穩定配對理論與賽局工程應用於美國住院醫師配對系統、公立學校選校機制與腎臟交換網路設計。"
+    },
+    {
+      "id": "esther-duflo",
+      "order": 21,
+      "name": "艾絲特·杜芙若 (Esther Duflo)",
+      "role": "發展經濟學與田野隨機實驗先驅",
+      "summary_role": "1972– · Development · Nobel 2019",
+      "bio_md": "法裔美國經濟學家，2019 年諾貝爾經濟學獎得主、麻省理工學院 J-PAL 共同創辦人。長期推動以隨機對照實驗（RCT）檢驗教育、衛生與反貧困政策的因果成效。"
+    }
+  ]
+}

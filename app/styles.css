@@ -274,6 +274,31 @@ body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
 .plate-head { font-family: "Cinzel", Georgia, serif; font-size: 11.5px; font-weight: 700; letter-spacing: 2.8px; fill: #1d1d1b; fill-opacity: 0.62; }
 .plate-sub  { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 13px; fill: #43423c; fill-opacity: 0.6; }
 
+/* Domain Mode Segmented Timeline Axis */
+.tl-meridian {
+  stroke: var(--ink-dim);
+  stroke-width: 0.85;
+  stroke-opacity: 0.24;
+  stroke-dasharray: 4 5;
+}
+.tl-era-label {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  fill: var(--ink-mid);
+  fill-opacity: 0.68;
+  text-anchor: middle;
+}
+.tl-year-tick {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--ink-dim);
+  fill-opacity: 0.82;
+  text-anchor: middle;
+}
+
 /* Routes & Arrows */
 .route-line {
   fill: none;

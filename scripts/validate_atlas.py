@@ -24,11 +24,31 @@ def validate_atlas(atlas_path: Path, source_dir: Path | None = None) -> list[str
     if data.get("schema_version") != "1.0":
         errors.append(f"Unsupported schema_version: {data.get('schema_version')!r} (expected '1.0')")
 
-    for key in ("meta", "regions", "nodes", "edges", "chapters"):
+    for key in ("meta", "regions", "nodes", "edges"):
         if key not in data:
             errors.append(f"Missing required top-level key: {key}")
     if errors:
         return errors
+
+    mode = data["meta"].get("mode", "source")
+    collection_key = "readings" if mode == "domain" and "readings" in data else "chapters"
+    if collection_key not in data:
+        errors.append(f"Missing required collection key for mode={mode!r}: {collection_key}")
+        return errors
+
+    if mode == "domain":
+        timeline = data.get("timeline")
+        if not timeline or not isinstance(timeline.get("eras"), list) or not (2 <= len(timeline["eras"]) <= 6):
+            errors.append("Domain mode requires timeline.eras with 2..6 era entries")
+        else:
+            prev_end = None
+            for era in timeline["eras"]:
+                sy, ey = era.get("start_year"), era.get("end_year")
+                if not isinstance(sy, int) or not isinstance(ey, int) or sy >= ey:
+                    errors.append(f"Invalid era year range in {era.get('id')!r}: {sy}..{ey}")
+                if prev_end is not None and sy < prev_end:
+                    errors.append(f"Overlapping era start_year in {era.get('id')!r}: {sy} < {prev_end}")
+                prev_end = ey
 
     regions = data["regions"]
     if not (2 <= len(regions) <= 6):
@@ -56,6 +76,8 @@ def validate_atlas(atlas_path: Path, source_dir: Path | None = None) -> list[str
         node_ids.add(nid)
         if n.get("region_id") not in region_ids:
             errors.append(f"Node {nid!r} references unknown region_id {n.get('region_id')!r}")
+        if mode == "domain" and not isinstance(n.get("year"), int):
+            errors.append(f"Domain node {nid!r} missing integer year")
         for fid in n.get("figure_ids", []):
             if fid not in figure_ids:
                 errors.append(f"Node {nid!r} references unknown figure_id {fid!r}")
@@ -71,19 +93,19 @@ def validate_atlas(atlas_path: Path, source_dir: Path | None = None) -> list[str
             errors.append(f"Edge[{i}] missing relation description")
 
     chap_ids = set()
-    for c in data["chapters"]:
+    for c in data[collection_key]:
         cid = c.get("id")
         if not cid or cid in chap_ids:
-            errors.append(f"Invalid or duplicate chapter id: {cid!r}")
+            errors.append(f"Invalid or duplicate {collection_key[:-1]} id: {cid!r}")
         chap_ids.add(cid)
         prim = set(c.get("primary_node_ids", []))
         ref = set(c.get("referenced_node_ids", []))
         for nid in prim | ref:
             if nid not in node_ids:
-                errors.append(f"Chapter {cid!r} references unknown node id {nid!r}")
+                errors.append(f"{collection_key[:-1].title()} {cid!r} references unknown node id {nid!r}")
         overlap = prim & ref
         if overlap:
-            errors.append(f"Chapter {cid!r} has nodes in both primary and referenced: {sorted(overlap)}")
+            errors.append(f"{collection_key[:-1].title()} {cid!r} has nodes in both primary and referenced: {sorted(overlap)}")
 
     if source_dir and source_dir.exists():
         corpus = norm("\n".join(p.read_text(encoding="utf-8") for p in sorted(source_dir.glob("*.txt"))))
@@ -112,11 +134,13 @@ def main():
             print(f"  - {e}")
         sys.exit(1)
     data = json.loads(atlas_path.read_text(encoding="utf-8"))
+    mode = data["meta"].get("mode", "source")
+    col_key = "readings" if mode == "domain" and "readings" in data else "chapters"
     ex_cnt = sum(1 for n in data["nodes"] if n.get("excerpt"))
     print(
-        f"VALID Tabula v1.0 Atlas: {data['meta']['title']} — "
+        f"VALID Tabula v1.0 Atlas ({mode}): {data['meta']['title']} — "
         f"{len(data['regions'])} regions, {len(data['nodes'])} nodes ({ex_cnt} excerpts), "
-        f"{len(data['edges'])} edges, {len(data['chapters'])} chapters, {len(data.get('figures', []))} figures"
+        f"{len(data['edges'])} edges, {len(data[col_key])} {col_key}, {len(data.get('figures', []))} figures"
     )
 
 

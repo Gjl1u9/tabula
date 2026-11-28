@@ -10,11 +10,16 @@
   'use strict';
 
   function buildGraphIndex(atlas) {
+    const mode = (atlas.meta && atlas.meta.mode) || 'source';
     const regions = [...(atlas.regions || [])].sort((a, b) => a.order - b.order);
     const nodes = [...(atlas.nodes || [])].sort((a, b) => a.order - b.order);
     const edges = [...(atlas.edges || [])];
-    const chapters = [...(atlas.chapters || [])].sort((a, b) => a.order - b.order);
+    const rawCollections = mode === 'domain' && Array.isArray(atlas.readings)
+      ? atlas.readings
+      : (atlas.chapters || []);
+    const chapters = [...rawCollections].sort((a, b) => a.order - b.order);
     const figures = [...(atlas.figures || [])].sort((a, b) => a.order - b.order);
+    const timeline = atlas.timeline && Array.isArray(atlas.timeline.eras) ? atlas.timeline : null;
 
     const regionMap = new Map();
     const nodeMap = new Map();
@@ -36,6 +41,8 @@
     }
 
     return {
+      mode,
+      timeline,
       regions,
       regionMap,
       nodes,
@@ -48,6 +55,33 @@
       figures,
       figureMap,
     };
+  }
+
+  function computeEraSegments(timeline, xMin = 110, xMax = 2090) {
+    if (!timeline || !Array.isArray(timeline.eras) || !timeline.eras.length) return [];
+    const eras = timeline.eras;
+    const segW = (xMax - xMin) / eras.length;
+    return eras.map((era, i) => ({
+      ...era,
+      x0: xMin + i * segW,
+      x1: xMin + (i + 1) * segW,
+      xMid: xMin + (i + 0.5) * segW,
+    }));
+  }
+
+  function yearToX(timeline, year, xMin = 110, xMax = 2090) {
+    const segs = computeEraSegments(timeline, xMin, xMax);
+    if (!segs.length || typeof year !== 'number') return (xMin + xMax) / 2;
+    if (year <= segs[0].start_year) return segs[0].x0 + 24;
+    const last = segs[segs.length - 1];
+    if (year >= last.end_year) return last.x1 - 24;
+    for (const seg of segs) {
+      if (year >= seg.start_year && year <= seg.end_year) {
+        const t = (year - seg.start_year) / Math.max(1, seg.end_year - seg.start_year);
+        return Math.round(seg.x0 + t * (seg.x1 - seg.x0));
+      }
+    }
+    return Math.round((xMin + xMax) / 2);
   }
 
   function strengthRank(strength) {
@@ -183,21 +217,34 @@
 
   function ensureNodeCoords(index) {
     const count = index.regions.length || 1;
-    const bandH = (1060 - 110) / count;
+    const bandTop = index.timeline ? 116 : 110;
+    const bandBot = index.timeline ? 1052 : 1060;
+    const bandH = (bandBot - bandTop) / count;
     index.regions.forEach((r, idx) => {
       const rNodes = index.nodes.filter((n) => n.region_id === r.id);
       const missing = rNodes.filter((n) => !Array.isArray(n.coords) || n.coords.length !== 2);
       if (!missing.length) return;
-      const yMid = 140 + idx * bandH + bandH * 0.48;
-      const xStart = idx >= count - 2 ? 560 : 180;
-      const xEnd = 2020;
-      const step = rNodes.length > 1 ? (xEnd - xStart) / (rNodes.length - 1) : 0;
-      rNodes.forEach((n, ni) => {
-        if (!Array.isArray(n.coords) || n.coords.length !== 2) {
-          const wave = (ni % 2 === 0 ? -1 : 1) * Math.min(34, bandH * 0.16);
-          n.coords = [Math.round(xStart + ni * step), Math.round(yMid + wave)];
-        }
-      });
+      const yMid = bandTop + idx * bandH + bandH * 0.5;
+      if (index.timeline) {
+        const sorted = [...rNodes].sort((a, b) => (a.year || 0) - (b.year || 0));
+        sorted.forEach((n, ni) => {
+          if (!Array.isArray(n.coords) || n.coords.length !== 2) {
+            const x = yearToX(index.timeline, n.year, 140, 2060);
+            const wave = (ni % 2 === 0 ? -1 : 1) * Math.min(34, bandH * 0.17);
+            n.coords = [x, Math.round(yMid + wave)];
+          }
+        });
+      } else {
+        const xStart = idx >= count - 2 ? 560 : 180;
+        const xEnd = 2020;
+        const step = rNodes.length > 1 ? (xEnd - xStart) / (rNodes.length - 1) : 0;
+        rNodes.forEach((n, ni) => {
+          if (!Array.isArray(n.coords) || n.coords.length !== 2) {
+            const wave = (ni % 2 === 0 ? -1 : 1) * Math.min(34, bandH * 0.16);
+            n.coords = [Math.round(xStart + ni * step), Math.round(yMid + wave)];
+          }
+        });
+      }
     });
   }
 
@@ -244,6 +291,8 @@
 
   return {
     buildGraphIndex,
+    computeEraSegments,
+    yearToX,
     getDirectLinks,
     computeLineage,
     resolveVisualContext,

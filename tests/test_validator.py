@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import validate_atlas  # noqa: E402
 
 EXAMPLE_ATLAS = ROOT / "examples" / "what-is-real" / "atlas.json"
+ECONOMICS_ATLAS = ROOT / "examples" / "economics" / "atlas.json"
 
 
 class TestValidateAtlas(unittest.TestCase):
@@ -27,6 +28,18 @@ class TestValidateAtlas(unittest.TestCase):
     def test_example_atlas_is_valid(self):
         errs = validate_atlas.validate_atlas(EXAMPLE_ATLAS)
         self.assertEqual(errs, [])
+
+    def test_economics_domain_atlas_is_valid(self):
+        errs = validate_atlas.validate_atlas(ECONOMICS_ATLAS)
+        self.assertEqual(errs, [])
+
+    def test_domain_mode_requires_timeline_and_node_years(self):
+        d = json.loads(ECONOMICS_ATLAS.read_text(encoding="utf-8"))
+        d.pop("timeline", None)
+        d["nodes"][0].pop("year", None)
+        errs = self._run(d)
+        self.assertTrue(any("timeline.eras" in e for e in errs))
+        self.assertTrue(any("missing integer year" in e for e in errs))
 
     def test_rejects_wrong_schema_version(self):
         d = copy.deepcopy(self.base)

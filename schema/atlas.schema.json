@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Gjl1u9/tabula/schema/atlas.schema.json",
   "title": "Tabula Atlas v1.0",
-  "description": "Canonical schema for a Tabula visual reading atlas (single-source guided reading).",
+  "description": "Canonical schema for a Tabula visual reading atlas (single-source guided reading and domain exploration).",
   "type": "object",
-  "required": ["schema_version", "meta", "regions", "nodes", "edges", "chapters"],
+  "required": ["schema_version", "meta", "regions", "nodes", "edges"],
   "additionalProperties": false,
   "properties": {
     "schema_version": {
@@ -23,6 +23,29 @@
         "subtitle": { "type": "string" },
         "source_type": { "type": "string", "enum": ["book", "paper", "article", "domain"] },
         "language": { "type": "string" }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "required": ["eras"],
+      "additionalProperties": false,
+      "properties": {
+        "eras": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "start_year", "end_year"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "start_year": { "type": "integer" },
+              "end_year": { "type": "integer" }
+            }
+          }
+        }
       }
     },
     "regions": {
@@ -56,6 +79,8 @@
           "title": { "type": "string", "minLength": 1 },
           "region_id": { "type": "string", "minLength": 1 },
           "location_tag": { "type": "string" },
+          "year": { "type": "integer" },
+          "year_end": { "type": "integer" },
           "figure_ids": {
             "type": "array",
             "items": { "type": "string" }
@@ -112,6 +137,34 @@
           "label": { "type": "string", "minLength": 1 },
           "title": { "type": "string", "minLength": 1 },
           "subtitle": { "type": "string" },
+          "summary": { "type": "string", "minLength": 1 },
+          "primary_node_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "referenced_node_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "readings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "label", "title", "summary", "primary_node_ids", "referenced_node_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 0 },
+          "group": { "type": "string" },
+          "label": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "subtitle": { "type": "string" },
+          "year": { "type": "integer" },
+          "kind": { "type": "string", "enum": ["book", "paper", "essay", "report"] },
           "summary": { "type": "string", "minLength": 1 },
           "primary_node_ids": {
             "type": "array",

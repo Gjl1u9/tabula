@@ -11,6 +11,8 @@ const G = require('../app/graph.js');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXAMPLE_ATLAS_PATH = path.resolve(__dirname, '../examples/what-is-real/atlas.json');
 const EXAMPLE_ATLAS = JSON.parse(fs.readFileSync(EXAMPLE_ATLAS_PATH, 'utf8'));
+const ECONOMICS_ATLAS_PATH = path.resolve(__dirname, '../examples/economics/atlas.json');
+const ECONOMICS_ATLAS = JSON.parse(fs.readFileSync(ECONOMICS_ATLAS_PATH, 'utf8'));
 
 function makeSyntheticAtlas(regionCount = 3) {
   const regions = Array.from({ length: regionCount }, (_, i) => ({
@@ -143,4 +145,27 @@ test('example What Is Real? atlas indexes cleanly through TabulaGraph', () => {
   assert.equal(bellChaps.length, 5);
   assert.equal(bellChaps.filter((x) => x.level === 'primary').length, 1);
   assert.equal(bellChaps.filter((x) => x.level === 'referenced').length, 4);
+});
+
+test('domain mode Economics atlas maps readings, timeline eras, and yearToX monotonically', () => {
+  const idx = G.buildGraphIndex(ECONOMICS_ATLAS);
+  assert.equal(idx.mode, 'domain');
+  assert.equal(idx.regions.length, 4);
+  assert.equal(idx.nodes.length, 25);
+  assert.equal(idx.chapters.length, 12); // readings normalized into collections
+  assert.equal(idx.figures.length, 21);
+
+  const segs = G.computeEraSegments(idx.timeline, 110, 2090);
+  assert.equal(segs.length, 4);
+  assert.equal(segs[0].x0, 110);
+  assert.equal(segs[3].x1, 2090);
+
+  const x1776 = G.yearToX(idx.timeline, 1776, 110, 2090);
+  const x1890 = G.yearToX(idx.timeline, 1890, 110, 2090);
+  const x1936 = G.yearToX(idx.timeline, 1936, 110, 2090);
+  const x2013 = G.yearToX(idx.timeline, 2013, 110, 2090);
+  assert.ok(x1776 < x1890 && x1890 < x1936 && x1936 < x2013);
+
+  const keynesReadings = G.deriveNodeChapters(idx, 'keynes-effective-demand');
+  assert.ok(keynesReadings.some((r) => r.ch.id === 'general-theory' && r.level === 'primary'));
 });
