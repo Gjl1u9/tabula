@@ -1,0 +1,65 @@
+# AGENTS.md — Tabula Development Guide & Router
+
+Tabula is a local-first visual reading atlas for structured guided orientation across books, papers, and knowledge domains.
+
+---
+
+## 1. Product Invariants (Non-Negotiable)
+
+1. **Global Orientation, Not PKM**: Tabula is a read-first visual guide upstream of note-taking tools. Do not add rich-text editors, bi-directional note blocks, user note sync, or gamification.
+2. **Neutral, Objective Editorial Tone**: All reading guides, node prose, and assistant communication must remain calm, factual, and analytical—no hype, no emotional filler, no exclamation marks in prose.
+3. **Single-Source Grounding (`mode: "source"`)**: Every claim, concept, and figure relationship must trace to the source text. Never fabricate quotes or events. Any `excerpt` marked `verified: true` must pass verbatim verification via `scripts/validate_atlas.py`.
+4. **Two-Layer Verification (`mode: "domain"`)**: Domain-exploration atlases may be drafted from model knowledge, but must undergo a second-layer verification pass (e.g., dedicated subagent researching authoritative sources) before publication.
+5. **Single Source of Truth**: Relationships are stored once (`edges[]`, `nodes[].figure_ids`, `chapters[].primary_node_ids / referenced_node_ids`); reverse indices are derived at runtime.
+
+---
+
+## 2. Canonical Terms & Deprecated Names
+
+| Canonical Term | Meaning | Deprecated / Do Not Use |
+| :--- | :--- | :--- |
+| `Atlas` / `Plate` | The two supported print editions (`antique` / `plate`) | `Swiss`, `Washi`, `Transit` |
+| `Region` | Dynamic spatial zone (`2..6` per atlas, `regions[]`) | Hardcoded 4-continent assumption |
+| `Node` | Single concept or argument landmark (`nodes[]`) | `Event` (in schema/docs) |
+| `Edge` (`strong` / `weak`) | Top-level directed dependency (`edges[]`) | Nested `links[]`, 3-tier `weight 1/2/3`, `Core/Major/Echo` |
+| `Primary` / `Referenced` | Chapter ↔ Node relationship (`primary_node_ids`, `referenced_node_ids`) | `Core` / `Callbacks & Threads` |
+| `chapter.group` | Optional static grouping label inside `Chapters` drawer only | Map-level `PART` dropdown or `part` highlight mode |
+| `Figure` | Optional person/voice (`figures[]`) | `people[]` in Spec-v1 JSON |
+| `Excerpt` | Optional verbatim quote on a node (`excerpt?`) | Mandatory `primary_quote` |
+| `Folio` | Resizable right-hand reading drawer | — |
+
+---
+
+## 3. Task Router
+
+Read only the document relevant to the current task before making edits:
+
+| Task Area | Reference |
+| :--- | :--- |
+| Schema, highlight state machine, visual semantics, keyboard shortcuts | `docs/SPEC.md` |
+| Print editions (`Atlas` / `Plate`), color tokens, layout & component rules | `docs/DESIGN.md` |
+| Known performance traps, CSS specificity bugs, and architecture gotchas | `docs/PITFALLS.md` |
+| Canonical JSON validation contract | `schema/atlas.schema.json` |
+| Pure graph traversal, state resolver, and region geometry | `app/graph.js` |
+| UI rendering, camera, and DOM event wiring | `app/app.js`, `app/styles.css`, `app/index.html` |
+
+*Future Skills*: When source ingestion (`epub` / `pdf` parsing + excerpt verification) or domain-exploration 2-layer verification skills are added under `skills/`, register them in this router rather than expanding `AGENTS.md`.
+
+---
+
+## 4. Development & Test Workflow
+
+- **Branching**: Direct commits to `main` are allowed in v1.x (no PR required), gated by `.githooks/pre-push`.
+- **Enable Git Hooks (once per clone)**:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+- **Fast Verification Suite (runs automatically on `git push`)**:
+  ```bash
+  ./scripts/run_unit_tests.sh
+  ```
+- **On-Demand Browser E2E Suite (manual or future CI/CD)**:
+  ```bash
+  npm run test:e2e
+  ```
+- **Bug & Performance Logging Rule**: Whenever a non-trivial performance, rendering, or architecture bug is resolved, append a concise `Symptom -> Root Cause -> Rule` entry to `docs/PITFALLS.md`. Do not log trivial typos.

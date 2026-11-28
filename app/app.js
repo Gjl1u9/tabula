@@ -1,4 +1,6 @@
 (() => {
+  const G = window.TabulaGraph;
+
   const STRENGTH_LABEL = {
     strong: 'Strong',
     weak: 'Weak',
@@ -346,58 +348,14 @@
   }
 
   // ============================================================================
-  // Deterministic Auto-Layout Fallback & Dynamic Region Geometry (2..6 Regions)
+  // Deterministic Auto-Layout Fallback & Dynamic Region Geometry (via TabulaGraph)
   // ============================================================================
   function ensureNodeCoords() {
-    const count = state.regions.length || 1;
-    const bandH = (1060 - 110) / count;
-    state.regions.forEach((r, idx) => {
-      const rNodes = state.nodes.filter((n) => n.region_id === r.id);
-      const missing = rNodes.filter((n) => !Array.isArray(n.coords) || n.coords.length !== 2);
-      if (!missing.length) return;
-      const yMid = 140 + idx * bandH + bandH * 0.48;
-      const xStart = idx >= count - 2 ? 560 : 180;
-      const xEnd = 2020;
-      const step = rNodes.length > 1 ? (xEnd - xStart) / (rNodes.length - 1) : 0;
-      rNodes.forEach((n, ni) => {
-        if (!Array.isArray(n.coords) || n.coords.length !== 2) {
-          const wave = (ni % 2 === 0 ? -1 : 1) * Math.min(34, bandH * 0.16);
-          n.coords = [Math.round(xStart + ni * step), Math.round(yMid + wave)];
-        }
-      });
-    });
+    G.ensureNodeCoords(state);
   }
 
   function computeRegionBoxes() {
-    const boxes = [];
-    const total = state.regions.length;
-    const fallbackH = Math.floor(960 / Math.max(1, total));
-    state.regions.forEach((r, idx) => {
-      const rNodes = state.nodes.filter((n) => n.region_id === r.id);
-      let minX = 110, maxX = 2090, minY = 92 + idx * fallbackH, maxY = minY + fallbackH - 28;
-      if (rNodes.length) {
-        minX = Math.max(76, Math.min(...rNodes.map((n) => n.coords[0])) - 108);
-        maxX = Math.min(2122, Math.max(...rNodes.map((n) => n.coords[0])) + 114);
-        minY = Math.max(82, Math.min(...rNodes.map((n) => n.coords[1])) - 76);
-        maxY = Math.min(1082, Math.max(...rNodes.map((n) => n.coords[1])) + 74);
-      }
-      boxes.push({ region: r, idx, x: minX, y: minY, w: Math.max(280, maxX - minX), h: Math.max(150, maxY - minY) });
-    });
-
-    // Ensure non-overlapping vertical separation between adjacent regions sorted by y
-    const byY = [...boxes].sort((a, b) => a.y - b.y);
-    for (let i = 1; i < byY.length; i++) {
-      const prev = byY[i - 1];
-      const cur = byY[i];
-      const overlap = (prev.y + prev.h + 20) - cur.y;
-      if (overlap > 0) {
-        const half = overlap / 2;
-        prev.h = Math.max(130, prev.h - half);
-        cur.y += half;
-        cur.h = Math.max(130, cur.h - half);
-      }
-    }
-    return boxes;
+    return G.computeRegionBoxes(state);
   }
 
   function buildOrganicLandPath(x, y, w, h, seed) {
@@ -628,76 +586,14 @@
   }
 
   // ============================================================================
-  // Graph Traversal & Unified Visual Resolver (4 Modes Only)
+  // Graph Traversal & Unified Visual Resolver (via TabulaGraph)
   // ============================================================================
   function getDirect(nodeId) {
-    const out = state.edgesOut.get(nodeId) || [];
-    const inc = state.edgesIn.get(nodeId) || [];
-    const down = out
-      .map((e) => ({ node: state.nodeMap.get(e.to), relation: e.relation, strength: e.strength }))
-      .filter((x) => x.node);
-    const up = inc
-      .map((e) => ({ node: state.nodeMap.get(e.from), relation: e.relation, strength: e.strength }))
-      .filter((x) => x.node);
-    return { up, down };
-  }
-
-  function computeLineage(nodeId) {
-    const directUp = new Set(), directDown = new Set();
-    const allUp = new Set(), allDown = new Set();
-    const upEdges = new Set(), downEdges = new Set();
-    if (!nodeId || !state.nodeMap.has(nodeId)) {
-      return { directUp, directDown, allUp, allDown, upEdges, downEdges };
-    }
-    const { up, down } = getDirect(nodeId);
-    for (const item of up) {
-      directUp.add(item.node.id); allUp.add(item.node.id);
-      upEdges.add(`${item.node.id}->${nodeId}`);
-    }
-    for (const item of down) {
-      directDown.add(item.node.id); allDown.add(item.node.id);
-      downEdges.add(`${nodeId}->${item.node.id}`);
-    }
-    if (state.deepLineage) {
-      const qUp = [...directUp];
-      while (qUp.length) {
-        const id = qUp.shift();
-        for (const item of getDirect(id).up) {
-          upEdges.add(`${item.node.id}->${id}`);
-          if (!allUp.has(item.node.id)) { allUp.add(item.node.id); qUp.push(item.node.id); }
-        }
-      }
-      const qDown = [...directDown];
-      while (qDown.length) {
-        const id = qDown.shift();
-        for (const item of getDirect(id).down) {
-          downEdges.add(`${id}->${item.node.id}`);
-          if (!allDown.has(item.node.id)) { allDown.add(item.node.id); qDown.push(item.node.id); }
-        }
-      }
-    }
-    return { directUp, directDown, allUp, allDown, upEdges, downEdges };
+    return G.getDirectLinks(state, nodeId);
   }
 
   function resolveVisualContext() {
-    const m = state.mode;
-    if (m.type === 'concept') {
-      return { kind: 'concept', focusId: m.id, lin: computeLineage(m.id) };
-    }
-    if (m.type === 'chapter') {
-      const ch = state.chapMap.get(m.id);
-      const primary = new Set(ch ? ch.primary_node_ids || [] : []);
-      const referenced = new Set((ch ? ch.referenced_node_ids || [] : []).filter((id) => !primary.has(id)));
-      return { kind: 'chapter', primary, referenced };
-    }
-    if (m.type === 'figure') {
-      const set = new Set(state.nodes.filter((n) => (n.figure_ids || []).includes(m.id)).map((n) => n.id));
-      return { kind: 'figure', set };
-    }
-    if (state.hoveredId && state.nodeMap.has(state.hoveredId)) {
-      return { kind: 'hover', focusId: state.hoveredId, lin: computeLineage(state.hoveredId) };
-    }
-    return { kind: 'overview' };
+    return G.resolveVisualContext(state, state.mode, state.hoveredId, state.deepLineage);
   }
 
   // ============================================================================
@@ -1182,11 +1078,7 @@
     const cWrap = document.getElementById('ev-chap-wrap');
     const cList = document.getElementById('ev-chap-list');
     cList.innerHTML = '';
-    const covering = [];
-    for (const ch of state.chapters) {
-      if ((ch.primary_node_ids || []).includes(id)) covering.push({ ch, level: 'primary' });
-      else if ((ch.referenced_node_ids || []).includes(id)) covering.push({ ch, level: 'referenced' });
-    }
+    const covering = G.deriveNodeChapters(state, id);
     cWrap.style.display = covering.length ? 'block' : 'none';
     document.getElementById('ev-chap-cnt').textContent = `(${covering.length})`;
     covering.forEach(({ ch, level }) => {
@@ -1255,13 +1147,8 @@
     document.getElementById('p-bio').innerHTML = renderProse(f.bio_md);
 
     const related = state.nodes.filter((n) => (n.figure_ids || []).includes(f.id));
-    const relatedSet = new Set(related.map((n) => n.id));
-
     // Derive appearing chapters dynamically from chapters + figure's nodes (single source of truth)
-    const appearingChaps = state.chapters.filter((ch) =>
-      (ch.primary_node_ids || []).some((nid) => relatedSet.has(nid)) ||
-      (ch.referenced_node_ids || []).some((nid) => relatedSet.has(nid))
-    );
+    const appearingChaps = G.deriveFigureChapters(state, f.id);
     const chapStrip = document.getElementById('p-chapters-strip');
     const chapEl = document.getElementById('p-chapters');
     chapEl.innerHTML = '';
@@ -1312,11 +1199,9 @@
 
     let lastGroup = null;
     const showGroupHeadings = state.chapGroupFilter === 'all' && !q;
+    const filtered = G.filterChapters(state.chapters, state.chapGroupFilter, q);
 
-    for (const ch of state.chapters) {
-      if (state.chapGroupFilter !== 'all' && ch.group !== state.chapGroupFilter) continue;
-      const hay = `${ch.label} ${ch.title} ${ch.subtitle || ''} ${ch.group || ''} ${ch.summary}`.toLowerCase();
-      if (q && !hay.includes(q)) continue;
+    for (const ch of filtered) {
 
       if (showGroupHeadings && ch.group && ch.group !== lastGroup) {
         const gh = document.createElement('div');
@@ -1727,23 +1612,7 @@
     const data = await res.json();
     state.atlas = data;
     state.meta = data.meta;
-    state.regions = [...(data.regions || [])].sort((a, b) => a.order - b.order);
-    state.nodes = [...(data.nodes || [])].sort((a, b) => a.order - b.order);
-    state.edges = data.edges || [];
-    state.chapters = [...(data.chapters || [])].sort((a, b) => a.order - b.order);
-    state.figures = [...(data.figures || [])].sort((a, b) => a.order - b.order);
-
-    state.regions.forEach((r) => state.regionMap.set(r.id, r));
-    state.nodes.forEach((n) => state.nodeMap.set(n.id, n));
-    state.chapters.forEach((c) => state.chapMap.set(c.id, c));
-    state.figures.forEach((f) => state.figureMap.set(f.id, f));
-
-    for (const e of state.edges) {
-      if (!state.edgesOut.has(e.from)) state.edgesOut.set(e.from, []);
-      state.edgesOut.get(e.from).push(e);
-      if (!state.edgesIn.has(e.to)) state.edgesIn.set(e.to, []);
-      state.edgesIn.get(e.to).push(e);
-    }
+    Object.assign(state, G.buildGraphIndex(data));
 
     state.readStorageKey = `tabula_read_${state.meta.id}_v1`;
     try {

@@ -1,0 +1,16 @@
+{
+  "name": "tabula",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first visual reading atlas for structured guided exploration of books, papers, and domains.",
+  "scripts": {
+    "validate": "python3 scripts/validate_atlas.py examples/what-is-real/atlas.json",
+    "test:unit": "./scripts/run_unit_tests.sh",
+    "test": "npm run test:unit",
+    "test:e2e": "playwright test",
+    "hooks:install": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

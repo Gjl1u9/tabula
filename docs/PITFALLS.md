@@ -1,0 +1,45 @@
+# Tabula — Architectural & Performance Pitfalls
+
+A curated log of non-trivial performance, rendering, state, and CSS traps encountered during development.  
+**Rule**: Log only structural or recurring pitfalls using the `Symptom -> Root Cause -> Rule` format. Do not log typos or routine edits.
+
+---
+
+## 1. Frame Stutter During Pan / Fly-To Camera Animation
+- **Symptom**: Animated camera jumps (`panToCoords`, `frameNodes`) dropped below 20–30fps and felt sluggish on macOS browsers.
+- **Root Cause**: An SVG `<filter><feTurbulence>` paper-grain layer was mounted inside `#camera-group`, forcing the browser to re-rasterize procedural Perlin noise across the entire SVG viewport on every `requestAnimationFrame` transform step. Calling `getBoundingClientRect()` and recalculating cubic Bezier trims on every render compounded main-thread cost.
+- **Rule**:
+  1. Never place `<filter>` / `<feTurbulence>` inside `#camera-group`. Generate paper grain once on an offscreen `160×160` `<canvas>` PNG tile mounted on `.paper-grain-overlay`.
+  2. Cache `svg.getBoundingClientRect()` (`refreshViewportRect()` on init and resize only).
+  3. Cache trimmed cubic Bezier edge paths in `edgeGeoCache` keyed by edition and endpoints.
+  4. Precompute camera clamp metrics outside the `requestAnimationFrame` loop.
+
+## 2. Resizable Reading Folio Broken in `Atlas` Edition
+- **Symptom**: Dragging the folio left-edge resizer updated `document.documentElement.style.setProperty('--folio-w', ...)` with no visual width change in `Atlas` (`data-edition="antique"`), while working in other editions.
+- **Root Cause**: `--folio-w: 455px` was declared inside `:root, body[data-edition="antique"]`. Because `body` sits below `:root` (`html`), `body[data-edition="antique"]` overrode the inline custom property set on `:root`.
+- **Rule**: Declare `--folio-w` **exclusively** on `:root`—never inside any `body[data-edition=...]` selector.
+
+## 3. Collapsed Accordion Lists Remaining Visible
+- **Symptom**: Concept folio `Upstream` and `Downstream` sections showed `aria-expanded="false"` and collapsed chevrons, yet their item lists rendered expanded on screen.
+- **Root Cause**: `.acc-body { display: none; }` appeared earlier in `app/styles.css` than `.lean-list { display: flex; }`. Both selectors had equal CSS specificity `(0, 1, 0)`, so `.lean-list` won by source order.
+- **Rule**: Always scope collapsible visibility with parent state specificity (`.acc-section .acc-body { display: none; }` and `.acc-section.is-open .acc-body { display: flex; }`), and verify rendered visibility (`isVisible()` / `offsetHeight === 0`) rather than relying solely on `aria-expanded`.
+
+## 4. Overlapping / Contradictory Map Highlight States
+- **Symptom**: Clicking a node, then a chapter, then a figure or hovering another node produced mixed colors where stale highlights remained active alongside new ones.
+- **Root Cause**: Separate boolean/ID state fields (`selectedId`, `activeChapId`, `activePersonId`, `hoveredId`) were evaluated independently during edge and node rendering.
+- **Rule**: Enforce a strict single-mode state machine (`state.mode.type` in `overview | concept | chapter | figure`) evaluated through one pure resolver (`resolveVisualContext`). Hover previews are permitted **only** when `state.mode.type === 'overview'`.
+
+## 5. Roman Numeral Prefix Collision in Chapter Group Filtering
+- **Symptom**: Selecting `Part I` in the Chapters directory also returned chapters from `Part II` and `Part III`.
+- **Root Cause**: Filter logic used `group.startsWith("Part I")`, which matches `"Part II: ..."` and `"Part III: ..."`.
+- **Rule**: Filter chapter groups by exact equality against the full `chapter.group` string (storing the full value in `dataset.group` while rendering only the short prefix on the tab label).
+
+## 6. Decorative Dashed Rings Conflicting with `Referenced` Semantics
+- **Symptom**: In `Plate` edition, users could not distinguish default unread nodes from chapter `Referenced` nodes because both displayed dashed outer rings.
+- **Root Cause**: `Plate` added a decorative `stroke-dasharray` circle around every node regardless of state.
+- **Rule**: Never add decorative dashed outer rings to default nodes in any edition. Dashed outer rings are reserved exclusively for `Referenced` nodes in `chapter` mode.
+
+## 7. Python 3.9 Compatibility for Local Zero-Dependency Scripts
+- **Symptom**: `validate_atlas.py` crashed on macOS system Python 3.9 with `TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'`.
+- **Root Cause**: PEP 604 union syntax (`Path | None`) evaluated at runtime requires Python 3.10+ unless deferred.
+- **Rule**: Include `from __future__ import annotations` at the top of every Python script in `scripts/` and `tests/` so tooling runs cleanly on macOS system Python 3.9+.
