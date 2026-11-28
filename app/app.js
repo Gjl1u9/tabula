@@ -107,7 +107,7 @@
 
   const VALID_EDITIONS = new Set(['antique', 'plate', 'blueprint', 'chart', 'folio']);
   const initEdParam = new URLSearchParams(window.location.search).get('edition');
-  const bootEd = document.body.dataset.edition;
+  const bootEd = document.documentElement.dataset.edition || document.body.dataset.edition;
 
   // ============================================================================
   // STRICT SINGLE-MODE HIGHLIGHT STATE MACHINE (Tabula Spec v1.0)
@@ -1130,6 +1130,7 @@
   function setEdition(ed, persist = false) {
     if (!VALID_EDITIONS.has(ed)) return;
     state.edition = ed;
+    document.documentElement.dataset.edition = ed;
     document.body.dataset.edition = ed;
     document.querySelectorAll('.ed-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.edition === ed);

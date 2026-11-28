@@ -2,14 +2,12 @@
   navigation: auto;
 }
 ::view-transition-old(root) {
-  animation: vtFadeOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: none;
+  z-index: 1;
 }
 ::view-transition-new(root) {
-  animation: vtFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes vtFadeOut {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  animation: vtFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
 }
 @keyframes vtFadeIn {
   from { opacity: 0; }
@@ -21,7 +19,9 @@
 }
 
 :root,
+html[data-edition="antique"],
 body[data-edition="antique"] {
+  color-scheme: light;
   --paper: #f3ead5;
   --paper-hi: #faf5e8;
   --paper-deep: #e3d5b7;
@@ -44,7 +44,9 @@ body[data-edition="antique"] {
 }
 
 /* EDITION 2: 19th-Century Natural History Engraving Plate */
+html[data-edition="plate"],
 body[data-edition="plate"] {
+  color-scheme: light;
   --paper: #ebe8dd;
   --paper-hi: #f4f2ea;
   --paper-deep: #ddd9cb;
@@ -67,7 +69,9 @@ body[data-edition="plate"] {
 }
 
 /* EDITION 3: 19th-Century Architectural Cyanotype Blueprint (Dark) */
+html[data-edition="blueprint"],
 body[data-edition="blueprint"] {
+  color-scheme: dark;
   --paper: #16293a;
   --paper-hi: #1b3145;
   --paper-deep: #10202e;
@@ -90,7 +94,9 @@ body[data-edition="blueprint"] {
 }
 
 /* EDITION 4: Engraved Nocturne Celestial Chart (Dark) */
+html[data-edition="chart"],
 body[data-edition="chart"] {
+  color-scheme: dark;
   --paper: #17191f;
   --paper-hi: #1e2128;
   --paper-deep: #101216;
@@ -113,7 +119,9 @@ body[data-edition="chart"] {
 }
 
 /* EDITION 5: Scholarly Minimal Broadsheet Folio (Light) */
+html[data-edition="folio"],
 body[data-edition="folio"] {
+  color-scheme: light;
   --paper: #f5f4ef;
   --paper-hi: #fcfbf8;
   --paper-deep: #ebe9e1;
@@ -164,16 +172,21 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
   z-index: 30;
 }
 
-.brand { display: flex; align-items: baseline; gap: 7px; }
+.brand { display: flex; align-items: center; gap: 7px; }
 .brand-home {
-  display: inline-flex; align-items: baseline; gap: 6px;
+  display: inline-flex; align-items: center; gap: 7px;
   text-decoration: none; color: var(--ink-mid);
   transition: color 0.15s;
+}
+.tabula-mark {
+  width: 14px; height: 14px; flex-shrink: 0;
+  color: var(--crimson);
 }
 .brand-root {
   font-family: var(--font-display);
   font-size: 13px; font-weight: 700;
   letter-spacing: 1.5px; text-transform: uppercase;
+  line-height: 1;
 }
 .brand-home:hover { color: var(--crimson); }
 .brand-home:hover .brand-root { text-decoration: underline; text-underline-offset: 4px; }
@@ -182,7 +195,6 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
   font-size: 12px; color: var(--rule-strong);
   user-select: none;
 }
-.seal-dot { color: var(--crimson); font-size: 12px; }
 
 .brand h1 {
   margin: 0;

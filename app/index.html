@@ -4,12 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabula — Visual Reading Atlas</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body data-edition="antique">
   <script>
     (function(){
       try {
@@ -23,15 +21,24 @@
         if (!valid[ed]) {
           ed = localStorage.getItem('tabula_library_theme_v1') === 'dark' ? 'chart' : 'antique';
         }
-        document.body.dataset.edition = ed;
+        document.documentElement.dataset.edition = ed;
       } catch (_) {}
     })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-edition="antique">
+  <script>
+    (function(){try{if(document.documentElement.dataset.edition)document.body.dataset.edition=document.documentElement.dataset.edition;}catch(_){}})();
   </script>
   <!-- Compact 44px Editorial Masthead -->
   <header class="masthead">
     <div class="brand">
       <a href="library.html" class="brand-home" title="Return to Tabula Library">
-        <span class="seal-dot" aria-hidden="true">❖</span>
+        <svg class="tabula-mark" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 1.6L18.4 10L10 18.4L1.6 10Z" fill="none" stroke="currentColor" stroke-width="1.35"/>
+          <path d="M10 4.8L11.35 8.65L15.2 10L11.35 11.35L10 15.2L8.65 11.35L4.8 10L8.65 8.65Z" fill="currentColor"/>
+        </svg>
         <span class="brand-root">Tabula</span>
       </a>
       <span class="brand-sep" aria-hidden="true">/</span>

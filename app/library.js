@@ -29,12 +29,56 @@
     showToast._t = setTimeout(() => el.classList.add('hidden'), 4200);
   }
 
+  const CACHE_KEY = 'tabula_lib_cache_v1';
+
   function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
     document.body.dataset.theme = theme;
     document.querySelectorAll('[data-theme-set]').forEach((b) => {
       b.classList.toggle('active', b.dataset.themeSet === theme);
     });
     S.setLibraryTheme(theme);
+  }
+
+  function recordsFingerprint(recs) {
+    return recs.map((r) => `${r.id}:${r.origin}:${r.data.meta.title}:${(r.data.nodes || []).length}:${(r.data.edges || []).length}:${(r.data.readings || r.data.chapters || []).length}`).join('|');
+  }
+
+  function saveRecordsCache(recs) {
+    try {
+      const compact = recs.map((r) => ({
+        id: r.id,
+        origin: r.origin,
+        updatedAt: r.updatedAt,
+        data: {
+          schema_version: r.data.schema_version,
+          meta: r.data.meta,
+          timeline: r.data.timeline,
+          regions: r.data.regions,
+          nodes: (r.data.nodes || []).map((n) => ({ id: n.id, title: n.title, location_tag: n.location_tag, coords: n.coords })),
+          edges: (r.data.edges || []).map((e) => ({ from: e.from, to: e.to, strength: e.strength })),
+          chapters: (r.data.chapters || []).map((c) => ({ id: c.id })),
+          readings: (r.data.readings || []).map((rd) => ({
+            id: rd.id, kind: rd.kind, title: rd.title, subtitle: rd.subtitle, year: rd.year,
+            source: rd.source, url: rd.url, summary: rd.summary,
+            primary_node_ids: rd.primary_node_ids, referenced_node_ids: rd.referenced_node_ids,
+          })),
+          figures: (r.data.figures || []).map((f) => ({ id: f.id })),
+        },
+      }));
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(compact));
+    } catch (_) {}
+  }
+
+  function loadRecordsCache() {
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   function buildReadingsIndex() {
@@ -283,16 +327,19 @@
         });
       }
       document.getElementById('ins-exp-json').addEventListener('click', () => {
-        downloadText(`${a.meta.id}-atlas.json`, JSON.stringify(a, null, 2), 'application/json');
+        const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
+        downloadText(`${latest.meta.id}-atlas.json`, JSON.stringify(latest, null, 2), 'application/json');
       });
       document.getElementById('ins-exp-csv').addEventListener('click', () => {
-        downloadText(`${a.meta.id}-nodes.csv`, S.atlasToCsv(a, readSet), 'text/csv;charset=utf-8');
+        const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
+        downloadText(`${latest.meta.id}-nodes.csv`, S.atlasToCsv(latest, readSet), 'text/csv;charset=utf-8');
       });
       const delBtn = document.getElementById('ins-del-atlas');
       if (delBtn) {
         delBtn.addEventListener('click', async () => {
           await S.deleteStoredAtlas(rec.id);
           state.records = state.records.filter((r) => r.id !== rec.id);
+          saveRecordsCache(state.records);
           buildReadingsIndex();
           state.selected = null;
           showToast(`Removed "${a.meta.title}" from local library.`);
@@ -342,6 +389,7 @@
       const idx = state.records.findIndex((r) => r.id === rec.id);
       if (idx >= 0) state.records[idx] = rec;
       else state.records.unshift(rec);
+      saveRecordsCache(state.records);
       buildReadingsIndex();
       state.nav = 'atlases:all';
       document.querySelectorAll('.ws-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === state.nav));
@@ -396,11 +444,42 @@
     if (file) importAtlasFile(file);
   });
 
-  async function init() {
-    applyTheme(S.getLibraryTheme());
-    state.records = await S.loadAllAtlasesWithBuiltinSync();
+  // Hydrate synchronously before first paint (eliminates empty-frame flash on back-navigation)
+  applyTheme(S.getLibraryTheme());
+  let lastFp = '';
+  const cached = loadRecordsCache();
+  if (cached) {
+    state.records = cached;
+    lastFp = recordsFingerprint(cached);
     buildReadingsIndex();
     render();
+  }
+
+  async function init() {
+    const localRows = await S.listStoredAtlases();
+    if (localRows.length) {
+      const sortedLocal = [...localRows].sort((a, b) => {
+        if (a.origin !== b.origin) return a.origin === 'imported' ? -1 : 1;
+        return (a.data.meta.title || '').localeCompare(b.data.meta.title || '');
+      });
+      state.records = sortedLocal;
+      const fp = recordsFingerprint(sortedLocal);
+      if (fp !== lastFp) {
+        lastFp = fp;
+        buildReadingsIndex();
+        render();
+      }
+    }
+
+    const synced = await S.loadAllAtlasesWithBuiltinSync();
+    state.records = synced;
+    saveRecordsCache(synced);
+    const syncedFp = recordsFingerprint(synced);
+    if (syncedFp !== lastFp) {
+      lastFp = syncedFp;
+      buildReadingsIndex();
+      render();
+    }
   }
 
   init();

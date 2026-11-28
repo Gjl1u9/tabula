@@ -2,14 +2,12 @@
   navigation: auto;
 }
 ::view-transition-old(root) {
-  animation: vtFadeOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: none;
+  z-index: 1;
 }
 ::view-transition-new(root) {
-  animation: vtFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes vtFadeOut {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  animation: vtFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
 }
 @keyframes vtFadeIn {
   from { opacity: 0; }
@@ -17,7 +15,9 @@
 }
 
 :root,
+html[data-theme="light"],
 body[data-theme="light"] {
+  color-scheme: light;
   --bg: #fafaf8;
   --bg-subtle: #f3f2ee;
   --bg-hover: rgba(24, 24, 23, 0.04);
@@ -34,12 +34,15 @@ body[data-theme="light"] {
   --map-bg: #f1efe8;
   --map-edge: rgba(24, 24, 23, 0.22);
   --map-node: #2c2b28;
+  --font-display: "Cinzel", Georgia, serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
-  --font-serif: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
-  --font-mono: "JetBrains Mono", Menlo, monospace;
+  --font-serif: "Cormorant Garamond", "Noto Serif TC", "Songti TC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
 }
 
+html[data-theme="dark"],
 body[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #131416;
   --bg-subtle: #191b1e;
   --bg-hover: rgba(255, 255, 255, 0.045);
@@ -87,16 +90,31 @@ a { color: inherit; }
 .ws-sidebar {
   background: var(--bg-subtle);
   border-right: 1px solid var(--line);
-  padding: 18px 12px 14px;
+  padding: 0 12px 14px;
   display: flex; flex-direction: column;
   user-select: none;
 }
 .ws-brand-row {
-  padding: 0 10px 16px;
-  display: flex; align-items: baseline; justify-content: space-between;
+  height: 44px;
+  margin: 0 -12px 8px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.ws-brand-lockup {
+  display: inline-flex; align-items: center; gap: 7px;
+  text-decoration: none; color: var(--fg);
+}
+.tabula-mark {
+  width: 14px; height: 14px; flex-shrink: 0;
+  color: var(--accent);
 }
 .ws-brand {
-  font-family: var(--font-serif); font-size: 21px; font-weight: 700; letter-spacing: 0.3px;
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  line-height: 1;
 }
 .ws-ver {
   font-family: var(--font-mono); font-size: 10px; color: var(--fg-faint);
@@ -146,11 +164,17 @@ a { color: inherit; }
   display: flex; flex-direction: column; overflow: hidden; background: var(--bg);
 }
 .ws-topbar {
-  height: 48px; padding: 0 24px; flex-shrink: 0;
+  height: 44px; padding: 0 24px; flex-shrink: 0;
   border-bottom: 1px solid var(--line);
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
 }
-.ws-topbar h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ws-topbar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 12.5px; font-weight: 700;
+  letter-spacing: 1.3px; text-transform: uppercase;
+  white-space: nowrap;
+}
 .ws-topbar-right { display: flex; align-items: center; gap: 12px; }
 
 .ws-select {
@@ -190,7 +214,10 @@ a { color: inherit; }
 }
 .ws-row:hover { background: var(--bg-hover); }
 .ws-row.selected { background: var(--bg-active); }
-.ws-row-title { font-size: 14.5px; font-weight: 500; color: var(--fg); line-height: 1.3; }
+.ws-row-title {
+  font-family: var(--font-serif);
+  font-size: 16.5px; font-weight: 600; color: var(--fg); line-height: 1.28;
+}
 .ws-row.is-done .ws-row-title { text-decoration: line-through; color: var(--fg-faint); }
 .ws-row-meta { font-size: 12px; color: var(--fg-muted); margin-top: 3px; }
 .ws-row-right {
@@ -224,7 +251,10 @@ a { color: inherit; }
   border: 1px solid var(--line); overflow: hidden;
 }
 .ws-ins-map svg { width: 100%; height: 100%; display: block; }
-.ws-ins-desc { font-size: 13.5px; line-height: 1.66; color: var(--fg-muted); margin: 0; }
+.ws-ins-desc {
+  font-family: var(--font-serif);
+  font-size: 15px; line-height: 1.7; color: var(--fg-muted); margin: 0;
+}
 
 .ws-ins-dl {
   margin: 0; border-top: 1px solid var(--line); padding-top: 12px;

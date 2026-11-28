@@ -4,14 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabula — Library</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function(){try{var t=localStorage.getItem('tabula_library_theme_v1')==='dark'?'dark':'light';document.documentElement.dataset.theme=t;}catch(_){}})();
+  </script>
   <link rel="stylesheet" href="library.css" />
 </head>
 <body data-theme="light">
   <script>
-    (function(){try{var t=localStorage.getItem('tabula_library_theme_v1');if(t==='dark')document.body.dataset.theme='dark';}catch(_){}})();
+    (function(){try{document.body.dataset.theme=document.documentElement.dataset.theme||'light';}catch(_){}})();
   </script>
   <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
     <div class="drop-box">Drop <code>.atlas.json</code> to import into Tabula Library</div>
@@ -21,7 +25,13 @@
     <!-- Left Navigation Sidebar -->
     <aside class="ws-sidebar" aria-label="Library navigation">
       <div class="ws-brand-row">
-        <span class="ws-brand">Tabula</span>
+        <a href="library.html" class="ws-brand-lockup" title="Tabula Library">
+          <svg class="tabula-mark" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 1.6L18.4 10L10 18.4L1.6 10Z" fill="none" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M10 4.8L11.35 8.65L15.2 10L11.35 11.35L10 15.2L8.65 11.35L4.8 10L8.65 8.65Z" fill="currentColor"/>
+          </svg>
+          <span class="ws-brand">Tabula</span>
+        </a>
         <span class="ws-ver">v1.0</span>
       </div>
 
