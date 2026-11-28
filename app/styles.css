@@ -616,8 +616,8 @@ body.is-resizing .folio-resizer::after {
   transition: transform 0.16s ease;
 }
 .acc-section.is-open .acc-chev { transform: rotate(90deg); }
-.acc-body { display: none; margin-top: 8px; }
-.acc-section.is-open .acc-body { display: flex; }
+.acc-section .acc-body { display: none; margin-top: 8px; }
+.acc-section.is-open .acc-body { display: flex; flex-direction: column; }
 
 /* Portrait Chips */
 .people-row { display: flex; flex-wrap: wrap; gap: 7px; }
