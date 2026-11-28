@@ -206,7 +206,7 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
 /* Active Mode Pill */
 .focus-pill {
   position: fixed;
-  top: 86px; left: 46px;
+  top: 86px; left: 12px;
   background: var(--ink);
   color: var(--paper-hi);
   padding: 3px 9px;
@@ -328,22 +328,19 @@ body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
 .city-node.is-read .city-chap { fill: var(--read-ink); font-weight: 500; }
 
 /* On-Canvas Controls, Edition Dock & Key */
-.zoom-stack {
+.fit-btn {
   position: absolute; left: 12px; top: 12px;
-  display: flex; flex-direction: column;
+  width: 26px; height: 26px;
   border: 1px solid var(--rule-strong);
   background: var(--chrome-bg);
-  z-index: 15;
-}
-.zoom-stack button {
-  width: 25px; height: 25px;
-  border: none; border-bottom: 1px solid var(--rule);
-  background: transparent; color: var(--ink);
+  color: var(--ink);
   font-family: var(--font-ui); font-size: 14px; line-height: 1;
   padding: 0; cursor: pointer;
+  display: inline-grid; place-items: center;
+  z-index: 15;
+  transition: background 0.15s, color 0.15s;
 }
-.zoom-stack button:last-child { border-bottom: none; }
-.zoom-stack button:hover { background: var(--paper-deep); color: var(--crimson); }
+.fit-btn:hover { background: var(--paper-deep); color: var(--crimson); }
 
 .canvas-controls {
   position: absolute;
@@ -579,7 +576,7 @@ body.is-resizing .folio-resizer::after {
 .people-block { margin-top: 0; padding-top: 0; border-top: none; margin-bottom: 16px; }
 .people-block.hidden { display: none; }
 
-/* Default-Collapsed Accordion Sections */
+/* Default-Collapsed Accordion Sections (Subdued Right-End [+] / [-] Box) */
 .acc-section { margin-top: 12px; padding-top: 10px; }
 .acc-section.sec-biblio { border-top: 3px double var(--rule-strong); padding-top: 12px; }
 .acc-toggle {
@@ -587,10 +584,11 @@ body.is-resizing .folio-resizer::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   padding: 5px 4px;
   border: none;
   background: transparent;
+  color: var(--ink-mid);
   cursor: pointer;
   font-family: var(--font-display);
   font-size: 11px;
@@ -600,24 +598,58 @@ body.is-resizing .folio-resizer::after {
   text-align: left;
   transition: background 0.15s;
 }
-.acc-toggle:hover { background: rgba(74, 57, 40, 0.05); }
+.acc-toggle:hover { background: rgba(74, 57, 40, 0.045); }
 .acc-title { display: inline-flex; align-items: center; gap: 8px; }
 .acc-count {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: 0.3px;
-  opacity: 0.78;
-}
-.acc-chev {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  letter-spacing: 0.2px;
   color: var(--ink-dim);
-  transition: transform 0.16s ease;
+  opacity: 0.85;
 }
-.acc-section.is-open .acc-chev { transform: rotate(90deg); }
+.acc-box {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-dim);
+  display: inline-grid;
+  place-items: center;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.acc-box svg { width: 9.5px; height: 9.5px; }
+.acc-box .acc-v { transition: opacity 0.14s ease; }
+.acc-toggle:hover .acc-box {
+  border-color: var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+.acc-section.is-open .acc-box {
+  border-color: var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink-mid);
+}
+.acc-section.is-open .acc-box .acc-v { opacity: 0; }
+.acc-section.sec-up-col.is-open .acc-box {
+  border-color: rgba(34, 88, 112, 0.45);
+  background: rgba(34, 88, 112, 0.07);
+  color: var(--prussian);
+}
+.acc-section.sec-down-col.is-open .acc-box {
+  border-color: rgba(158, 42, 43, 0.45);
+  background: rgba(158, 42, 43, 0.07);
+  color: var(--crimson);
+}
+.acc-section.sec-biblio.is-open .acc-box {
+  border-color: rgba(184, 132, 47, 0.5);
+  background: rgba(184, 132, 47, 0.09);
+  color: var(--amber);
+}
 .acc-section .acc-body { display: none; margin-top: 8px; }
 .acc-section.is-open .acc-body { display: flex; flex-direction: column; }
+.acc-section.is-open .acc-body.people-row { flex-direction: row; flex-wrap: wrap; }
 
 /* Portrait Chips */
 .people-row { display: flex; flex-wrap: wrap; gap: 7px; }

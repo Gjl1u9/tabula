@@ -70,14 +70,14 @@ Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.la
 
 - **Top Masthead (`44px`)**: Brand title + author (left), dynamic Region tabs (center), `Chapters` + `Figures` triggers + borderless `24×24px` utility icons (`Search`, `?`, `Export`) (right). Hide `Figures` when `figures.length === 0`.
 - **On-Canvas Controls**:
-  - Top-left: `25×25px` zoom stack (`+`, `−`, `⌖`) + `Links: Direct | Full` segmented toggle. Never place a `Part` filter on the canvas.
+  - Top-left: Single `26×26px` fit-to-frame button (`⌖`) + `Links: Direct | Full` segmented toggle aligned on one row (mouse wheel / trackpad pinch handles zoom; no `+`/`−` zoom buttons and no `Part` filter on canvas).
   - Bottom-left: `Edition: Atlas | Plate` + local `✓ X / N` read counter.
   - Bottom-right: Compact key (`Strong | Weak | Upstream | Downstream | ✓ Read`), automatically shifted left of open folio (`right: calc(var(--folio-w) + 12px)`).
 - **Reading Folio**:
   - Resizable left edge (`340px` to `78vw`, default `455px`), persisted in `localStorage`, double-click edge to reset.
   - `--folio-w` must be declared **only** on `:root` (never inside `body[data-edition=...]`).
   - Minimal `24×24px` check-circle Read icon placed beside `×` in the Concept header.
-- **Collapsible Relation Sections (`Upstream`, `Downstream`, `Chapters`)**:
-  - Default to collapsed on every concept open, displaying exact item counts.
-  - Click-to-toggle only (never hover-triggered).
-  - *Note*: The visual design of the section toggle indicator is scheduled for an upcoming refinement pass.
+- **Collapsible Relation Sections (Concept & Figure Folios)**:
+  - Unified component applied to Concept (`Upstream`, `Downstream`, `Chapters`) and Figure (`Associated Concepts`, `Connected Figures`) lists.
+  - Default to collapsed on every view open, displaying the count inline beside the section title.
+  - Toggle control: subdued `17×17px` architectural square `[+]` / `[−]` box at the right end of the header (`border: 1px solid var(--rule)`, transparent background when collapsed; light tinted outline with `−` when expanded — never a heavy solid block). Click-to-toggle only (never hover-triggered).

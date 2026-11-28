@@ -12,7 +12,10 @@ test.describe('Tabula v1.0 Reference Viewer E2E', () => {
     await expect(page.locator('.city-node')).toHaveCount(30);
     await expect(page.locator('.realm-group')).toHaveCount(4);
 
-    // No PART dropdown on canvas
+    // Single fit-to-frame button (no +/- zoom buttons) and no PART dropdown
+    await expect(page.locator('#zoom-reset')).toBeVisible();
+    await expect(page.locator('#zoom-in')).toHaveCount(0);
+    await expect(page.locator('#zoom-out')).toHaveCount(0);
     await expect(page.locator('#part-select')).toHaveCount(0);
     await expect(page.locator('.canvas-controls')).toContainText('Links');
     await expect(page.locator('.canvas-controls')).toContainText('Direct');
@@ -96,6 +99,22 @@ test.describe('Tabula v1.0 Reference Viewer E2E', () => {
 
     await page.reload();
     await expect(page.locator('#read-count')).toHaveText('1 / 30');
+  });
+
+  test('Figure profile collapses Associated Concepts and Connected Figures by default and expands on click', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#btn-people').click();
+    await page.locator('#people-grid .p-card', { hasText: 'John Bell' }).click();
+
+    await expect(page.locator('#p-events')).not.toBeVisible();
+    await expect(page.locator('#p-peers')).not.toBeVisible();
+
+    await page.locator('#acc-btn-p-events').click();
+    await expect(page.locator('#p-events')).toBeVisible();
+    await expect(page.locator('#p-peers')).not.toBeVisible();
+
+    await page.locator('#acc-btn-p-peers').click();
+    await expect(page.locator('#p-peers')).toBeVisible();
   });
 
   test('Shortcuts modal opens via ? and closes via Escape', async ({ page }) => {

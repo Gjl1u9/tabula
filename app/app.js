@@ -888,10 +888,17 @@
     setAccordionState('ev-chap-wrap', 'acc-btn-chap', false);
   }
 
+  function collapseAllFigureAccordions() {
+    setAccordionState('p-events-wrap', 'acc-btn-p-events', false);
+    setAccordionState('p-peers-wrap', 'acc-btn-p-peers', false);
+  }
+
   [
     ['ev-up-wrap', 'acc-btn-up'],
     ['ev-down-wrap', 'acc-btn-down'],
     ['ev-chap-wrap', 'acc-btn-chap'],
+    ['p-events-wrap', 'acc-btn-p-events'],
+    ['p-peers-wrap', 'acc-btn-p-peers'],
   ].forEach(([secId, btnId]) => {
     document.getElementById(btnId).addEventListener('click', () => {
       const sec = document.getElementById(secId);
@@ -1045,7 +1052,7 @@
     const upList = document.getElementById('ev-up-list');
     upList.innerHTML = '';
     upWrap.style.display = up.length ? 'block' : 'none';
-    document.getElementById('ev-up-cnt').textContent = `(${up.length})`;
+    document.getElementById('ev-up-cnt').textContent = String(up.length);
     up.sort((a, b) => strengthRank(b.strength) - strengthRank(a.strength)).forEach((item) => {
       upList.appendChild(makeLeanRow({
         title: item.node.title,
@@ -1062,7 +1069,7 @@
     const downList = document.getElementById('ev-down-list');
     downList.innerHTML = '';
     downWrap.style.display = down.length ? 'block' : 'none';
-    document.getElementById('ev-down-cnt').textContent = `(${down.length})`;
+    document.getElementById('ev-down-cnt').textContent = String(down.length);
     down.sort((a, b) => strengthRank(b.strength) - strengthRank(a.strength)).forEach((item) => {
       downList.appendChild(makeLeanRow({
         title: item.node.title,
@@ -1080,7 +1087,7 @@
     cList.innerHTML = '';
     const covering = G.deriveNodeChapters(state, id);
     cWrap.style.display = covering.length ? 'block' : 'none';
-    document.getElementById('ev-chap-cnt').textContent = `(${covering.length})`;
+    document.getElementById('ev-chap-cnt').textContent = String(covering.length);
     covering.forEach(({ ch, level }) => {
       const card = document.createElement('button');
       card.className = `biblio-row ${level === 'primary' ? 'is-primary' : ''}`;
@@ -1161,8 +1168,13 @@
       chapEl.appendChild(b);
     }
 
+    collapseAllFigureAccordions();
+
+    const evWrap = document.getElementById('p-events-wrap');
     const evEl = document.getElementById('p-events');
     evEl.innerHTML = '';
+    evWrap.style.display = related.length ? 'block' : 'none';
+    document.getElementById('p-events-cnt').textContent = String(related.length);
     for (const n of related) {
       evEl.appendChild(makeLeanRow({
         title: n.title,
@@ -1181,6 +1193,7 @@
     const pRow = document.getElementById('p-peers');
     pRow.innerHTML = '';
     pWrap.style.display = peerIds.size ? 'block' : 'none';
+    document.getElementById('p-peers-cnt').textContent = String(peerIds.size);
     for (const fid of peerIds) {
       const op = state.figureMap.get(fid);
       if (op) pRow.appendChild(makeFigureChip(op));
@@ -1455,7 +1468,7 @@
   });
 
   viewport.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.city-node') || e.target.closest('.zoom-stack') || e.target.closest('.canvas-controls') || e.target.closest('.edition-dock') || e.target.closest('.weight-key')) return;
+    if (e.target.closest('.city-node') || e.target.closest('.fit-btn') || e.target.closest('.canvas-controls') || e.target.closest('.edition-dock') || e.target.closest('.weight-key')) return;
     cancelCameraAnim();
     state.dragging = true;
     viewport.classList.add('dragging');
@@ -1500,14 +1513,6 @@
     if (state.mode.type === 'concept') closeFolio();
   });
 
-  document.getElementById('zoom-in').addEventListener('click', () => {
-    const m = getViewportMetrics();
-    zoomAtSvgPoint(m.openLeft + m.openW * 0.5, m.visTop + m.visH * 0.5, state.cam.scale * 1.24, true);
-  });
-  document.getElementById('zoom-out').addEventListener('click', () => {
-    const m = getViewportMetrics();
-    zoomAtSvgPoint(m.openLeft + m.openW * 0.5, m.visTop + m.visH * 0.5, state.cam.scale / 1.24, true);
-  });
   document.getElementById('zoom-reset').addEventListener('click', () => resetCamera(true));
 
   document.querySelectorAll('.seg-opt').forEach((btn) => {
