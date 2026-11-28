@@ -106,7 +106,8 @@
   const STORAGE_FOLIO_W = 'tabula_folio_width_v1';
 
   const VALID_EDITIONS = new Set(['antique', 'plate', 'blueprint', 'chart', 'folio']);
-  const initEd = new URLSearchParams(window.location.search).get('edition');
+  const initEdParam = new URLSearchParams(window.location.search).get('edition');
+  const bootEd = document.body.dataset.edition;
 
   // ============================================================================
   // STRICT SINGLE-MODE HIGHLIGHT STATE MACHINE (Tabula Spec v1.0)
@@ -133,7 +134,7 @@
     chapMap: new Map(),
     figures: [],
     figureMap: new Map(),
-    edition: VALID_EDITIONS.has(initEd) ? initEd : 'antique',
+    edition: VALID_EDITIONS.has(initEdParam) ? initEdParam : (VALID_EDITIONS.has(bootEd) ? bootEd : 'antique'),
     mode: { type: 'overview' },
     hoveredId: null,
     pulseNodeId: null,
@@ -935,35 +936,61 @@
       if (dash) path.setAttribute('stroke-dasharray', dash);
       edgesLayer.appendChild(path);
 
+      let arrowEl = null;
       if (showArrow) {
-        edgesLayer.appendChild(makeArrowhead(routed.tip, routed.tx, routed.ty, arrowSize, stroke, opacity));
-      }
+        arrowEl = makeArrowhead(routed.tip, routed.tx, routed.ty, arrowSize, stroke, opacity);
+        edgesLayer.appendChild(arrowEl);
 
-      const hit = el('path', { d: routed.d, fill: 'none', stroke: 'transparent', 'stroke-width': 12, cursor: 'pointer' });
-      hit.addEventListener('mouseenter', () => {
-        showRouteTooltip(routed.midPt.x, routed.midPt.y, `${STRENGTH_LABEL[edge.strength]} · ${edge.relation}`);
-      });
-      hit.addEventListener('mouseleave', () => {
-        document.getElementById('edge-tooltip').style.display = 'none';
-      });
-      edgesLayer.appendChild(hit);
+        // Local transient edge hover ONLY on visible edges (zero state.mode change, zero dimming!)
+        const hit = el('path', { d: routed.d, fill: 'none', stroke: 'transparent', 'stroke-width': 13, cursor: 'pointer' });
+        const baseW = strokeW;
+        const baseOp = opacity;
+        const tipText = `${STRENGTH_LABEL[edge.strength]} · ${edge.relation}`;
+        hit.addEventListener('mouseenter', () => {
+          path.setAttribute('stroke-width', (baseW + 1.15).toFixed(2));
+          path.setAttribute('stroke-opacity', '0.98');
+          if (arrowEl) arrowEl.setAttribute('fill-opacity', '0.98');
+          showRouteTooltip(routed.midPt.x, routed.midPt.y, tipText, stroke);
+        });
+        hit.addEventListener('mouseleave', () => {
+          path.setAttribute('stroke-width', String(baseW));
+          path.setAttribute('stroke-opacity', String(baseOp));
+          if (arrowEl) arrowEl.setAttribute('fill-opacity', String(baseOp));
+          document.getElementById('edge-tooltip').style.display = 'none';
+        });
+        edgesLayer.appendChild(hit);
+      }
     }
   }
 
-  function showRouteTooltip(x, y, text) {
+  function showRouteTooltip(x, y, text, accentColor = null) {
     const tip = document.getElementById('edge-tooltip');
     tip.innerHTML = '';
     const cjkLen = (text.match(/[\u4e00-\u9fff]/g) || []).length;
-    const estW = Math.max(160, (text.length - cjkLen) * 7.2 + cjkLen * 13.5 + 28);
-    const paperHi = getComputedStyle(document.body).getPropertyValue('--paper-hi').trim() || '#faf5e8';
-    const ink = getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#241b13';
+    const estW = Math.max(170, (text.length - cjkLen) * 7.2 + cjkLen * 13.6 + 34);
+    const cs = getComputedStyle(document.body);
+    const bgFill = cs.getPropertyValue('--ink').trim() || '#241b13';
+    const textFill = cs.getPropertyValue('--paper-hi').trim() || '#faf5e8';
+    const barFill = accentColor || cs.getPropertyValue('--brass').trim() || '#a17428';
+    const rx = Math.max(54, Math.min(2146 - estW, x - estW / 2));
+    const ry = Math.max(48, y - 22);
+
+    // Subtle ground shadow + high-contrast inverted plate + left semantic accent bar
     tip.appendChild(el('rect', {
-      x: x - estW / 2, y: y - 15, width: estW, height: 27,
-      fill: paperHi, stroke: ink, 'stroke-width': 0.9,
+      x: rx + 2, y: ry + 2.5, width: estW, height: 28,
+      fill: '#000000', 'fill-opacity': 0.18,
+    }));
+    tip.appendChild(el('rect', {
+      x: rx, y: ry, width: estW, height: 28,
+      fill: bgFill, stroke: barFill, 'stroke-width': 0.8, 'stroke-opacity': 0.7,
+    }));
+    tip.appendChild(el('rect', {
+      x: rx, y: ry, width: 3.5, height: 28,
+      fill: barFill,
     }));
     tip.appendChild(el('text', {
-      x, y: y + 2.5, 'text-anchor': 'middle', fill: ink,
-      'font-family': 'var(--font-serif)', 'font-size': 12.5, 'font-weight': 600,
+      x: rx + estW / 2 + 2, y: ry + 18, 'text-anchor': 'middle', fill: textFill,
+      'font-family': 'var(--font-serif)', 'font-size': 12.8, 'font-weight': 600,
     }, text));
     tip.style.display = 'block';
   }
@@ -1100,16 +1127,24 @@
     if (elCnt) elCnt.textContent = `${state.readIds.size} / ${state.nodes.length}`;
   }
 
-  function setEdition(ed) {
+  function setEdition(ed, persist = false) {
     if (!VALID_EDITIONS.has(ed)) return;
     state.edition = ed;
     document.body.dataset.edition = ed;
     document.querySelectorAll('.ed-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.edition === ed);
     });
+    if (persist && state.meta && state.meta.id) {
+      try { localStorage.setItem(`tabula_edition_${state.meta.id}_v1`, ed); } catch (_) {}
+    }
     const url = new URL(window.location.href);
-    if (ed === 'antique') url.searchParams.delete('edition');
-    else url.searchParams.set('edition', ed);
+    if (!persist && !url.searchParams.has('edition')) {
+      // Keep clean URL on initial load
+    } else if (ed === 'antique') {
+      url.searchParams.delete('edition');
+    } else {
+      url.searchParams.set('edition', ed);
+    }
     history.replaceState(null, '', url.toString());
     renderEditionStage();
     renderAll();
@@ -1834,7 +1869,7 @@
   });
 
   document.querySelectorAll('.ed-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setEdition(btn.dataset.edition));
+    btn.addEventListener('click', () => setEdition(btn.dataset.edition, true));
   });
 
   document.getElementById('focus-pill-clear').addEventListener('click', () => {
@@ -1965,8 +2000,9 @@
     buildDynamicChrome();
     initPaperGrain();
     refreshViewportRect();
-    setEdition(state.edition);
+    setEdition(state.edition, false);
     applyCamera();
+    requestAnimationFrame(() => viewport.classList.add('is-ready'));
 
     // Deep-link support from Library (?node=<id> or ?reading=<id>)
     const params = new URLSearchParams(window.location.search);

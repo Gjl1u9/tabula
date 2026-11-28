@@ -57,6 +57,7 @@ Scholarly monograph broadsheet on pure off-white paper (`#fcfbf8`), zero backgro
 - **Explicit Anti-Patterns**: No KPI counter boxes, no dashed dropzone banners sitting above content, no card-grid stacks with pill clutter.
 - **Opt-In Saved References (No Task / Finished States)**: The sidebar contains only 4 entries (`All Atlases`, `Books & Papers`, `Domains` | `Saved`). Saved works carry no `Finished` / to-do status; instead, the right inspector surfaces their conceptual footprint (`Primary Concepts` & `Referenced Concepts` deep-linking directly into the atlas) plus `Open Source ↗` and `Remove`.
 - **Viewer Breadcrumb Navigation**: Atlas view uses `❖ TABULA / <Atlas Title>` in the masthead (`❖ TABULA` links back to `library.html`; no raw `←` arrow icon).
+- **Cross-Page Continuity (`library.html` ↔ `index.html`)**: Uses native CSS `@view-transition { navigation: auto; }` (`200–240ms` cross-fade), synchronous inline theme/edition boot scripts to eliminate FOUC, a subtle `#atlas-svg` entrance settle (`scale(0.978) → 1`), and theme-aware default edition inheritance (a Dark-mode Library defaults to opening dark `Chart` unless that atlas already has a user-saved edition in `localStorage` or an explicit `?edition=` override).
 
 ### Dynamic Region Palette (2–6 Regions)
 Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.land-5`) in `Atlas` and 6 pale engraving washes (`PLATE_TINTS[0..5]`) in `Plate`.
@@ -85,6 +86,7 @@ Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.la
 | Strong Edge | Solid curve + barbed arrowhead | Direct causal or necessary dependency |
 | Weak Edge | Dashed curve (`3.5 3.5`) + barbed arrowhead | Secondary influence or indirect echo |
 | Upstream / Downstream | Prussian blue / Crimson highlight | Directed lineage in `concept` or `overview` hover |
+| Edge Hover (Local Only) | Single-edge `+1.15px` width & `0.98` opacity + inverted tooltip (`--ink` plate, `--paper-hi` text, `3.5px` semantic left bar) | Inspect relation text on **visible** edges only (`showArrow === true`); never dims other nodes/edges or alters `state.mode` |
 
 ---
 

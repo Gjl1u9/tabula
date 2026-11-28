@@ -10,6 +10,23 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-edition="antique">
+  <script>
+    (function(){
+      try {
+        var qs = new URLSearchParams(location.search);
+        var valid = { antique:1, plate:1, blueprint:1, chart:1, folio:1 };
+        var ed = qs.get('edition');
+        if (!valid[ed]) {
+          var aid = qs.get('atlas') || 'what-is-real';
+          ed = localStorage.getItem('tabula_edition_' + aid + '_v1');
+        }
+        if (!valid[ed]) {
+          ed = localStorage.getItem('tabula_library_theme_v1') === 'dark' ? 'chart' : 'antique';
+        }
+        document.body.dataset.edition = ed;
+      } catch (_) {}
+    })();
+  </script>
   <!-- Compact 44px Editorial Masthead -->
   <header class="masthead">
     <div class="brand">
