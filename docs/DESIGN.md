@@ -69,9 +69,11 @@ Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.la
 ## 5. Chrome & Component Rules
 
 - **Top Masthead (`44px`)**: Brand title + author (left), dynamic Region tabs (center), `Chapters` + `Figures` triggers + borderless `24×24px` utility icons (`Search`, `?`, `Export`) (right). Hide `Figures` when `figures.length === 0`.
-- **On-Canvas Controls**:
-  - Top-left: Single `26×26px` fit-to-frame button (`⌖`) + `Links: Direct | Full` segmented toggle aligned on one row (mouse wheel / trackpad pinch handles zoom; no `+`/`−` zoom buttons and no `Part` filter on canvas).
-  - Bottom-left: `Edition: Atlas | Plate` + local `✓ X / N` read counter.
+- **On-Canvas Controls (No Nested Box-in-Box)**:
+  - Never nest a bordered control box inside another bordered toolbar box. Grouped controls share a single `1px solid var(--rule-strong)` outer frame (`26px` height) divided internally into flush full-height cells by `1px solid var(--rule)` hairlines (e.g., `[ LINKS | Direct | Full ]`, `[ EDITION | Atlas | Plate | ✓ X / N ]`).
+  - Framed icon buttons use tight optical padding (icon spans ~65% of the button frame, e.g., `17×17px` SVG inside `26×26px` fit-to-frame button; `12×12px` SVG inside `18×18px` toggle box).
+  - Top-left: Single `26×26px` fit-to-frame button (`⌖`) + `[ LINKS | Direct | Full ]` flush bar (mouse wheel / trackpad handles zoom; no `+`/`−` stack and no `Part` filter on canvas).
+  - Bottom-left: `[ EDITION | Atlas | Plate | ✓ X / N ]` flush bar.
   - Bottom-right: Compact key (`Strong | Weak | Upstream | Downstream | ✓ Read`), automatically shifted left of open folio (`right: calc(var(--folio-w) + 12px)`).
 - **Reading Folio**:
   - Resizable left edge (`340px` to `78vw`, default `455px`), persisted in `localStorage`, double-click edge to reset.
@@ -80,4 +82,5 @@ Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.la
 - **Collapsible Relation Sections (Concept & Figure Folios)**:
   - Unified component applied to Concept (`Upstream`, `Downstream`, `Chapters`) and Figure (`Associated Concepts`, `Connected Figures`) lists.
   - Default to collapsed on every view open, displaying the count inline beside the section title.
-  - Toggle control: subdued `17×17px` architectural square `[+]` / `[−]` box at the right end of the header (`border: 1px solid var(--rule)`, transparent background when collapsed; light tinted outline with `−` when expanded — never a heavy solid block). Click-to-toggle only (never hover-triggered).
+  - Toggle control: subdued `18×18px` architectural square `[+]` / `[−]` box (`12×12px` inner icon) at the right end of the header (`border: 1px solid var(--rule)`, transparent background when collapsed; light tinted outline with `−` when expanded — never a heavy solid block). Click-to-toggle only.
+  - Transition: progressive smooth reveal + fade (`grid-template-rows: 0fr <-> 1fr`, `opacity: 0 <-> 1`, `translateY(-4px -> 0)`, `220–240ms`).

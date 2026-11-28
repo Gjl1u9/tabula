@@ -95,28 +95,30 @@
     </svg>
     <div id="paper-grain-overlay" class="paper-grain-overlay" aria-hidden="true"></div>
 
-    <button id="zoom-reset" class="fit-btn" title="Fit atlas to frame (0)" aria-label="Fit atlas to frame">⌖</button>
+    <button id="zoom-reset" class="fit-btn" title="Fit atlas to frame (0)" aria-label="Fit atlas to frame">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
+        <circle cx="9" cy="9" r="4.3"/>
+        <path d="M9 1.6v2.6M9 13.8v2.6M1.6 9h2.6M13.8 9h2.6"/>
+      </svg>
+    </button>
 
-    <!-- Compact On-Canvas Map Controls (Links depth only; no PART dropdown) -->
+    <!-- Compact On-Canvas Map Controls (Single Outer Frame, Flush Cells) -->
     <div class="canvas-controls" aria-label="Map layer controls">
-      <div class="cc-group">
-        <span class="cc-label">Links</span>
-        <div class="seg-toggle" role="group" aria-label="Connection depth">
-          <button id="btn-depth-direct" class="seg-opt active" data-depth="direct" title="Direct 1-hop connections only">Direct</button>
-          <button id="btn-depth-full" class="seg-opt" data-depth="full" title="Full multi-hop argument chain">Full</button>
-        </div>
+      <span class="cc-cell cc-label">Links</span>
+      <div class="seg-toggle" role="group" aria-label="Connection depth">
+        <button id="btn-depth-direct" class="seg-opt active" data-depth="direct" title="Direct 1-hop connections only">Direct</button>
+        <button id="btn-depth-full" class="seg-opt" data-depth="full" title="Full multi-hop argument chain">Full</button>
       </div>
     </div>
 
-    <!-- Bottom-Left Dual Print Edition Switcher + Local Read Progress -->
+    <!-- Bottom-Left Dual Print Edition Switcher + Local Read Progress (Single Outer Frame) -->
     <div class="edition-dock" role="group" aria-label="Print edition style">
-      <span class="cc-label">Edition</span>
+      <span class="cc-cell cc-label">Edition</span>
       <div class="ed-tabs">
         <button class="ed-btn active" data-edition="antique" title="Antique Parchment Cartographic Atlas">Atlas</button>
         <button class="ed-btn" data-edition="plate" title="19th-Century Natural History Engraving Plate">Plate</button>
       </div>
-      <span class="cc-sep" aria-hidden="true"></span>
-      <span id="read-progress" class="read-prog" title="Concepts marked as read"><i class="rp-check">✓</i> <span id="read-count">0 / 0</span></span>
+      <span id="read-progress" class="cc-cell read-prog" title="Concepts marked as read"><i class="rp-check">✓</i> <span id="read-count">0 / 0</span></span>
     </div>
 
     <!-- Compact Cartographic Key (2-tier strength + direction + read) -->
@@ -175,39 +177,45 @@
           <button type="button" class="acc-toggle k-up" id="acc-btn-up" aria-expanded="false" aria-controls="ev-up-list">
             <span class="acc-title"><i class="sec-dot dot-up"></i>Upstream <span id="ev-up-cnt" class="acc-count">0</span></span>
             <span class="acc-box" aria-hidden="true">
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-                <path class="acc-v" d="M6 2.5v7"/>
-                <path d="M2.5 6h7"/>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+                <path class="acc-v" d="M6 1.8v8.4"/>
+                <path d="M1.8 6h8.4"/>
               </svg>
             </span>
           </button>
-          <div id="ev-up-list" class="acc-body lean-list"></div>
+          <div class="acc-collapse">
+            <div id="ev-up-list" class="acc-body lean-list"></div>
+          </div>
         </section>
 
         <section class="folio-block acc-section sec-down-col" id="ev-down-wrap">
           <button type="button" class="acc-toggle k-down" id="acc-btn-down" aria-expanded="false" aria-controls="ev-down-list">
             <span class="acc-title"><i class="sec-dot dot-down"></i>Downstream <span id="ev-down-cnt" class="acc-count">0</span></span>
             <span class="acc-box" aria-hidden="true">
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-                <path class="acc-v" d="M6 2.5v7"/>
-                <path d="M2.5 6h7"/>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+                <path class="acc-v" d="M6 1.8v8.4"/>
+                <path d="M1.8 6h8.4"/>
               </svg>
             </span>
           </button>
-          <div id="ev-down-list" class="acc-body lean-list"></div>
+          <div class="acc-collapse">
+            <div id="ev-down-list" class="acc-body lean-list"></div>
+          </div>
         </section>
 
         <section class="folio-block acc-section sec-biblio" id="ev-chap-wrap">
           <button type="button" class="acc-toggle k-amber" id="acc-btn-chap" aria-expanded="false" aria-controls="ev-chap-list">
             <span class="acc-title"><i class="sec-dot dot-lib"></i>Chapters <span id="ev-chap-cnt" class="acc-count">0</span></span>
             <span class="acc-box" aria-hidden="true">
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-                <path class="acc-v" d="M6 2.5v7"/>
-                <path d="M2.5 6h7"/>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+                <path class="acc-v" d="M6 1.8v8.4"/>
+                <path d="M1.8 6h8.4"/>
               </svg>
             </span>
           </button>
-          <div id="ev-chap-list" class="acc-body biblio-list"></div>
+          <div class="acc-collapse">
+            <div id="ev-chap-list" class="acc-body biblio-list"></div>
+          </div>
         </section>
       </div>
     </div>
@@ -254,26 +262,30 @@
           <button type="button" class="acc-toggle" id="acc-btn-p-events" aria-expanded="false" aria-controls="p-events">
             <span class="acc-title">Associated Concepts <span id="p-events-cnt" class="acc-count">0</span></span>
             <span class="acc-box" aria-hidden="true">
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-                <path class="acc-v" d="M6 2.5v7"/>
-                <path d="M2.5 6h7"/>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+                <path class="acc-v" d="M6 1.8v8.4"/>
+                <path d="M1.8 6h8.4"/>
               </svg>
             </span>
           </button>
-          <div id="p-events" class="acc-body lean-list"></div>
+          <div class="acc-collapse">
+            <div id="p-events" class="acc-body lean-list"></div>
+          </div>
         </section>
 
         <section class="folio-block acc-section" id="p-peers-wrap">
           <button type="button" class="acc-toggle" id="acc-btn-p-peers" aria-expanded="false" aria-controls="p-peers">
             <span class="acc-title">Connected Figures <span id="p-peers-cnt" class="acc-count">0</span></span>
             <span class="acc-box" aria-hidden="true">
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-                <path class="acc-v" d="M6 2.5v7"/>
-                <path d="M2.5 6h7"/>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+                <path class="acc-v" d="M6 1.8v8.4"/>
+                <path d="M1.8 6h8.4"/>
               </svg>
             </span>
           </button>
-          <div id="p-peers" class="acc-body people-row"></div>
+          <div class="acc-collapse">
+            <div id="p-peers" class="acc-body people-row"></div>
+          </div>
         </section>
       </div>
     </div>
