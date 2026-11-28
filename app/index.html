@@ -82,6 +82,12 @@
         <pattern id="plate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="8" stroke="#1d1d1b" stroke-width="0.6" stroke-opacity="0.11" />
         </pattern>
+
+        <pattern id="bp-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 24 120 M 48 0 L 48 120 M 72 0 L 72 120 M 96 0 L 96 120 M 0 24 L 120 24 M 0 48 L 120 48 M 0 72 L 120 72 M 0 96 L 120 96"
+                fill="none" stroke="#cfe5f7" stroke-width="0.5" stroke-opacity="0.08" />
+          <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#cfe5f7" stroke-width="0.8" stroke-opacity="0.17" />
+        </pattern>
       </defs>
 
       <g id="camera-group">
@@ -111,12 +117,15 @@
       </div>
     </div>
 
-    <!-- Bottom-Left Dual Print Edition Switcher + Local Read Progress (Single Outer Frame) -->
+    <!-- Bottom-Left Print Edition Switcher + Local Read Progress (Single Outer Frame) -->
     <div class="edition-dock" role="group" aria-label="Print edition style">
       <span class="cc-cell cc-label">Edition</span>
       <div class="ed-tabs">
         <button class="ed-btn active" data-edition="antique" title="Antique Parchment Cartographic Atlas">Atlas</button>
         <button class="ed-btn" data-edition="plate" title="19th-Century Natural History Engraving Plate">Plate</button>
+        <button class="ed-btn" data-edition="blueprint" title="19th-Century Architectural Cyanotype Blueprint (Dark)">Blueprint</button>
+        <button class="ed-btn" data-edition="chart" title="Engraved Nocturne Celestial Chart (Dark)">Chart</button>
+        <button class="ed-btn" data-edition="folio" title="Minimal Scholarly Broadsheet Table">Folio</button>
       </div>
       <span id="read-progress" class="cc-cell read-prog" title="Concepts marked as read"><i class="rp-check">✓</i> <span id="read-count">0 / 0</span></span>
     </div>

@@ -8,32 +8,94 @@
 
   const EDITION_PALETTE = {
     antique: {
+      isDark: false,
       up: '#225870',
       down: '#9e2a2b',
       neutral: '#5c4936',
       amber: '#b8842f',
       read: '#2a5d4f',
+      checkInk: '#faf5e8',
       dotFill: '#faf5e8',
       dotStroke: '#3a2b1d',
       refFill: '#e8cf9d',
       refStroke: '#a87d32',
       foot: '#a17428',
+      activeHalo: 'rgba(158, 42, 43, 0.12)',
+      refHalo: 'rgba(207, 160, 82, 0.16)',
+      footHalo: 'rgba(161, 116, 40, 0.16)',
     },
     plate: {
+      isDark: false,
       up: '#21495b',
       down: '#8f2822',
       neutral: '#383732',
       amber: '#9c7429',
       read: '#2a5649',
+      checkInk: '#f4f2ea',
       dotFill: '#f4f2ea',
       dotStroke: '#1d1d1b',
       refFill: '#e5d3ab',
       refStroke: '#87631f',
       foot: '#87631f',
+      activeHalo: 'rgba(143, 40, 34, 0.12)',
+      refHalo: 'rgba(156, 116, 41, 0.16)',
+      footHalo: 'rgba(135, 99, 31, 0.16)',
+    },
+    blueprint: {
+      isDark: true,
+      up: '#77c6e0',
+      down: '#e08d4f',
+      neutral: '#8eb1cc',
+      amber: '#dfbe6f',
+      read: '#6ec4a7',
+      checkInk: '#10202e',
+      dotFill: '#16293a',
+      dotStroke: '#dceaf6',
+      refFill: '#3b4a42',
+      refStroke: '#dfbe6f',
+      foot: '#c4a65e',
+      activeHalo: 'rgba(224, 141, 79, 0.18)',
+      refHalo: 'rgba(223, 190, 111, 0.16)',
+      footHalo: 'rgba(196, 166, 94, 0.18)',
+    },
+    chart: {
+      isDark: true,
+      up: '#7da9c9',
+      down: '#d96d5b',
+      neutral: '#9c927d',
+      amber: '#d4b06a',
+      read: '#72b899',
+      checkInk: '#101216',
+      dotFill: '#17191f',
+      dotStroke: '#e6decb',
+      refFill: '#352f24',
+      refStroke: '#d4b06a',
+      foot: '#b89552',
+      activeHalo: 'rgba(217, 109, 91, 0.18)',
+      refHalo: 'rgba(212, 176, 106, 0.16)',
+      footHalo: 'rgba(184, 149, 82, 0.18)',
+    },
+    folio: {
+      isDark: false,
+      up: '#1f536b',
+      down: '#9e2a2b',
+      neutral: '#57554f',
+      amber: '#a67624',
+      read: '#27584a',
+      checkInk: '#fcfbf8',
+      dotFill: '#fcfbf8',
+      dotStroke: '#191918',
+      refFill: '#efe3c6',
+      refStroke: '#a67624',
+      foot: '#8a6c34',
+      activeHalo: 'rgba(158, 42, 43, 0.11)',
+      refHalo: 'rgba(166, 118, 36, 0.15)',
+      footHalo: 'rgba(138, 108, 52, 0.15)',
     },
   };
 
   const PLATE_TINTS = ['#dfd2c3', '#cfd8d5', '#d4dbcc', '#d7d2db', '#e2d9bd', '#d6ccd1'];
+  const CHART_TINTS = ['#3a2b2a', '#23313a', '#283329', '#30293a', '#383123', '#352831'];
   const PLATE_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
   const MAP_BOUNDS = { minX: 14, maxX: 2186, minY: 12, maxY: 1168 };
@@ -42,7 +104,7 @@
   const DEFAULT_FOLIO_W = 455;
   const STORAGE_FOLIO_W = 'tabula_folio_width_v1';
 
-  const VALID_EDITIONS = new Set(['antique', 'plate']);
+  const VALID_EDITIONS = new Set(['antique', 'plate', 'blueprint', 'chart', 'folio']);
   const initEd = new URLSearchParams(window.location.search).get('edition');
 
   // ============================================================================
@@ -457,8 +519,10 @@
     if (hit) return hit;
     const dx = p3.x - p0.x, dy = p3.y - p0.y;
     let res;
-    if (state.edition === 'plate') {
-      const cOff = Math.max(46, Math.abs(dx) * 0.46);
+    if (state.edition === 'plate' || state.edition === 'folio' || state.edition === 'blueprint') {
+      const cOff = state.edition === 'blueprint'
+        ? Math.max(36, Math.abs(dx) * 0.34)
+        : Math.max(46, Math.abs(dx) * 0.46);
       const dir = dx >= 0 ? 1 : -1;
       res = trimBezier(p0, { x: p0.x + dir * cOff, y: p0.y }, { x: p3.x - dir * cOff, y: p3.y }, p3, startPad, endPad);
     } else {
@@ -540,6 +604,9 @@
     ornamentsLayer.innerHTML = '';
     const boxes = computeRegionBoxes();
     if (state.edition === 'plate') renderPlateStage(boxes);
+    else if (state.edition === 'blueprint') renderBlueprintStage(boxes);
+    else if (state.edition === 'chart') renderChartStage(boxes);
+    else if (state.edition === 'folio') renderFolioStage(boxes);
     else renderAntiqueStage(boxes);
     renderTimelineAxis();
   }
@@ -653,6 +720,132 @@
     ct.appendChild(el('text', { x: 196, y: 112, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#43423c' }, state.meta.author));
     ct.appendChild(el('text', { x: 196, y: 142, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#6d6b61' }, metaStatsLine()));
     ct.appendChild(el('text', { x: 196, y: 168, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 12.5, fill: '#8f2822' }, 'Press ⌘K to search · Press ? for shortcuts'));
+    ornamentsLayer.appendChild(ct);
+  }
+
+  function renderBlueprintStage(boxes) {
+    backdropLayer.appendChild(el('rect', { x: -400, y: -400, width: 3000, height: 1980, fill: '#16293a' }));
+    backdropLayer.appendChild(el('rect', { x: -400, y: -400, width: 3000, height: 1980, fill: 'url(#bp-grid)' }));
+    backdropLayer.appendChild(el('rect', { x: 32, y: 26, width: 2136, height: 1128, fill: 'none', stroke: '#cfe5f7', 'stroke-width': 1.3, 'stroke-opacity': 0.65 }));
+    backdropLayer.appendChild(el('rect', { x: 38, y: 32, width: 2124, height: 1116, fill: 'none', stroke: '#cfe5f7', 'stroke-width': 0.5, 'stroke-opacity': 0.35 }));
+
+    // Corner registration crosshairs
+    [[54, 48], [2146, 48], [54, 1132], [2146, 1132]].forEach(([rx, ry]) => {
+      ornamentsLayer.appendChild(el('circle', { cx: rx, cy: ry, r: 5, fill: 'none', stroke: '#cfe5f7', 'stroke-width': 0.7, 'stroke-opacity': 0.5 }));
+      ornamentsLayer.appendChild(el('path', { d: `M ${rx - 9} ${ry} H ${rx + 9} M ${rx} ${ry - 9} V ${ry + 9}`, stroke: '#cfe5f7', 'stroke-width': 0.7, 'stroke-opacity': 0.5 }));
+    });
+
+    for (const b of boxes) {
+      const rg = el('g', { class: 'realm-group', 'data-realm': b.region.id });
+      rg.appendChild(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: '#22425e', 'fill-opacity': 0.34, stroke: '#9cc1df', 'stroke-width': 0.9, 'stroke-opacity': 0.52 }));
+      // Architectural corner brackets
+      const k = 12;
+      const corners = [
+        `M ${b.x} ${b.y + k} V ${b.y} H ${b.x + k}`,
+        `M ${b.x + b.w - k} ${b.y} H ${b.x + b.w} V ${b.y + k}`,
+        `M ${b.x} ${b.y + b.h - k} V ${b.y + b.h} H ${b.x + k}`,
+        `M ${b.x + b.w - k} ${b.y + b.h} H ${b.x + b.w} V ${b.y + b.h - k}`,
+      ];
+      corners.forEach((d) => rg.appendChild(el('path', { d, fill: 'none', stroke: '#e6f1fa', 'stroke-width': 1.5, 'stroke-opacity': 0.72 })));
+      const zoneNum = String(b.idx + 1).padStart(2, '0');
+      rg.appendChild(el('text', { x: b.x + 16, y: b.y + 22, class: 'bp-head' }, `ZONE ${zoneNum} · ${(b.region.short_label || b.region.title).toUpperCase()}`));
+      regionsLayer.appendChild(rg);
+    }
+
+    // Engineering Title Stamp (Bottom-Left)
+    const ct = el('g', { transform: 'translate(74, 876)' });
+    ct.appendChild(el('rect', { x: 0, y: 0, width: 390, height: 184, fill: '#122230', 'fill-opacity': 0.94, stroke: '#cfe5f7', 'stroke-width': 1.1, 'stroke-opacity': 0.72 }));
+    ct.appendChild(el('line', { x1: 0, y1: 34, x2: 390, y2: 34, stroke: '#cfe5f7', 'stroke-width': 0.6, 'stroke-opacity': 0.45 }));
+    ct.appendChild(el('line', { x1: 0, y1: 140, x2: 390, y2: 140, stroke: '#cfe5f7', 'stroke-width': 0.6, 'stroke-opacity': 0.45 }));
+    ct.appendChild(el('text', { x: 16, y: 22, 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.5, 'letter-spacing': 2, fill: '#9cc1df' }, 'TABULA · CYANOTYPE BLUEPRINT'));
+    ct.appendChild(el('text', { x: 16, y: 78, 'font-family': 'Cormorant Garamond, serif', 'font-size': 27, 'font-weight': 700, fill: '#edf4fa' }, state.meta.title));
+    ct.appendChild(el('text', { x: 16, y: 106, 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#b6c9d9' }, state.meta.author));
+    ct.appendChild(el('text', { x: 16, y: 166, 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#77c6e0' }, metaStatsLine()));
+    ornamentsLayer.appendChild(ct);
+  }
+
+  function renderChartStage(boxes) {
+    backdropLayer.appendChild(el('rect', { x: -400, y: -400, width: 3000, height: 1980, fill: '#15171c' }));
+
+    // Celestial meridian arcs & compass radials
+    const cx = 252, cy = 735, r = 42;
+    [480, 840, 1220, 1600, 1980].forEach((rad) => {
+      backdropLayer.appendChild(el('circle', { cx: 1100, cy: 1480, r: rad, fill: 'none', stroke: '#cbb482', 'stroke-width': 0.65, 'stroke-opacity': 0.1 }));
+    });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      backdropLayer.appendChild(el('line', {
+        x1: cx, y1: cy, x2: cx + Math.cos(a) * 2600, y2: cy + Math.sin(a) * 2600,
+        stroke: '#cbb482', 'stroke-opacity': 0.08, 'stroke-width': 0.6,
+      }));
+    }
+
+    backdropLayer.appendChild(el('rect', { x: 30, y: 24, width: 2140, height: 1132, fill: 'none', stroke: '#cbb482', 'stroke-width': 1.2, 'stroke-opacity': 0.5 }));
+    backdropLayer.appendChild(el('rect', { x: 36, y: 30, width: 2128, height: 1120, fill: 'none', stroke: '#cbb482', 'stroke-width': 0.5, 'stroke-opacity': 0.28 }));
+
+    for (const b of boxes) {
+      const d = buildOrganicLandPath(b.x, b.y, b.w, b.h, b.idx + 1);
+      const rg = el('g', { class: 'realm-group', 'data-realm': b.region.id });
+      rg.appendChild(el('path', { d, fill: CHART_TINTS[b.idx % CHART_TINTS.length], 'fill-opacity': 0.62, stroke: '#cbb482', 'stroke-width': 0.9, 'stroke-opacity': 0.36 }));
+      const label = (b.region.latin_title || b.region.title || '').toUpperCase();
+      rg.appendChild(el('text', { class: 'chart-head', x: b.x + b.w * 0.5, y: b.y + 28 }, label));
+      regionsLayer.appendChild(rg);
+    }
+
+    // Nocturne engraved star compass
+    const cg = el('g', { transform: `translate(${cx}, ${cy})` });
+    cg.appendChild(el('circle', { r, fill: '#17191f', 'fill-opacity': 0.85, stroke: '#cbb482', 'stroke-width': 0.9, 'stroke-opacity': 0.6 }));
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const len = i % 2 === 0 ? r * 0.88 : r * 0.52, side = r * 0.12;
+      const px = Math.sin(a) * len, py = -Math.cos(a) * len;
+      const lx = Math.sin(a - Math.PI / 2) * side, ly = -Math.cos(a - Math.PI / 2) * side;
+      const rx = Math.sin(a + Math.PI / 2) * side, ry = -Math.cos(a + Math.PI / 2) * side;
+      cg.appendChild(el('polygon', { points: `0,0 ${lx},${ly} ${px},${py}`, fill: i === 0 ? '#d96d5b' : '#cbb482', 'fill-opacity': 0.85 }));
+      cg.appendChild(el('polygon', { points: `0,0 ${px},${py} ${rx},${ry}`, fill: '#2a2d36', stroke: '#cbb482', 'stroke-width': 0.4 }));
+    }
+    cg.appendChild(el('text', { x: 0, y: -r - 7, 'text-anchor': 'middle', fill: '#d96d5b', 'font-family': 'Cinzel, serif', 'font-size': 11, 'font-weight': 700 }, 'N'));
+    ornamentsLayer.appendChild(cg);
+
+    const ct = el('g', { transform: 'translate(64, 886)' });
+    ct.appendChild(el('rect', { x: 0, y: 0, width: 380, height: 170, fill: '#17191f', 'fill-opacity': 0.94, stroke: '#cbb482', 'stroke-width': 1.1, 'stroke-opacity': 0.65 }));
+    ct.appendChild(el('rect', { x: 6, y: 6, width: 368, height: 158, fill: 'none', stroke: '#cbb482', 'stroke-width': 0.5, 'stroke-opacity': 0.35 }));
+    ct.appendChild(el('text', { x: 190, y: 40, 'text-anchor': 'middle', 'font-family': 'Cinzel, serif', 'font-size': 11.5, 'letter-spacing': 2.6, fill: '#d4b06a' }, 'TABULA · NOCTURNE CHART'));
+    ct.appendChild(el('line', { x1: 78, y1: 52, x2: 302, y2: 52, stroke: '#cbb482', 'stroke-width': 0.6, 'stroke-opacity': 0.45 }));
+    ct.appendChild(el('text', { x: 190, y: 84, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-size': 25, 'font-weight': 700, fill: '#ece6d8' }, state.meta.title));
+    ct.appendChild(el('text', { x: 190, y: 108, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14, fill: '#b9b09d' }, state.meta.author));
+    ct.appendChild(el('text', { x: 190, y: 134, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 9, fill: '#827a6a' }, metaStatsLine()));
+    ct.appendChild(el('text', { x: 190, y: 153, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 12, fill: '#b9b09d' }, 'Press ⌘K to search · Press ? for shortcuts'));
+    ornamentsLayer.appendChild(ct);
+  }
+
+  function renderFolioStage(boxes) {
+    backdropLayer.appendChild(el('rect', { x: -400, y: -400, width: 3000, height: 1980, fill: '#fcfbf8' }));
+    // Minimal scholarly broadsheet top/bottom double rules only
+    backdropLayer.appendChild(el('line', { x1: 56, y1: 34, x2: 2144, y2: 34, stroke: '#191918', 'stroke-width': 1.4 }));
+    backdropLayer.appendChild(el('line', { x1: 56, y1: 38, x2: 2144, y2: 38, stroke: '#191918', 'stroke-width': 0.5 }));
+    backdropLayer.appendChild(el('line', { x1: 56, y1: 1142, x2: 2144, y2: 1142, stroke: '#191918', 'stroke-width': 0.5 }));
+    backdropLayer.appendChild(el('line', { x1: 56, y1: 1146, x2: 2144, y2: 1146, stroke: '#191918', 'stroke-width': 1.4 }));
+
+    for (const b of boxes) {
+      const roman = PLATE_ROMAN[b.idx] || String(b.idx + 1);
+      const rg = el('g', { class: 'realm-group', 'data-realm': b.region.id });
+      rg.appendChild(el('line', { x1: 72, y1: b.y, x2: 2128, y2: b.y, stroke: '#191918', 'stroke-width': 0.75, 'stroke-opacity': 0.24 }));
+      rg.appendChild(el('text', { x: 76, y: b.y + 19, class: 'folio-head-svg' }, `${roman}. ${(b.region.title || '').toUpperCase()}`));
+      if (b.region.subtitle) {
+        rg.appendChild(el('text', { x: 2124, y: b.y + 19, 'text-anchor': 'end', class: 'folio-sub-svg' }, b.region.subtitle));
+      }
+      regionsLayer.appendChild(rg);
+    }
+
+    // Minimal typographic colophon (no heavy box)
+    const ct = el('g', { transform: 'translate(76, 916)' });
+    ct.appendChild(el('line', { x1: 0, y1: 0, x2: 356, y2: 0, stroke: '#191918', 'stroke-width': 1.2 }));
+    ct.appendChild(el('line', { x1: 0, y1: 128, x2: 356, y2: 128, stroke: '#191918', 'stroke-width': 0.7 }));
+    ct.appendChild(el('text', { x: 0, y: 24, 'font-family': 'Cinzel, serif', 'font-size': 10, 'letter-spacing': 2.4, fill: '#76746e' }, 'TABULA · FOLIO BROADSHEET'));
+    ct.appendChild(el('text', { x: 0, y: 60, 'font-family': 'Cormorant Garamond, serif', 'font-size': 28, 'font-weight': 700, fill: '#191918' }, state.meta.title));
+    ct.appendChild(el('text', { x: 0, y: 84, 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#474642' }, state.meta.author));
+    ct.appendChild(el('text', { x: 0, y: 112, 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#76746e' }, metaStatsLine()));
     ornamentsLayer.appendChild(ct);
   }
 
@@ -821,11 +1014,11 @@
       // - Amber DASHED outer ring: Chapter Referenced ONLY (never decorative!)
       // - Brass solid outer ring: Figure footprint
       if (isSelected || isChapPrimary) {
-        g.appendChild(el('circle', { r: 15.5, fill: 'rgba(158, 42, 43, 0.12)', stroke: pal.down, 'stroke-width': 1.4 }));
+        g.appendChild(el('circle', { r: 15.5, fill: pal.activeHalo, stroke: pal.down, 'stroke-width': 1.4 }));
       } else if (isChapReferenced) {
-        g.appendChild(el('circle', { r: 14, fill: 'rgba(207, 160, 82, 0.16)', stroke: pal.amber, 'stroke-width': 1.2, 'stroke-dasharray': '3 2.5' }));
+        g.appendChild(el('circle', { r: 14, fill: pal.refHalo, stroke: pal.amber, 'stroke-width': 1.2, 'stroke-dasharray': '3 2.5' }));
       } else if (isFootprint) {
-        g.appendChild(el('circle', { r: 15.5, fill: 'rgba(161, 116, 40, 0.16)', stroke: pal.foot, 'stroke-width': 1.4 }));
+        g.appendChild(el('circle', { r: 15.5, fill: pal.footHalo, stroke: pal.foot, 'stroke-width': 1.4 }));
       }
 
       const isNeutral = !isSelected && !isChapPrimary && !isChapReferenced && !isFootprint && !isUp && !isDown;
@@ -843,21 +1036,21 @@
         : isRead ? pal.read
         : pal.dotStroke;
 
-      // NO decorative dashed ring on default Plate nodes!
+      // NO decorative dashed ring on default nodes in any edition
       g.appendChild(el('circle', { r: dotR, fill: dotFill, stroke: dotStroke, 'stroke-width': isSelected || isChapPrimary ? 1.8 : 1.4 }));
 
       if (isRead && !isChapReferenced) {
         g.appendChild(el('path', {
           d: 'M -3.1,0.2 L -0.9,2.5 L 3.4,-2.4',
           fill: 'none',
-          stroke: '#faf5e8',
+          stroke: pal.checkInk,
           'stroke-width': 1.65,
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
           'pointer-events': 'none',
         }));
       } else if (isNeutral) {
-        g.appendChild(el('circle', { r: 2.0, fill: state.edition === 'plate' ? '#1d1d1b' : '#3a2b1d' }));
+        g.appendChild(el('circle', { r: 2.0, fill: pal.dotStroke }));
       }
 
       g.appendChild(el('text', { class: 'city-label', y: 22 }, n.title));

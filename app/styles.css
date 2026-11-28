@@ -48,6 +48,75 @@ body[data-edition="plate"] {
   --font-mono: "JetBrains Mono", Menlo, monospace;
 }
 
+/* EDITION 3: 19th-Century Architectural Cyanotype Blueprint (Dark) */
+body[data-edition="blueprint"] {
+  --paper: #16293a;
+  --paper-hi: #1b3145;
+  --paper-deep: #10202e;
+  --ink: #e9eff4;
+  --ink-mid: #b6c9d9;
+  --ink-dim: #7b96ad;
+  --rule: rgba(206, 226, 244, 0.18);
+  --rule-strong: rgba(206, 226, 244, 0.44);
+  --crimson: #e08d4f;
+  --prussian: #77c6e0;
+  --amber: #dfbe6f;
+  --brass: #c4a65e;
+  --read-ink: #6ec4a7;
+  --halo: rgba(22, 41, 58, 0.94);
+  --chrome-bg: rgba(22, 41, 58, 0.94);
+  --font-display: "Cinzel", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif TC", "Songti TC", Georgia, serif;
+  --font-ui: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
+  --font-mono: "JetBrains Mono", Menlo, monospace;
+}
+
+/* EDITION 4: Engraved Nocturne Celestial Chart (Dark) */
+body[data-edition="chart"] {
+  --paper: #17191f;
+  --paper-hi: #1e2128;
+  --paper-deep: #101216;
+  --ink: #ece6d8;
+  --ink-mid: #b9b09d;
+  --ink-dim: #827a6a;
+  --rule: rgba(222, 208, 178, 0.17);
+  --rule-strong: rgba(222, 208, 178, 0.4);
+  --crimson: #d96d5b;
+  --prussian: #7da9c9;
+  --amber: #d4b06a;
+  --brass: #b89552;
+  --read-ink: #72b899;
+  --halo: rgba(23, 25, 31, 0.95);
+  --chrome-bg: rgba(23, 25, 31, 0.94);
+  --font-display: "Cinzel", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif TC", "Songti TC", Georgia, serif;
+  --font-ui: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
+  --font-mono: "JetBrains Mono", Menlo, monospace;
+}
+
+/* EDITION 5: Scholarly Minimal Broadsheet Folio (Light) */
+body[data-edition="folio"] {
+  --paper: #f5f4ef;
+  --paper-hi: #fcfbf8;
+  --paper-deep: #ebe9e1;
+  --ink: #191918;
+  --ink-mid: #474642;
+  --ink-dim: #76746e;
+  --rule: rgba(25, 25, 24, 0.15);
+  --rule-strong: rgba(25, 25, 24, 0.42);
+  --crimson: #9e2a2b;
+  --prussian: #1f536b;
+  --amber: #a67624;
+  --brass: #8a6c34;
+  --read-ink: #27584a;
+  --halo: rgba(252, 251, 248, 0.96);
+  --chrome-bg: rgba(252, 251, 248, 0.96);
+  --font-display: "Cinzel", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif TC", "Songti TC", Georgia, serif;
+  --font-ui: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
+  --font-mono: "JetBrains Mono", Menlo, monospace;
+}
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -166,7 +235,7 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
 }
 .idx-btn-people:hover,
 .idx-btn-people.is-active {
-  background: #3d2f22;
+  filter: brightness(0.88);
   border-color: var(--brass);
 }
 
@@ -244,6 +313,9 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
   mix-blend-mode: multiply;
 }
 body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
+body[data-edition="blueprint"] .paper-grain-overlay,
+body[data-edition="chart"] .paper-grain-overlay { opacity: 0.14; mix-blend-mode: overlay; }
+body[data-edition="folio"] .paper-grain-overlay { opacity: 0; }
 
 /* Dynamic Region Palette (Supports 2..6 regions) */
 .realm-group { transition: opacity 0.28s ease; }
@@ -273,6 +345,14 @@ body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
 
 .plate-head { font-family: "Cinzel", Georgia, serif; font-size: 11.5px; font-weight: 700; letter-spacing: 2.8px; fill: #1d1d1b; fill-opacity: 0.62; }
 .plate-sub  { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 13px; fill: #43423c; fill-opacity: 0.6; }
+
+.bp-head    { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 2.2px; fill: #cfe5f7; fill-opacity: 0.72; }
+.bp-sub     { font-family: var(--font-serif); font-style: italic; font-size: 13px; fill: #9ec0dc; fill-opacity: 0.66; }
+
+.chart-head { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 4px; fill: #d4b97c; fill-opacity: 0.36; text-anchor: middle; pointer-events: none; }
+
+.folio-head-svg { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 2.8px; fill: #191918; fill-opacity: 0.56; }
+.folio-sub-svg  { font-family: var(--font-serif); font-style: italic; font-size: 12.5px; fill: #474642; fill-opacity: 0.55; }
 
 /* Domain Mode Segmented Timeline Axis */
 .tl-meridian {
@@ -338,8 +418,8 @@ body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
 }
 .city-node.selected .city-label,
 .city-node.lib-primary .city-label { fill: var(--crimson); font-size: 13.4px; }
-.city-node.lib-referenced .city-label { fill: #7d5b20; font-weight: 600; font-size: 12px; }
-.city-node.footprint .city-label { fill: #7c5412; font-size: 13px; }
+.city-node.lib-referenced .city-label { fill: var(--amber); font-weight: 600; font-size: 12px; }
+.city-node.footprint .city-label { fill: var(--brass); font-size: 13px; }
 .city-node.is-read:not(.selected):not(.lib-primary):not(.lib-referenced):not(.footprint) .city-label {
   fill: var(--read-ink);
 }
@@ -429,9 +509,9 @@ body[data-edition="plate"] .paper-grain-overlay { opacity: 0.24; }
   background: transparent;
   color: var(--ink-mid);
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 0 9px;
+  padding: 0 8px;
   height: 100%;
   line-height: 1;
   cursor: pointer;
@@ -672,19 +752,30 @@ body.is-resizing .folio-resizer::after {
   transform: scaleY(0.2);
 }
 .acc-section.sec-up-col.is-open .acc-box {
-  border-color: rgba(34, 88, 112, 0.45);
-  background: rgba(34, 88, 112, 0.07);
+  border-color: color-mix(in srgb, var(--prussian) 48%, transparent);
+  background: color-mix(in srgb, var(--prussian) 10%, transparent);
   color: var(--prussian);
 }
 .acc-section.sec-down-col.is-open .acc-box {
-  border-color: rgba(158, 42, 43, 0.45);
-  background: rgba(158, 42, 43, 0.07);
+  border-color: color-mix(in srgb, var(--crimson) 48%, transparent);
+  background: color-mix(in srgb, var(--crimson) 10%, transparent);
   color: var(--crimson);
 }
 .acc-section.sec-biblio.is-open .acc-box {
-  border-color: rgba(184, 132, 47, 0.5);
-  background: rgba(184, 132, 47, 0.09);
+  border-color: color-mix(in srgb, var(--amber) 50%, transparent);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
   color: var(--amber);
+}
+
+body[data-edition="blueprint"] .seg-opt:not(.active):hover,
+body[data-edition="blueprint"] .ed-btn:not(.active):hover,
+body[data-edition="blueprint"] .close-btn:hover,
+body[data-edition="blueprint"] .acc-toggle:hover,
+body[data-edition="chart"] .seg-opt:not(.active):hover,
+body[data-edition="chart"] .ed-btn:not(.active):hover,
+body[data-edition="chart"] .close-btn:hover,
+body[data-edition="chart"] .acc-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* Progressive Smooth Accordion Reveal & Fade (0fr <-> 1fr + opacity) */
@@ -954,7 +1045,7 @@ body[data-edition="plate"] .pc-img { filter: grayscale(85%) sepia(15%) contrast(
 .coverage-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cov-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .cov-primary { background: var(--crimson); border: 1.5px solid var(--crimson); }
-.cov-ref { background: #e8cf9d; border: 1.4px dashed var(--amber); }
+.cov-ref { background: rgba(184, 132, 47, 0.26); border: 1.4px dashed var(--amber); }
 
 /* Quick Search & Shortcuts Modals */
 .search-sheet {
