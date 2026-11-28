@@ -55,7 +55,8 @@ Scholarly monograph broadsheet on pure off-white paper (`#fcfbf8`), zero backgro
 - **Decoupled from Map Print Editions**: The five print editions (`Atlas`, `Plate`, `Blueprint`, `Chart`, `Folio`) belong exclusively to the map canvas. The Library management workspace uses only a clean neutral **Light / Dark** theme (`data-theme="light" | "dark"`).
 - **Non-Blocky Continuous Three-Pane Layout**: Left sidebar (`224px` navigation + import/theme actions), center continuous hairline-divided list (`1fr` with minimal inline search), right preview inspector (`340px` with live mini SVG topology preview + metadata + open/export actions).
 - **Explicit Anti-Patterns**: No KPI counter boxes, no dashed dropzone banners sitting above content, no card-grid stacks with pill clutter.
-- **Opt-In Reading Queue**: `Saved Queue` displays only works explicitly bookmarked by the user; browsing uncurated works across all atlases is separated into `All Works` with `By Atlas` filtering.
+- **Opt-In Saved References (No Task / Finished States)**: The sidebar contains only 4 entries (`All Atlases`, `Books & Papers`, `Domains` | `Saved`). Saved works carry no `Finished` / to-do status; instead, the right inspector surfaces their conceptual footprint (`Primary Concepts` & `Referenced Concepts` deep-linking directly into the atlas) plus `Open Source ↗` and `Remove`.
+- **Viewer Breadcrumb Navigation**: Atlas view uses `❖ TABULA / <Atlas Title>` in the masthead (`❖ TABULA` links back to `library.html`; no raw `←` arrow icon).
 
 ### Dynamic Region Palette (2–6 Regions)
 Regions cycle deterministically through 6 muted mineral fills (`.land-0` to `.land-5`) in `Atlas` and 6 pale engraving washes (`PLATE_TINTS[0..5]`) in `Plate`.

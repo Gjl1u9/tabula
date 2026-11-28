@@ -1967,6 +1967,16 @@
     refreshViewportRect();
     setEdition(state.edition);
     applyCamera();
+
+    // Deep-link support from Library (?node=<id> or ?reading=<id>)
+    const params = new URLSearchParams(window.location.search);
+    const deepNode = params.get('node');
+    const deepReading = params.get('reading');
+    if (deepNode && state.nodeMap.has(deepNode)) {
+      openEvent(deepNode, true, true);
+    } else if (deepReading && state.chapMap.has(deepReading)) {
+      openChapterItem(deepReading, true);
+    }
   }
 
   init();
