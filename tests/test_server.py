@@ -65,7 +65,7 @@ class TestTabulaServer(unittest.TestCase):
         eco = json.loads(eco_body.decode("utf-8"))
         self.assertEqual(eco["meta"]["mode"], "domain")
         self.assertEqual(len(eco["nodes"]), 25)
-        self.assertEqual(len(eco["readings"]), 12)
+        self.assertEqual(len(eco["readings"]), 14)
 
     def test_serves_portraits_and_returns_404_for_missing(self):
         status, ctype, body = self._get("/portraits/john-bell.jpg")

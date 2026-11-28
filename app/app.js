@@ -1500,6 +1500,7 @@
           <span class="le-kind">${ch.label}</span>
         </div>
         <div class="le-meta">${ch.subtitle || ''}</div>
+        ${ch.source ? `<div class="le-source">${ch.source}${ch.url ? ' ↗' : ''}</div>` : ''}
         <div class="le-cov">
           <span><strong>${primTotal}</strong> primary</span>
           <span><em>${refTotal}</em> referenced</span>
@@ -1523,6 +1524,21 @@
     document.getElementById('ci-group').textContent = ch.group || '';
     document.getElementById('ci-title').textContent = ch.title;
     document.getElementById('ci-subtitle').textContent = ch.subtitle || '';
+    const srcBar = document.getElementById('ci-source-bar');
+    const srcName = document.getElementById('ci-source-name');
+    const srcLink = document.getElementById('ci-source-link');
+    if (ch.source || ch.url) {
+      srcBar.classList.remove('hidden');
+      srcName.textContent = ch.source || 'External Source';
+      if (ch.url) {
+        srcLink.href = ch.url;
+        srcLink.classList.remove('hidden');
+      } else {
+        srcLink.classList.add('hidden');
+      }
+    } else {
+      srcBar.classList.add('hidden');
+    }
     document.getElementById('ci-summary').textContent = ch.summary || '';
 
     const primList = document.getElementById('ci-primary-list');

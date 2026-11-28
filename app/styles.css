@@ -1025,6 +1025,13 @@ body[data-edition="plate"] .pc-img { filter: grayscale(85%) sepia(15%) contrast(
   padding: 1px 5px; border: 1px solid var(--crimson); color: var(--crimson); white-space: nowrap;
 }
 .le-meta { font-size: 12.8px; color: var(--ink-mid); margin-top: 2px; }
+.le-source {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--prussian);
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
 .le-cov {
   margin-top: 4px; font-family: var(--font-mono); font-size: 9px;
   color: var(--ink-dim); display: flex; gap: 11px;
@@ -1035,6 +1042,20 @@ body[data-edition="plate"] .pc-img { filter: grayscale(85%) sepia(15%) contrast(
 
 .lib-detail-title { margin: 4px 0 4px; font-size: 23px; line-height: 1.18; }
 .lib-detail-sub { font-size: 13.8px; color: var(--ink-mid); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+.reading-source-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 10px; margin-bottom: 12px;
+  background: var(--paper); border: 1px solid var(--rule);
+  font-family: var(--font-mono); font-size: 10px;
+}
+.reading-source-bar.hidden { display: none; }
+.rs-pub { color: var(--ink-mid); }
+.rs-link {
+  color: var(--prussian); text-decoration: none; font-weight: 500;
+  border-bottom: 1px dotted var(--prussian); white-space: nowrap;
+}
+.rs-link:hover { color: var(--crimson); border-bottom-color: var(--crimson); }
+.rs-link.hidden { display: none; }
 .lib-detail-summary { font-size: 15px; line-height: 1.76; color: var(--ink); margin: 0 0 12px; }
 
 .coverage-legend {

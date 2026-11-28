@@ -10,7 +10,8 @@ Tabula is a local-first visual reading atlas for structured guided orientation a
 2. **Neutral, Objective Editorial Tone**: All reading guides, node prose, and assistant communication must remain calm, factual, and analytical—no hype, no emotional filler, no exclamation marks in prose.
 3. **Single-Source Grounding (`mode: "source"`)**: Every claim, concept, and figure relationship must trace to the source text. Never fabricate quotes or events. Any `excerpt` marked `verified: true` must pass verbatim verification via `scripts/validate_atlas.py`.
 4. **Two-Layer Verification (`mode: "domain"`)**: Domain-exploration atlases may be drafted from model knowledge, but must undergo a second-layer verification pass (e.g., dedicated subagent researching authoritative sources) before publication.
-5. **Single Source of Truth**: Relationships are stored once (`edges[]`, `nodes[].figure_ids`, `chapters[].primary_node_ids / referenced_node_ids`); reverse indices are derived at runtime.
+5. **Authoritative Reading Sources (`readings[]`)**: Any `article` entry must come from a primary originator/lecture (e.g., Nobel Lecture, AEA Presidential Address), authoritative academic review/institution (e.g., *SEP*, *JEP*, *NBER*, *IMF*, *VoxEU*), or vetted editorial science/tech publication (e.g., *Quanta*, *ACM Queue*, *The Economist*). Exclude SEO farms, generic secondary blog summaries, and Wikipedia. Never guess `url`; verify every URL externally.
+6. **Single Source of Truth**: Relationships are stored once (`edges[]`, `nodes[].figure_ids`, `chapters[].primary_node_ids / referenced_node_ids`); reverse indices are derived at runtime.
 
 ---
 

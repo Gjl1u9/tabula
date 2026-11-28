@@ -152,7 +152,7 @@ test('domain mode Economics atlas maps readings, timeline eras, and yearToX mono
   assert.equal(idx.mode, 'domain');
   assert.equal(idx.regions.length, 4);
   assert.equal(idx.nodes.length, 25);
-  assert.equal(idx.chapters.length, 12); // readings normalized into collections
+  assert.equal(idx.chapters.length, 14); // readings normalized into collections (including 2 articles)
   assert.equal(idx.figures.length, 21);
 
   const segs = G.computeEraSegments(idx.timeline, 110, 2090);

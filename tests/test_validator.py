@@ -41,6 +41,14 @@ class TestValidateAtlas(unittest.TestCase):
         self.assertTrue(any("timeline.eras" in e for e in errs))
         self.assertTrue(any("missing integer year" in e for e in errs))
 
+    def test_rejects_invalid_reading_kind_and_url(self):
+        d = json.loads(ECONOMICS_ATLAS.read_text(encoding="utf-8"))
+        d["readings"][0]["kind"] = "tweet"
+        d["readings"][0]["url"] = "ftp://invalid.example.com"
+        errs = self._run(d)
+        self.assertTrue(any("invalid kind=" in e for e in errs))
+        self.assertTrue(any("invalid url=" in e for e in errs))
+
     def test_rejects_wrong_schema_version(self):
         d = copy.deepcopy(self.base)
         d["schema_version"] = "2.0"

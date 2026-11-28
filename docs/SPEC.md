@@ -74,6 +74,14 @@ All atlas instances must conform to `schema/atlas.schema.json`. To prevent drift
   - `referenced_node_ids`: `string[]` — concepts from other chapters explicitly echoed, depended upon, or revisited here (`Referenced`).
 - **Reverse Index**: A node's appearing chapters are derived at runtime from `chapters[]` (never duplicated on `Node`).
 
+#### `Reading` (`mode: "domain"` — Essential Literature)
+- Shares the exact `primary_node_ids` / `referenced_node_ids` / `group?` contract with `Chapter`, plus optional bibliographic metadata:
+  - `kind?`: `"book" | "paper" | "essay" | "report" | "article"`
+  - `year?`: original publication year
+  - `source?`: publisher, journal, or authoritative platform (e.g., `"Nobel Prize Lecture"`, `"Journal of Economic Perspectives"`, `"Stanford Encyclopedia of Philosophy"`)
+  - `url?`: verified public URL (`https://...`); must be externally verified during second-layer fact-checking (never guessed).
+- **Article Authority Policy**: Entries with `kind: "article"` must originate from (1) primary originators/lectures, (2) authoritative academic reviews or research institutions (*SEP*, *JEP*, *NBER*, *IMF*, *VoxEU*, *Our World in Data*), or (3) vetted editorial science/technical publications (*Quanta Magazine*, *ACM Queue*, *The Economist*). Content farms, generic secondary blog summaries, and Wikipedia entries are excluded.
+
 #### `Figure` (Key People — Optional)
 - **Fields**: `id`, `order`, `name`, `role`, `summary_role?`, `bio_md`, `portrait?`.
 - **Reverse Index**: A figure's associated nodes and chapters are derived at runtime from `nodes[].figure_ids` and `chapters[]`.

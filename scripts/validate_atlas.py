@@ -92,12 +92,20 @@ def validate_atlas(atlas_path: Path, source_dir: Path | None = None) -> list[str
         if not e.get("relation"):
             errors.append(f"Edge[{i}] missing relation description")
 
+    valid_kinds = {"book", "paper", "essay", "report", "article"}
     chap_ids = set()
     for c in data[collection_key]:
         cid = c.get("id")
         if not cid or cid in chap_ids:
             errors.append(f"Invalid or duplicate {collection_key[:-1]} id: {cid!r}")
         chap_ids.add(cid)
+        if collection_key == "readings":
+            kind = c.get("kind")
+            if kind is not None and kind not in valid_kinds:
+                errors.append(f"Reading {cid!r} has invalid kind={kind!r}")
+            url = c.get("url")
+            if url is not None and not (isinstance(url, str) and (url.startswith("https://") or url.startswith("http://"))):
+                errors.append(f"Reading {cid!r} has invalid url={url!r} (must start with http:// or https://)")
         prim = set(c.get("primary_node_ids", []))
         ref = set(c.get("referenced_node_ids", []))
         for nid in prim | ref:
