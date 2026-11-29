@@ -6,6 +6,19 @@ The contract is [`../schema/atlas.schema.json`](../schema/atlas.schema.json), an
 
 The atlas is a calm, factual reading guide: analytical, no hype, no exclamation marks. Write in the content language. Mark key terms in **bold**; when the content language differs from the source's, follow a term's first mention with the original in parentheses: **波函數（Wave Function）**. `content_md` supports `**bold**` and `*italic*`.
 
+### Audience
+
+The `audience` preference changes how much the prose assumes, never the tone.
+
+| | `intro` (default) | `advanced` |
+| :--- | :--- | :--- |
+| Terms | Each technical term gets a plain one-clause gloss the first time a node uses it | Terms used as the work uses them, defined only where the work defines them |
+| Notation | Described in words; a formula appears only when the argument turns on it, followed by what it says | Kept as the work writes it |
+| Argument | The idea, the work's clearest example of it, and why it matters downstream | The idea, the steps of the work's argument, and its exact claims and limits |
+| Length | 150–250 words, or 250–400 CJK characters | 200–300 words, or 300–450 CJK characters |
+
+Both levels stay grounded in the same text; `intro` chooses the work's own examples over outside analogies.
+
 ## Skeleton
 
 ```json
@@ -32,7 +45,7 @@ Domain mode replaces `chapters` with `readings` and adds `"timeline": { "eras": 
 
 `id`, `order` (1…), `title`, `short_label` (14 characters or fewer, shown as a map tab), `subtitle` (one line naming what the region holds), and optional `latin_title` (a Latin-style watermark in capitals, such as `TERRA NUMERORUM` or `MARE PROBABILITATIS`). Region titles, short labels, and subtitles are in English: they double as map navigation.
 
-## nodes (20–35)
+## nodes (count set by `scale`: concise 18–22, full 28–35)
 
 | Field | Rule |
 | :--- | :--- |
@@ -43,7 +56,7 @@ Domain mode replaces `chapters` with `readings` and adds `"timeline": { "eras": 
 | `location_tag` | where it lives: `Ch. 7`, `Intro`, `Sec. 3.2`, `Appendix`; in domain mode, the year |
 | `year` / `year_end` | domain mode: integer year (required), optional end year |
 | `figure_ids` | figures involved, `[]` when none |
-| `content_md` | 2–3 paragraphs (about 150–300 words, or 250–450 CJK characters): what the idea is, how the work argues it, and what it sets up downstream |
+| `content_md` | 2–3 paragraphs at the length the audience sets: what the idea is, how the work argues it, and what it sets up downstream |
 | `excerpt` | optional, see below |
 
 Leave `coords` to `layout_atlas.py`.

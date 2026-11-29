@@ -5,7 +5,7 @@ description: Build a Tabula reading atlas (`.atlas.json`) for a book or paper (E
 
 # Tabula Atlas
 
-An atlas maps the **landmarks** of a work or a field: 20–35 concept nodes grouped into 2–6 regions, joined by directed edges, and indexed by chapters (or readings) and figures. Tabula draws the map; this skill writes the data.
+An atlas maps the **landmarks** of a work or a field: concept nodes grouped into 2–6 regions, joined by directed edges, and indexed by chapters (or readings) and figures. Tabula draws the map; this skill writes the data.
 
 Two modes:
 
@@ -14,13 +14,43 @@ Two modes:
 
 `<skill>` below is this skill's directory. Run scripts with `python3` (`python` on Windows); they need only the standard library, plus `pypdf` or `pdftotext` for PDFs.
 
-## 1. Intake
+## 1. Onboarding
 
-Settle these with the user before reading the source:
+Settle the mode, then the preferences, before reading anything.
 
-- **Mode** and **input**: the EPUB/PDF path (source), or the field and its scope (domain).
-- **Content language**: the language of the user's request unless they name another. Node titles, prose, relations, summaries, and bios are written in it; excerpts stay in the source's own language.
-- **Atlas id**: a lowercase kebab-case slug of the title. List `~/Documents/Tabula/atlases/` and choose an id no file there uses, unless the user asked to replace that atlas.
+### Mode: decided by what the user gave
+
+| The user gave | Mode | Next |
+| :--- | :--- | :--- |
+| An EPUB or PDF file | source | No domain questions |
+| A field or topic, no file | domain | Ask the scope: field, angle, span of years |
+| A specific book or paper, no file | none yet | Source mode needs the text for verbatim verification: ask for the file, or offer a domain atlas of the book's field |
+| A file and a wish to map the wider field | unclear | Ask which mode |
+
+### Preferences: asked once, then remembered
+
+Read `~/Documents/Tabula/preferences.json` when it exists. It holds:
+
+```json
+{ "content_language": "zh-Hant", "audience": "intro", "scale": "full", "figures": "auto" }
+```
+
+| Key | Values | Default |
+| :--- | :--- | :--- |
+| `content_language` | a BCP 47 tag | the language of the user's request |
+| `audience` | `intro` (newcomers) or `advanced` (readers at home with the field's vocabulary) | `intro` |
+| `scale` | `concise` (18–22 nodes) or `full` (28–35 nodes) | `full` |
+| `figures` | `auto` (a figures index when the work or field turns on people), `yes`, `no` | `auto` |
+
+- **Preferences file exists**: state the preferences in one line and ask whether to keep them.
+- **No preferences file**: ask every preference in a single message, each with its default, together with the domain scope when there is one; use your harness's question tool when it has one. "Use the defaults" accepts them all. Then write the answers to the file.
+- A preference the user changes for this atlas only stays out of the file unless they say to keep it.
+
+The content language covers node titles, prose, relations, summaries, and bios; excerpts stay in the source's own language. The audience sets how the prose is written (see `atlas-format.md`), never the tone, which is neutral at every level. The source and fact-check standards are fixed and are not preferences.
+
+### Atlas id
+
+A lowercase kebab-case slug of the title. List `~/Documents/Tabula/atlases/` and choose an id no file there uses, unless the user asked to replace that atlas.
 
 Work in `~/Documents/Tabula/work/<id>/`. The draft is `atlas.json`, and source mode keeps the extracted text in `source/` so the atlas can be re-verified later.
 

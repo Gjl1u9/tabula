@@ -24,9 +24,9 @@ Done when every body section has notes.
 ## 3. Design the map
 
 - **Regions (2–6)**: the work's thematic axes. Parts become regions only when each part is a theme.
-- **Landmarks (20–35 nodes)**: the ideas a reader must hold to follow the argument. Merge near-duplicates. Every landmark belongs to one region and is `Primary` in the chapter that introduces it.
+- **Landmarks (count set by `scale`)**: the ideas a reader must hold to follow the argument. Merge near-duplicates. Every landmark belongs to one region and is `Primary` in the chapter that introduces it.
 - **Edges**: for each landmark, ask which earlier landmarks it needs (strong) or echoes (weak).
-- **Figures**: people the argument turns on. Leave them out for a work without a cast.
+- **Figures**: by the `figures` preference; under `auto`, the people the argument turns on, and none for a work without a cast.
 
 ## 4. Write the JSON
 

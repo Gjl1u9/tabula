@@ -4,15 +4,15 @@ The map is drafted from knowledge, so a second, independent fact-check pass is p
 
 ## 1. Scope
 
-Agree with the user on the field, the angle (for example "core theories and their lineage"), and the span of years.
+Use the field, angle (for example "core theories and their lineage"), and span of years settled in onboarding.
 
 ## 2. Draft
 
 - **Timeline eras (2–6)**: consecutive, non-overlapping integer year ranges covering the span. Each era gets equal width on the map whatever its length, so cut eras where the field's character changes.
 - **Regions (2–6)**: subfields or schools. Put the region whose landmarks are most recent last: the bottom-left of the map holds the title cartouche, and the layout pushes early bottom-row nodes rightward, off their year.
-- **Landmarks (20–30 nodes)**: ideas, each with `year` (first publication or formulation) and `location_tag` set to that year as text.
+- **Landmarks (count set by `scale`)**: ideas, each with `year` (first publication or formulation) and `location_tag` set to that year as text.
 - **Readings (10–20)**: the canonical works a newcomer should know, each linked to the landmarks it establishes (`primary_node_ids`) or engages (`referenced_node_ids`).
-- **Figures**: the people behind the landmarks.
+- **Figures**: by the `figures` preference; under `auto`, the people behind the landmarks.
 
 Write it by `atlas-format.md`. Leave `url` off any reading until step 3 confirms it.
 
