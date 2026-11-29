@@ -23,7 +23,10 @@
     visibleItems: [],
     selected: null,
     lastRemoved: null,
+    jobs: [], // Make Atlas jobs (desktop); rendered by make-atlas.js
+    pendingSelect: null, // atlas id to select once it appears in the archive
   };
+  const MK = () => window.TabulaMake || null;
 
   function esc(val) {
     return String(val == null ? '' : val)
@@ -272,6 +275,12 @@
       return;
     }
 
+    if (state.selected.kind === 'job') {
+      const job = state.jobs.find((j) => j.id === state.selected.id) || state.selected.job;
+      if (MK()) MK().renderJobInspector(job, { kickerEl, toolsEl, bodyEl, footEl });
+      return;
+    }
+
     if (state.selected.kind === 'atlas') {
       const rec = state.records.find((r) => r.id === state.selected.id) || state.selected.rec;
       const a = rec.data;
@@ -406,6 +415,12 @@
         if (!q) return true;
         return `${a.meta.title} ${a.meta.author} ${a.regions.map((r) => r.title).join(' ')}`.toLowerCase().includes(q);
       }).map((rec) => ({ kind: 'atlas', id: rec.id, rec }));
+      if (sub !== 'domain') {
+        const jobItems = state.jobs
+          .filter((j) => j.status !== 'done' && (!q || `${j.title} ${j.author}`.toLowerCase().includes(q)))
+          .map((j) => ({ kind: 'job', id: j.id, job: j }));
+        items = [...jobItems, ...items];
+      }
     } else {
       items = state.readings.filter((r) => {
         if (!saved.has(r.key)) return false;
@@ -432,7 +447,12 @@
     } else {
       for (const item of items) {
         const sel = state.selected && state.selected.kind === item.kind && state.selected.id === item.id;
-        if (item.kind === 'atlas') {
+        if (item.kind === 'job') {
+          if (!MK()) continue;
+          const row = MK().renderJobRow(item.job, sel);
+          row.addEventListener('click', () => { state.selected = item; render(); });
+          listEl.appendChild(row);
+        } else if (item.kind === 'atlas') {
           const a = item.rec.data;
           const rc = S.getReadNodeIds(a.meta.id).size;
           const tot = a.nodes.length;
@@ -449,6 +469,7 @@
               <div class="row-top">
                 <span class="row-title">${esc(a.meta.title)}</span>
                 <span class="kind-tag ${isDomain ? 'is-domain' : 'is-source'}">${isDomain ? 'Domain' : esc(a.meta.source_type)}</span>
+                ${MK() && MK().isNew(a.meta.id) ? '<span class="kind-tag is-ok">New</span>' : ''}
               </div>
               <div class="row-sub">${esc(a.meta.author)}</div>
               <div class="row-meta-pills">
@@ -633,6 +654,7 @@
   window.addEventListener('click', closeOverflowMenus);
 
   window.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('make-open')) return; // a Make Atlas sheet owns the keyboard
     const tag = (e.target && e.target.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) && !typing) {
@@ -701,7 +723,8 @@
     dragDepth = 0;
     overlay.classList.add('hidden');
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) importAtlasFile(file);
+    if (file && /\.(epub|pdf)$/i.test(file.name) && MK()) MK().openWithFile(file);
+    else if (file) importAtlasFile(file);
   });
 
   const desk = window.tabulaDesktop && window.tabulaDesktop.isDesktop ? window.tabulaDesktop : null;
@@ -732,12 +755,49 @@
     state.records = synced;
     saveRecordsCache(synced);
     const syncedFp = recordsFingerprint(synced);
-    if (force || syncedFp !== lastFp) {
+    const pending = state.pendingSelect && synced.find((r) => r.id === state.pendingSelect);
+    if (pending) {
+      state.pendingSelect = null;
+      state.nav = 'atlases:all';
+      state.selected = { kind: 'atlas', id: pending.id, rec: pending };
+    }
+    if (force || pending || syncedFp !== lastFp) {
       lastFp = syncedFp;
       buildReadingsIndex();
       render();
     }
   }
+
+  // Hooks for make-atlas.js (desktop Make Atlas).
+  window.TabulaLibrary = {
+    esc,
+    showToast,
+    setJobs(jobs) {
+      state.jobs = jobs || [];
+      render();
+    },
+    selectJob(id) {
+      const job = state.jobs.find((j) => j.id === id);
+      if (!job) return;
+      state.nav = 'atlases:all';
+      state.query = '';
+      state.selected = { kind: 'job', id, job };
+      render();
+    },
+    selectAtlas(id) {
+      const rec = state.records.find((r) => r.id === id);
+      if (rec) {
+        state.nav = 'atlases:all';
+        state.selected = { kind: 'atlas', id, rec };
+        render();
+      } else {
+        state.pendingSelect = id;
+        syncArchive(true);
+      }
+    },
+    atlasHref,
+    render,
+  };
 
   async function init() {
     if (!desk) {

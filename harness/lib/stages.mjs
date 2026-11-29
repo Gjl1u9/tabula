@@ -37,7 +37,7 @@ export function readPrompt({ book, section, withQuotes = true }) {
 // ---------------------------------------------------------------- design (reduce)
 
 export const DESIGN_SCHEMA = obj({
-  meta: obj({ title: str, subtitle: str, author: str }),
+  meta: obj({ title: str, subtitle: str, author: str, source_type: { type: 'string', enum: ['book', 'paper', 'article'] } }),
   regions: arr(obj({ id: str, title: str, short_label: str, subtitle: str, latin_title: str })),
   figures: arr(obj({ id: str, name: str, role: str, summary_role: str })),
   nodes: arr(obj({ id: str, title: str, region_id: str, section_file: str, location_tag: str, figure_ids: arr(str), gist: str })),
@@ -63,15 +63,15 @@ export function designPrompt({ book, sections, notes, prefs, rules }) {
     `<format_reference>\n${rules}\n</format_reference>`;
   const toc = sections.map((s) => `- ${s.file} | ${s.title} | ${s.words} words`).join('\n');
   const user =
-    `Book metadata (from the file; clean it up for meta): title="${book.title}", author="${book.author}".\n${prefsText(prefs)}\n\n` +
+    `Source metadata (from the file; often missing or wrong, so check it against the text): title="${book.title}", author="${book.author}".\n${prefsText(prefs)}\n\n` +
     `Body sections in reading order:\n${toc}\n\nReader notes per section (JSON):\n${JSON.stringify(notes)}\n\n` +
     'Design the atlas structure, without node prose:\n' +
-    '- meta: the work\'s own title, subtitle (or ""), and author(s).\n' +
+    '- meta: the work\'s own title, subtitle (or ""), author(s) as printed in the work, and source_type: `paper` for a research paper (abstract, numbered sections, references), `article` for an essay or magazine piece, otherwise `book`.\n' +
     '- regions (2-6): the work\'s thematic axes; parts become regions only when each part is a theme.\n' +
     '- nodes: the landmarks, merged across sections, each with the section_file that introduces it, location_tag equal to the label of the chapter containing that section, figure_ids, and a one-sentence gist in the content language.\n' +
     '- edges: from = what the target builds on. Every node has at least one edge; 1.5-2 edges per node.\n' +
     '- chapters: one per chapter of the work, in reading order. section_files lists every body section the chapter spans; a section that only continues the previous chapter (a table or figure page, a layout spill-over, a page whose title is just "TABLE n") goes under that chapter, never into a chapter of its own. ' +
-    'label: `Ch. ` plus the work\'s own numeral (`Ch. VII`; a lettered subsection of chapter VII is `Ch. VII-A`), or the work\'s own short name for unnumbered sections (`Foreword`, `Preface`, `Epilogue`). ' +
+    'label: `Ch. ` plus the work\'s own numeral (`Ch. VII`; a lettered subsection of chapter VII is `Ch. VII-A`); in a paper, `Sec. ` plus the section number (`Sec. 5`); or the work\'s own short name for unnumbered sections (`Foreword`, `Preface`, `Abstract`, `Epilogue`). A timeline, chronology, cast list or other list before the first chapter is front matter, not a chapter: leave it out. ' +
     'title: the work\'s chapter title, untranslated, without its numeral or letter. Then a subtitle and summary in the content language, group ("" if none; a lettered subsection\'s group is its parent chapter\'s title), primary_node_ids (landmarks introduced there) and referenced_node_ids (earlier landmarks it leans on). Every node is primary in at least one chapter.\n' +
     '- figures: by the figures preference; under auto, the people the argument turns on, or none.';
   return { system, user };

@@ -10,7 +10,7 @@ Scope: Single-Source Guided Reading (`mode: "source"`) and Domain Exploration (`
 Tabula is a **local-first visual reading atlas** designed for two distinct user intents:
 
 1. **Single-Source Guided Reading (`mode: "source"`)**: Structural orientation and conceptual mapping for a specific book, academic paper, or monograph.
-2. **Domain Exploration (`mode: "domain"`)**: Broad conceptual cartography across a discipline, combining geographic thematic `regions[]` (Y-axis) with a segmented equal-width `timeline.eras[]` chronology (X-axis) and essential literature `readings[]` (replacing `chapters[]`).
+2. **Domain Exploration (`mode: "domain"`)**: Broad conceptual cartography across a discipline, combining geographic thematic `regions[]` (Y-axis) with essential literature `readings[]` (replacing `chapters[]`). The X-axis is either a segmented equal-width `timeline.eras[]` chronology (a history map, every node dated) or, without `timeline`, prerequisite depth from foundations to advanced topics (a concepts map, nodes undated).
 
 ### Explicit Non-Goals
 - **No note-taking / PKM editor**: Tabula does not include rich-text editing, bi-directional block linking, daily journals, or workspace sync. It is a read-first companion upstream of tools like Obsidian or Heptabase.
@@ -32,8 +32,8 @@ All atlas instances must conform to `schema/atlas.schema.json`. To prevent drift
 | `regions` | `Region[]` | Yes | Dynamic array of 2–6 thematic spatial zones. |
 | `nodes` | `Node[]` | Yes | Core conceptual or argumentative landmarks. |
 | `edges` | `Edge[]` | Yes | Standalone directed dependency graph (`strong` / `weak`). |
-| `chapters` / `readings` | `Chapter[]` / `Reading[]` | Yes (mode-dependent) | `chapters[]` for `mode: "source"`, or `readings[]` (essential books & papers) for `mode: "domain"`. Both share identical `primary_node_ids` / `referenced_node_ids` semantics. |
-| `timeline` | `{ eras: Era[] }` | Required in `domain` | Optional segmented chronological axis (`2..6` equal-width era bands with vertical meridian guides) for `mode: "domain"`. |
+| `chapters` / `readings` | `Chapter[]` / `Reading[]` | Yes (mode-dependent) | `chapters[]` for `mode: "source"`, or `readings[]` (essential books & papers) for `mode: "domain"`, which may be empty when the reader asked for no recommended readings (the app then hides the Readings index). Both share identical `primary_node_ids` / `referenced_node_ids` semantics. |
+| `timeline` | `{ eras: Era[] }` | Optional (`domain`) | Segmented chronological axis (`2..6` equal-width era bands with vertical meridian guides) for a history map in `mode: "domain"`. With a timeline, every node needs an integer `year`; without one (a concepts map), nodes are placed by prerequisite depth and carry no year. |
 | `figures` | `Figure[]` | No (default `[]`) | Key people/voices in the source. If empty, the Figures index is hidden. |
 
 ### 2.2 Entities & Relationships
@@ -83,7 +83,10 @@ All atlas instances must conform to `schema/atlas.schema.json`. To prevent drift
 - **Article Authority Policy**: Entries with `kind: "article"` must originate from (1) primary originators/lectures, (2) authoritative academic reviews or research institutions (*SEP*, *JEP*, *NBER*, *IMF*, *VoxEU*, *Our World in Data*), or (3) vetted editorial science/technical publications (*Quanta Magazine*, *ACM Queue*, *The Economist*). Content farms, generic secondary blog summaries, and Wikipedia entries are excluded.
 
 #### `Figure` (Key People — Optional)
-- **Fields**: `id`, `order`, `name`, `role`, `summary_role?`, `bio_md`, `portrait?`.
+- **Fields**: `id`, `order`, `name`, `role`, `summary_role?`, `bio_md`, `portrait?`, `portrait_credit?`.
+- **`summary_role`**: starts with life years when known (`1815–1852 · Ch. 1`, `1955– · Part II`); the portrait step matches people by them.
+- **`portrait`**: either a relative path served by the desktop app (`portraits/<file>`) or an embedded thumbnail (`data:image/jpeg|png|webp;base64,…`, at most 96 KB), so one `.atlas.json` stays complete when exported or imported.
+- **`portrait_credit`** (`license`, `source_url`, `author?`, `license_url?`): required with an embedded portrait. Generated portraits come only from Wikimedia Commons under public domain, CC0, CC BY, or CC BY-SA, found through the person's Wikidata image (P18); the figure panel shows the credit under the portrait.
 - **Reverse Index**: A figure's associated nodes and chapters are derived at runtime from `nodes[].figure_ids` and `chapters[]`.
 
 ### 2.3 Verbatim Excerpt Policy (`excerpt?`)

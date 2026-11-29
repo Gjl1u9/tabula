@@ -321,7 +321,9 @@ function buildAppMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-const IS_SMOKE = process.argv.includes('--smoke-test');
+// --make-smoke: drives Make Atlas end to end (run with TABULA_MAKE_MOCK=1 and throwaway TABULA_* dirs).
+const IS_MAKE_SMOKE = process.argv.includes('--make-smoke');
+const IS_SMOKE = process.argv.includes('--smoke-test') || IS_MAKE_SMOKE;
 // Atlas opened in the viewer step of the smoke test; any id from the examples or the archive folder.
 const SMOKE_ATLAS = process.env.TABULA_SMOKE_ATLAS || 'six-math-essentials';
 
@@ -484,18 +486,108 @@ async function runSmokeTest() {
   app.exit(ok ? 0 : 1);
 }
 
+/**
+ * Make Atlas smoke test: setup sheet -> source -> review -> generating row -> ready atlas -> settings.
+ * Needs TABULA_SMOKE_MAKE_SOURCE (an EPUB or PDF); screenshots go to TABULA_SMOKE_SHOT_DIR.
+ */
+async function runMakeSmoke() {
+  const watchdog = setTimeout(() => { console.error('Make smoke test timed out after 90s'); app.exit(1); }, 90000);
+  const source = process.env.TABULA_SMOKE_MAKE_SOURCE;
+  const shotDir = process.env.TABULA_SMOKE_SHOT_DIR;
+  const errors = [];
+  mainWindow.webContents.on('console-message', (event) => {
+    const level = typeof event.level === 'string' ? event.level : String(event.level);
+    if (level === 'error' || level === '3') errors.push(`console[err]: ${event.message}`);
+  });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const js = (code) => mainWindow.webContents.executeJavaScript(code);
+  const shot = async (name) => {
+    if (!shotDir) return;
+    await sleep(250);
+    fs.mkdirSync(shotDir, { recursive: true });
+    fs.writeFileSync(path.join(shotDir, `${name}.png`), (await mainWindow.webContents.capturePage()).toPNG());
+  };
+  const waitFor = async (code, ms = 20000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { if (await js(code)) return true; await sleep(150); }
+    return false;
+  };
+
+  const loaded = new Promise((resolve) => mainWindow.webContents.once('did-finish-load', resolve));
+  await mainWindow.loadURL('tabula://app/library.html');
+  await loaded;
+  mainWindow.showInactive();
+  await sleep(500);
+  const steps = {};
+
+  steps.button = await js(`!document.getElementById('btn-make-atlas').classList.contains('hidden')`);
+  await js(`document.getElementById('btn-make-atlas').click()`);
+  steps.setup = await waitFor(`!!document.querySelector('.make-backdrop .mk-h1') && document.querySelector('.make-backdrop .mk-h1').textContent.includes('first atlas')`);
+  await shot('make-1-setup');
+  await js(`document.querySelector('#mk-lang .mk-popup').click()`);
+  await shot('make-1b-language-picker');
+  await js(`document.querySelector('#mk-lang .mk-popup').click()`);
+  await js(`document.querySelector('#mk-save').click()`);
+  steps.source = await waitFor(`!!document.querySelector('#mk-choose')`);
+  await js(`window.TabulaMake.openSourcePath(${JSON.stringify(source)})`);
+  steps.inspected = await waitFor(`!!document.querySelector('.mk-checks')`, 60000);
+  await shot('make-2-source');
+  await js(`document.querySelector('#mk-next').click()`);
+  steps.review = await waitFor(`!!document.querySelector('#mk-est .mk-group')`);
+  await js(`document.querySelector('#mk-model .mk-popup').click()`);
+  await shot('make-3-review');
+  await js(`document.querySelector('#mk-model .mk-popup').click(); document.querySelector('#mk-start').click()`);
+  steps.generating = await waitFor(`!!document.querySelector('.c-plate-row .kind-tag') && [...document.querySelectorAll('.kind-tag')].some((t) => t.textContent === 'Making')`);
+  await sleep(600);
+  await shot('make-4-generating');
+  steps.ready = await waitFor(`[...document.querySelectorAll('.kind-tag')].some((t) => t.textContent === 'New')`, 60000);
+  await shot('make-5-ready');
+  await js(`window.TabulaMake.openSettings('keys')`);
+  await sleep(300);
+  await shot('make-6-settings');
+
+  // A field of knowledge: source sheet -> domain review -> background job -> new atlas.
+  await js(`document.querySelector('.make-backdrop [data-close]').click()`);
+  await js(`window.TabulaMake.open()`);
+  steps.domainSource = await waitFor(`!!document.querySelector('[data-seg="kind"][data-val="field"]')`);
+  await js(`document.querySelector('[data-seg="kind"][data-val="field"]').click()`);
+  await js(`(() => { const el = document.querySelector('#mk-topic'); el.value = 'Behavioral economics'; el.dispatchEvent(new Event('input')); })()`);
+  await shot('make-7-field');
+  await js(`document.querySelector('#mk-next').click()`);
+  steps.domainReview = await waitFor(`!!document.querySelector('.mk-steps') && !!document.querySelector('#mk-est .mk-group')`);
+  await shot('make-8-domain-review');
+  await js(`document.querySelector('#mk-start').click()`);
+  steps.domainGenerating = await waitFor(`[...document.querySelectorAll('.kind-tag')].some((t) => t.textContent === 'Making') && [...document.querySelectorAll('.kind-tag')].some((t) => t.textContent === 'Domain')`);
+  await sleep(600);
+  await shot('make-9-domain-generating');
+  steps.domainReady = await waitFor(`[...document.querySelectorAll('.kind-tag')].filter((t) => t.textContent === 'New').length >= 2`, 60000);
+  await shot('make-10-domain-ready');
+
+  const archive = getArchiveDir();
+  const made = fs.readdirSync(archive).filter((f) => f.endsWith('.atlas.json'));
+  let validAtlas = false;
+  try { validAtlas = made.length > 0 && Boolean(JSON.parse(fs.readFileSync(path.join(archive, made[0]), 'utf-8')).nodes.length); } catch (_) {}
+  clearTimeout(watchdog);
+  const ok = errors.length === 0 && Object.values(steps).every(Boolean) && validAtlas;
+  console.log(JSON.stringify({ ok, steps, made, validAtlas, errors }, null, 2));
+  app.exit(ok ? 0 : 1);
+}
+
 app.setName('Tabula');
+// Tests run against a throwaway profile (keys, jobs, caches) instead of the real one.
+if (process.env.TABULA_USER_DATA) app.setPath('userData', process.env.TABULA_USER_DATA);
 
 app.whenReady().then(() => {
   getArchiveDir();
   registerProtocol();
   registerIpc();
+  require('./make').register({ getArchiveDir, getWindow: () => mainWindow });
   buildAppMenu();
   createWindow();
   startArchiveWatcher();
 
   if (IS_SMOKE) {
-    runSmokeTest().catch((err) => {
+    (IS_MAKE_SMOKE ? runMakeSmoke() : runSmokeTest()).catch((err) => {
       console.error(err);
       app.exit(1);
     });

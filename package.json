@@ -1,6 +1,6 @@
 {
   "name": "tabula",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "author": "Tabula Contributors <tabula@users.noreply.github.com>",
   "main": "desktop/main.js",
@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "desktop": "electron .",
     "desktop:smoke": "electron . --smoke-test",
+    "desktop:make-smoke": "./scripts/make_smoke.sh",
     "desktop:pack": "electron-builder --dir",
     "desktop:dist": "electron-builder",
     "desktop:dist:mac": "electron-builder --mac dmg zip",
@@ -30,6 +31,11 @@
     "files": [
       "desktop/**/*",
       "app/**/*",
+      "harness/lib/**/*",
+      "harness/data/**/*",
+      "schema/atlas.schema.json",
+      "skills/tabula-atlas/references/**/*",
+      "skills/tabula-atlas/schema/**/*",
       "build/icon.png",
       "package.json"
     ],

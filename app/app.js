@@ -228,7 +228,7 @@
         singular: 'Reading',
         kicker: 'Literature Lens',
         heading: 'Essential Literature',
-        back: '← All Readings',
+        back: 'All Readings',
         searchPh: 'Filter books & papers by title, author, or theme…',
       };
     }
@@ -237,7 +237,7 @@
       singular: 'Chapter',
       kicker: 'Chapter Lens',
       heading: 'Table of Contents',
-      back: '← All Chapters',
+      back: 'All Chapters',
       searchPh: 'Filter chapters by title or theme…',
     };
   }
@@ -645,12 +645,73 @@
     else if (state.edition === 'folio') renderFolioStage(boxes);
     else renderAntiqueStage(boxes);
     renderTimelineAxis();
+    ornamentsLayer.querySelectorAll('[data-cartouche]').forEach(fitCartouche);
+    if (document.fonts && document.fonts.status !== 'loaded' && !renderEditionStage.refitPending) {
+      // Widths measured with a fallback font are wrong; measure again once the serif has loaded.
+      renderEditionStage.refitPending = true;
+      document.fonts.ready.then(() => { renderEditionStage(); renderAll(); });
+    }
+  }
+
+  /**
+   * Keep the title cartouche's text inside its frame. A title that does not fit first shrinks
+   * (down to 78% of its size), then breaks onto two lines; the frame grows downward and the
+   * whole cartouche moves up by the same amount so its bottom edge stays put. Author lines only
+   * shrink (down to 70%).
+   */
+  function fitCartouche(ct) {
+    let grow = 0;
+    for (const t of ct.querySelectorAll('text[data-fit]')) {
+      const max = Number(t.dataset.max);
+      const width = t.getComputedTextLength();
+      if (!width || width <= max) continue;
+      const base = parseFloat(getComputedStyle(t).fontSize) || 16;
+      const setSize = (px) => { t.style.fontSize = `${px}px`; };
+      if (t.dataset.fit === 'line' || base * (max / width) >= base * 0.78) {
+        setSize(Math.max(base * (t.dataset.fit === 'line' ? 0.7 : 0.78), base * (max / width) * 0.98));
+        continue;
+      }
+      // Two lines: break at the space nearest the middle, or mid-string for text without spaces.
+      const text = t.textContent;
+      const mid = text.length / 2;
+      let cut = -1;
+      for (let i = 0; i < text.length; i++) if (text[i] === ' ' && (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid))) cut = i;
+      const [a, b] = cut > 0 ? [text.slice(0, cut), text.slice(cut + 1)] : [text.slice(0, Math.ceil(mid)), text.slice(Math.ceil(mid))];
+      const x = t.getAttribute('x');
+      t.textContent = '';
+      const lineA = el('tspan', { x }, a);
+      const lineB = el('tspan', { x }, b);
+      t.append(lineA, lineB);
+      let size = base;
+      setSize(size);
+      const widest = () => Math.max(lineA.getComputedTextLength(), lineB.getComputedTextLength());
+      if (widest() > max) { size = Math.max(base * 0.7, base * (max / widest()) * 0.98); setSize(size); }
+      const lead = Math.round(size * 1.08);
+      lineB.setAttribute('dy', lead);
+      const y = Number(t.getAttribute('y'));
+      grow += lead;
+      for (const c of ct.children) {
+        if (c === t) continue;
+        if (c.tagName === 'rect' && Number(c.getAttribute('y')) <= y && Number(c.getAttribute('y')) + Number(c.getAttribute('height')) > y) {
+          c.setAttribute('height', Number(c.getAttribute('height')) + lead);
+        } else if (c.tagName === 'text' && Number(c.getAttribute('y')) > y) {
+          c.setAttribute('y', Number(c.getAttribute('y')) + lead);
+        } else if (c.tagName === 'line' && Number(c.getAttribute('y1')) > y) {
+          c.setAttribute('y1', Number(c.getAttribute('y1')) + lead);
+          c.setAttribute('y2', Number(c.getAttribute('y2')) + lead);
+        }
+      }
+    }
+    if (grow) {
+      const m = /translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)/.exec(ct.getAttribute('transform') || '');
+      if (m) ct.setAttribute('transform', `translate(${m[1]}, ${Number(m[2]) - grow})`);
+    }
   }
 
   function metaStatsLine() {
     const parts = [`${state.nodes.length} CONCEPTS`];
     if (state.figures.length) parts.push(`${state.figures.length} FIGURES`);
-    parts.push(`${state.chapters.length} ${colTerms().plural.toUpperCase()}`);
+    if (state.chapters.length) parts.push(`${state.chapters.length} ${colTerms().plural.toUpperCase()}`);
     return parts.join(' · ');
   }
 
@@ -713,13 +774,13 @@
     ornamentsLayer.appendChild(cg);
 
     // Dynamic Cartouche
-    const ct = el('g', { transform: 'translate(64, 886)' });
+    const ct = el('g', { transform: 'translate(64, 886)', 'data-cartouche': '' });
     ct.appendChild(el('rect', { x: 0, y: 0, width: 380, height: 170, fill: '#f3ead5', 'fill-opacity': 0.93, stroke: '#4a3928', 'stroke-width': 1.5 }));
     ct.appendChild(el('rect', { x: 6, y: 6, width: 368, height: 158, fill: 'none', stroke: '#8c6d46', 'stroke-width': 0.85 }));
     ct.appendChild(el('text', { x: 190, y: 40, 'text-anchor': 'middle', class: 'cart-latin' }, 'TABULA · ATLAS EDITION'));
     ct.appendChild(el('line', { x1: 78, y1: 52, x2: 302, y2: 52, stroke: '#8c6d46', 'stroke-width': 0.8 }));
-    ct.appendChild(el('text', { x: 190, y: 82, 'text-anchor': 'middle', class: 'cart-title' }, state.meta.title));
-    ct.appendChild(el('text', { x: 190, y: 106, 'text-anchor': 'middle', class: 'cart-sub' }, `Reading Atlas · ${state.meta.author}`));
+    ct.appendChild(el('text', { x: 190, y: 82, 'text-anchor': 'middle', class: 'cart-title', 'data-fit': 'title', 'data-max': 340 }, state.meta.title));
+    ct.appendChild(el('text', { x: 190, y: 106, 'text-anchor': 'middle', class: 'cart-sub', 'data-fit': 'line', 'data-max': 340 }, `Reading Atlas · ${state.meta.author}`));
     ct.appendChild(el('text', { x: 190, y: 132, 'text-anchor': 'middle', class: 'cart-meta' }, metaStatsLine()));
     ct.appendChild(el('text', { x: 190, y: 151, 'text-anchor': 'middle', class: 'cart-hint' }, 'Press ⌘K to search · Press ? for shortcuts'));
     ornamentsLayer.appendChild(ct);
@@ -747,13 +808,13 @@
       regionsLayer.appendChild(rg);
     }
 
-    const ct = el('g', { transform: 'translate(74, 868)' });
+    const ct = el('g', { transform: 'translate(74, 868)', 'data-cartouche': '' });
     ct.appendChild(el('rect', { x: 0, y: 0, width: 392, height: 196, fill: '#f4f2ea', stroke: '#1d1d1b', 'stroke-width': 1.3 }));
     ct.appendChild(el('rect', { x: 5, y: 5, width: 382, height: 186, fill: 'none', stroke: '#1d1d1b', 'stroke-width': 0.55 }));
     ct.appendChild(el('text', { x: 196, y: 38, 'text-anchor': 'middle', 'font-family': 'Cinzel, serif', 'font-size': 11, 'letter-spacing': 3, fill: '#43423c' }, 'TABULA · PLATE EDITION'));
     ct.appendChild(el('line', { x1: 64, y1: 50, x2: 328, y2: 50, stroke: '#1d1d1b', 'stroke-width': 0.6 }));
-    ct.appendChild(el('text', { x: 196, y: 86, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-size': 26, 'font-weight': 700, fill: '#1d1d1b' }, state.meta.title));
-    ct.appendChild(el('text', { x: 196, y: 112, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#43423c' }, state.meta.author));
+    ct.appendChild(el('text', { x: 196, y: 86, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-size': 26, 'font-weight': 700, fill: '#1d1d1b', 'data-fit': 'title', 'data-max': 350 }, state.meta.title));
+    ct.appendChild(el('text', { x: 196, y: 112, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#43423c', 'data-fit': 'line', 'data-max': 350 }, state.meta.author));
     ct.appendChild(el('text', { x: 196, y: 142, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#6d6b61' }, metaStatsLine()));
     ct.appendChild(el('text', { x: 196, y: 168, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 12.5, fill: '#8f2822' }, 'Press ⌘K to search · Press ? for shortcuts'));
     ornamentsLayer.appendChild(ct);
@@ -789,13 +850,13 @@
     }
 
     // Engineering Title Stamp (Bottom-Left)
-    const ct = el('g', { transform: 'translate(74, 876)' });
+    const ct = el('g', { transform: 'translate(74, 876)', 'data-cartouche': '' });
     ct.appendChild(el('rect', { x: 0, y: 0, width: 390, height: 184, fill: '#122230', 'fill-opacity': 0.94, stroke: '#cfe5f7', 'stroke-width': 1.1, 'stroke-opacity': 0.72 }));
     ct.appendChild(el('line', { x1: 0, y1: 34, x2: 390, y2: 34, stroke: '#cfe5f7', 'stroke-width': 0.6, 'stroke-opacity': 0.45 }));
     ct.appendChild(el('line', { x1: 0, y1: 140, x2: 390, y2: 140, stroke: '#cfe5f7', 'stroke-width': 0.6, 'stroke-opacity': 0.45 }));
     ct.appendChild(el('text', { x: 16, y: 22, 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.5, 'letter-spacing': 2, fill: '#9cc1df' }, 'TABULA · CYANOTYPE BLUEPRINT'));
-    ct.appendChild(el('text', { x: 16, y: 78, 'font-family': 'Cormorant Garamond, serif', 'font-size': 27, 'font-weight': 700, fill: '#edf4fa' }, state.meta.title));
-    ct.appendChild(el('text', { x: 16, y: 106, 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#b6c9d9' }, state.meta.author));
+    ct.appendChild(el('text', { x: 16, y: 78, 'font-family': 'Cormorant Garamond, serif', 'font-size': 27, 'font-weight': 700, fill: '#edf4fa', 'data-fit': 'title', 'data-max': 358 }, state.meta.title));
+    ct.appendChild(el('text', { x: 16, y: 106, 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#b6c9d9', 'data-fit': 'line', 'data-max': 358 }, state.meta.author));
     ct.appendChild(el('text', { x: 16, y: 166, 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#77c6e0' }, metaStatsLine()));
     ornamentsLayer.appendChild(ct);
   }
@@ -843,13 +904,13 @@
     cg.appendChild(el('text', { x: 0, y: -r - 7, 'text-anchor': 'middle', fill: '#d96d5b', 'font-family': 'Cinzel, serif', 'font-size': 11, 'font-weight': 700 }, 'N'));
     ornamentsLayer.appendChild(cg);
 
-    const ct = el('g', { transform: 'translate(64, 886)' });
+    const ct = el('g', { transform: 'translate(64, 886)', 'data-cartouche': '' });
     ct.appendChild(el('rect', { x: 0, y: 0, width: 380, height: 170, fill: '#17191f', 'fill-opacity': 0.94, stroke: '#cbb482', 'stroke-width': 1.1, 'stroke-opacity': 0.65 }));
     ct.appendChild(el('rect', { x: 6, y: 6, width: 368, height: 158, fill: 'none', stroke: '#cbb482', 'stroke-width': 0.5, 'stroke-opacity': 0.35 }));
     ct.appendChild(el('text', { x: 190, y: 40, 'text-anchor': 'middle', 'font-family': 'Cinzel, serif', 'font-size': 11.5, 'letter-spacing': 2.6, fill: '#d4b06a' }, 'TABULA · NOCTURNE CHART'));
     ct.appendChild(el('line', { x1: 78, y1: 52, x2: 302, y2: 52, stroke: '#cbb482', 'stroke-width': 0.6, 'stroke-opacity': 0.45 }));
-    ct.appendChild(el('text', { x: 190, y: 84, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-size': 25, 'font-weight': 700, fill: '#ece6d8' }, state.meta.title));
-    ct.appendChild(el('text', { x: 190, y: 108, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14, fill: '#b9b09d' }, state.meta.author));
+    ct.appendChild(el('text', { x: 190, y: 84, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-size': 25, 'font-weight': 700, fill: '#ece6d8', 'data-fit': 'title', 'data-max': 340 }, state.meta.title));
+    ct.appendChild(el('text', { x: 190, y: 108, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14, fill: '#b9b09d', 'data-fit': 'line', 'data-max': 340 }, state.meta.author));
     ct.appendChild(el('text', { x: 190, y: 134, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 9, fill: '#827a6a' }, metaStatsLine()));
     ct.appendChild(el('text', { x: 190, y: 153, 'text-anchor': 'middle', 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 12, fill: '#b9b09d' }, 'Press ⌘K to search · Press ? for shortcuts'));
     ornamentsLayer.appendChild(ct);
@@ -875,12 +936,12 @@
     }
 
     // Minimal typographic colophon (no heavy box)
-    const ct = el('g', { transform: 'translate(76, 916)' });
+    const ct = el('g', { transform: 'translate(76, 916)', 'data-cartouche': '' });
     ct.appendChild(el('line', { x1: 0, y1: 0, x2: 356, y2: 0, stroke: '#191918', 'stroke-width': 1.2 }));
     ct.appendChild(el('line', { x1: 0, y1: 128, x2: 356, y2: 128, stroke: '#191918', 'stroke-width': 0.7 }));
     ct.appendChild(el('text', { x: 0, y: 24, 'font-family': 'Cinzel, serif', 'font-size': 10, 'letter-spacing': 2.4, fill: '#76746e' }, 'TABULA · FOLIO BROADSHEET'));
-    ct.appendChild(el('text', { x: 0, y: 60, 'font-family': 'Cormorant Garamond, serif', 'font-size': 28, 'font-weight': 700, fill: '#191918' }, state.meta.title));
-    ct.appendChild(el('text', { x: 0, y: 84, 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#474642' }, state.meta.author));
+    ct.appendChild(el('text', { x: 0, y: 60, 'font-family': 'Cormorant Garamond, serif', 'font-size': 28, 'font-weight': 700, fill: '#191918', 'data-fit': 'title', 'data-max': 356 }, state.meta.title));
+    ct.appendChild(el('text', { x: 0, y: 84, 'font-family': 'Cormorant Garamond, serif', 'font-style': 'italic', 'font-size': 14.5, fill: '#474642', 'data-fit': 'line', 'data-max': 356 }, state.meta.author));
     ct.appendChild(el('text', { x: 0, y: 112, 'font-family': 'JetBrains Mono, monospace', 'font-size': 9.2, fill: '#76746e' }, metaStatsLine()));
     ornamentsLayer.appendChild(ct);
   }
@@ -1572,6 +1633,26 @@
     renderAll();
   }
 
+  // Attribution for an embedded portrait (CC BY / BY-SA require it). Built with textContent:
+  // author and licence strings come from the atlas file.
+  function renderPortraitCredit(f) {
+    const el = document.getElementById('p-portrait-credit');
+    const c = f.portrait && f.portrait_credit;
+    el.replaceChildren();
+    el.classList.toggle('hidden', !c);
+    if (!c) return;
+    el.append('Portrait');
+    if (c.author) el.append(` · ${c.author}`);
+    el.append(' · ');
+    const lic = document.createElement(c.license_url ? 'a' : 'span');
+    lic.textContent = c.license;
+    if (c.license_url) Object.assign(lic, { href: c.license_url, target: '_blank', rel: 'noopener noreferrer' });
+    el.append(lic, ' · ');
+    const src = document.createElement('a');
+    Object.assign(src, { href: c.source_url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Source' });
+    el.append(src);
+  }
+
   function openFigure(figureId, recordTrail = true) {
     const f = state.figureMap.get(figureId);
     if (!f) return;
@@ -1582,6 +1663,7 @@
     document.getElementById('p-portrait').innerHTML = f.portrait
       ? `<img src="${f.portrait}" alt="${f.name}" onerror="this.parentElement.textContent='${initials}'" />`
       : initials;
+    renderPortraitCredit(f);
     document.getElementById('p-part').textContent = f.summary_role || '';
     document.getElementById('p-name').textContent = f.name;
     document.getElementById('p-stance').textContent = f.role || '';
@@ -1699,7 +1781,9 @@
         const syncSave = () => {
           const saved = S.isReadingSaved(state.meta.id, ch.id);
           saveBtn.classList.toggle('is-saved', saved);
-          saveBtn.textContent = saved ? '★ Saved' : '+ Save';
+          saveBtn.querySelector('.save-label').textContent = saved ? 'On your shelf' : 'Save to shelf';
+          saveBtn.title = saved ? 'Remove from your Reference Shelf' : 'Save to your Reference Shelf';
+          saveBtn.setAttribute('aria-pressed', String(saved));
         };
         syncSave();
         saveBtn.onclick = () => {
@@ -1712,22 +1796,32 @@
       }
     }
     document.getElementById('ci-title').textContent = ch.title;
-    document.getElementById('ci-subtitle').textContent = ch.subtitle || '';
-    const srcBar = document.getElementById('ci-source-bar');
-    const srcName = document.getElementById('ci-source-name');
-    const srcLink = document.getElementById('ci-source-link');
-    if (ch.source || ch.url) {
-      srcBar.classList.remove('hidden');
-      srcName.textContent = ch.source || 'External Source';
-      if (ch.url) {
-        srcLink.href = ch.url;
-        srcLink.classList.remove('hidden');
-      } else {
-        srcLink.classList.add('hidden');
-      }
-    } else {
-      srcBar.classList.add('hidden');
+    // A reading's subtitle is "Authors — translated title" (atlas-format.md): shown as a labelled
+    // citation (author, where it appeared, link) under the translated title, not as one line.
+    const isReading = state.atlasMode === 'domain';
+    const cut = isReading && ch.subtitle ? ch.subtitle.indexOf(' — ') : -1;
+    const authors = isReading ? (cut >= 0 ? ch.subtitle.slice(0, cut) : ch.subtitle || '') : '';
+    const subEl = document.getElementById('ci-subtitle');
+    subEl.textContent = isReading ? (cut >= 0 ? ch.subtitle.slice(cut + 3) : '') : ch.subtitle || '';
+    subEl.classList.toggle('is-translation', isReading);
+    subEl.classList.toggle('is-empty', isReading && !subEl.textContent);
+    const cite = document.getElementById('ci-cite');
+    const row = (id, label, value) => {
+      const r = document.getElementById(id);
+      r.classList.toggle('hidden', !value);
+      if (label) r.querySelector('dt').textContent = label;
+      if (value && id !== 'ci-cite-link') r.querySelector('dd').textContent = value;
+    };
+    const sourceLabel = { book: 'Publisher', report: 'Issued by' }[ch.kind] || 'Published in';
+    row('ci-cite-author', authors.includes(',') || / and |&|、/.test(authors) ? 'Authors' : 'Author', authors);
+    row('ci-cite-source', sourceLabel, ch.source || '');
+    row('ci-cite-link', 'Link', ch.url || '');
+    if (ch.url) {
+      const link = document.getElementById('ci-source-link');
+      link.href = ch.url;
+      link.textContent = `${ch.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗`;
     }
+    cite.classList.toggle('hidden', !isReading || !(authors || ch.source || ch.url));
     document.getElementById('ci-summary').textContent = ch.summary || '';
 
     const primList = document.getElementById('ci-primary-list');
@@ -1861,9 +1955,11 @@
     document.getElementById('chap-dir-kicker').textContent = ct.kicker;
     document.getElementById('chap-dir-heading').textContent = ct.heading;
     document.getElementById('chap-dir-source').textContent = state.meta.title;
-    document.getElementById('btn-back-chap').textContent = ct.back;
+    document.querySelector('#btn-back-chap .back-label').textContent = ct.back;
     document.getElementById('chap-search').placeholder = ct.searchPh;
     document.getElementById('chap-count').textContent = String(state.chapters.length);
+    // A domain atlas made without readings has no index to open.
+    document.getElementById('btn-chapters').classList.toggle('hidden', state.chapters.length === 0);
 
     const btnPeople = document.getElementById('btn-people');
     if (state.figures.length === 0) {

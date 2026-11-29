@@ -1,0 +1,48 @@
+{
+  "_comment": "Shared cases for the portrait matcher: tests/test_skill.py (fetch_portraits.py) and tests/portraits.test.mjs (harness/lib/portraits.mjs) must both pass them.",
+  "search_name": [
+    ["尼爾斯·波耳 (Niels Bohr)", "Niels Bohr"],
+    ["Ada Lovelace", "Ada Lovelace"],
+    ["庫爾特·哥德爾（Kurt Gödel）", "Kurt Gödel"],
+    ["J·巴克利·羅瑟 (J. Barkley Rosser)", "J. Barkley Rosser"]
+  ],
+  "years_of": [
+    ["1815–1852 · 第 1、12 章", [1815, 1852]],
+    ["1955– · 第 8–9 章", [1955, null]],
+    ["b. 1906 · Ch. I, VI–VIII", [1906, null]],
+    ["1847 · Ch. IV", null],
+    ["Ch. II–V", null],
+    ["Foreword · Ed.", null]
+  ],
+  "is_free_license": [
+    ["pd", "Public domain", true],
+    ["cc0", "CC0", true],
+    ["cc-by-4.0", "CC BY 4.0", true],
+    ["cc-by-sa-2.0-de", "CC BY-SA 2.0 de", true],
+    ["cc-by-nc-sa-4.0", "CC BY-NC-SA 4.0", false],
+    ["cc-by-nd-3.0", "CC BY-ND 3.0", false],
+    ["", "Public domain", true],
+    ["", "Fair use", false],
+    ["gfdl", "GFDL", false]
+  ],
+  "plain_text": [
+    ["<bdi><a href=\"x\">Alfred Edward Chalon</a></bdi>", "Alfred Edward Chalon"],
+    ["Unknown author Unknown author", "Unknown author"],
+    ["Elliott &amp; Fry", "Elliott & Fry"]
+  ],
+  "match_by_years": {
+    "candidates": [
+      { "qid": "Q726779", "birth": 1862, "death": 1956 },
+      { "qid": "Q129819", "birth": 1848, "death": 1930 },
+      { "qid": "Q20965550", "birth": 1863, "death": 1945 },
+      { "qid": "Q0", "birth": null, "death": null }
+    ],
+    "cases": [
+      [[1862, 1956], ["Q726779"]],
+      [[1863, null], ["Q20965550"]],
+      [[1849, 1931], ["Q129819"]],
+      [[1700, 1750], []],
+      [null, []]
+    ]
+  }
+}

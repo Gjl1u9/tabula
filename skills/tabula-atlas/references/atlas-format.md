@@ -35,7 +35,7 @@ Both levels stay grounded in the same text; `intro` chooses the work's own examp
 }
 ```
 
-Domain mode replaces `chapters` with `readings` and adds `"timeline": { "eras": [ … ] }`.
+Domain mode replaces `chapters` with `readings`, and a history map adds `"timeline": { "eras": [ … ] }` (a concepts map has none; see `domain-mode.md`).
 
 ## meta
 
@@ -55,8 +55,8 @@ Domain mode replaces `chapters` with `readings` and adds `"timeline": { "eras": 
 | `order` | 1…N in the work's reading order |
 | `title` | the landmark's name, short enough for a map label (about 6 words or 14 CJK characters) |
 | `region_id` | one region |
-| `location_tag` | where it lives, in the chapter `label` form: `Ch. 7`, `Preface`, `Ch. 7 · Sec. 3`; in domain mode, the year |
-| `year` / `year_end` | domain mode: integer year (required), optional end year |
+| `location_tag` | where it lives, in the chapter `label` form: `Ch. 7`, `Preface`, `Ch. 7 · Sec. 3`; in domain mode, the year (history) or the region's short label (concepts) |
+| `year` / `year_end` | domain mode with a timeline: integer year (required), optional end year; none on a concepts map |
 | `figure_ids` | figures involved, `[]` when none |
 | `content_md` | 2–3 paragraphs at the length the audience sets: what the idea is, how the work argues it, and what it sets up downstream |
 | `excerpt` | optional, see below |
@@ -86,17 +86,17 @@ Leave `coords` to `layout_atlas.py`.
 `id` (`ch-01`), `order`, `label`, `title` (the work's chapter title, untranslated), optional `subtitle` and `group` (the Part it sits in, such as `Part I: …`), `summary` (1–2 sentences), `primary_node_ids` (landmarks introduced here), and `referenced_node_ids` (earlier landmarks this chapter leans on).
 
 - **Which sections**: every body section from `source-mode.md` step 1, in reading order. Front matter that argues (preface, foreword, introduction) takes `order` 0; the numbered chapters follow from 1.
-- **`label`**: `Ch. ` plus the work's own numeral (`Ch. 7`, `Ch. VII`) for numbered chapters; the work's own name (`Preface`, `Introduction`, `Epilogue`, `Appendix A`) otherwise.
+- **`label`**: `Ch. ` plus the work's own numeral (`Ch. 7`, `Ch. VII`) for numbered chapters; `Sec. ` plus the section number (`Sec. 5`) for a paper's numbered sections; the work's own name (`Preface`, `Introduction`, `Abstract`, `Epilogue`, `Appendix A`) otherwise. A timeline, chronology, or cast list before the first chapter is front matter, not a chapter.
 - **Coverage**: every node is primary in at least one chapter and never both primary and referenced in the same chapter. A chapter may have no primary node of its own when the scale leaves fewer landmarks than chapters; it then lists the landmarks it leans on as referenced.
 
 ## readings (domain mode)
 
-As chapters, plus `year`, `kind` (`book`, `paper`, `essay`, `report`, or `article`), `source` (publisher, journal, or institution), and `url` (only when confirmed in the fact-check). `label` reads like `1776 · Book`; `subtitle` reads like `Adam Smith — 國富論`.
+As chapters, plus `year`, `kind` (`book`, `paper`, `essay`, `report`, or `article`), `source` (the publisher of a book or report, the journal or venue of a paper or article), and `url` (only when confirmed in the fact-check). `label` reads like `1776 · Book`; `subtitle` is the authors, then ` — ` and the title in the content language when it differs: `Adam Smith — 國富論` (the app shows the two parts as the author row and the translated title). The list may be empty when the reader asked for no readings.
 
 ## figures
 
-When the `figures` preference leaves no one to list, write `"figures": []`. Otherwise each figure has `id`, `order`, `name` (in the content language, with the original in parentheses when it differs: `尼爾斯·波耳 (Niels Bohr)`), `role` (one line), `summary_role` (a short tag such as `1885–1962 · Part I–II`), and `bio_md` (one or two paragraphs about the person's part in the work, grounded like everything else). Omit `portrait`.
+When the `figures` preference leaves no one to list, write `"figures": []`. Otherwise each figure has `id`, `order`, `name` (in the content language, with the original in parentheses when it differs: `尼爾斯·波耳 (Niels Bohr)`), `role` (one line), `summary_role` (a short tag such as `1885–1962 · Part I–II`; start it with the person's life years whenever they are known, `1955– ·` for the living, because the portrait step matches people by those years), and `bio_md` (one or two paragraphs about the person's part in the work, grounded like everything else). Leave out `portrait` and `portrait_credit`; `fetch_portraits.py` adds them.
 
-## timeline (domain mode)
+## timeline (domain mode, history maps only)
 
 `eras`: 2–6 entries of `{ "id", "label", "start_year", "end_year" }`, consecutive and non-overlapping.

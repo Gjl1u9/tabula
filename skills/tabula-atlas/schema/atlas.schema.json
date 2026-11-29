@@ -151,7 +151,7 @@
     },
     "readings": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "items": {
         "type": "object",
         "required": ["id", "order", "label", "title", "summary", "primary_node_ids", "referenced_node_ids"],
@@ -192,7 +192,18 @@
           "role": { "type": "string", "minLength": 1 },
           "summary_role": { "type": "string" },
           "bio_md": { "type": "string", "minLength": 1 },
-          "portrait": { "type": "string" }
+          "portrait": { "type": "string", "minLength": 1 },
+          "portrait_credit": {
+            "type": "object",
+            "required": ["license", "source_url"],
+            "additionalProperties": false,
+            "properties": {
+              "author": { "type": "string" },
+              "license": { "type": "string", "minLength": 1 },
+              "license_url": { "type": "string" },
+              "source_url": { "type": "string", "minLength": 1 }
+            }
+          }
         }
       }
     }

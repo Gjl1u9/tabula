@@ -59,10 +59,12 @@ export function resolveAnchor(text, start, end, maxChars = 900) {
   return tail.slice(0, stop).replace(/\s+/g, ' ').trim();
 }
 
-const APPARATUS = /^(title page|title$|half title|copyright|contents|table of contents|index|notes?( \d+)?|bibliography|references|acknowledg|about the author|newsletter|dedication|epigraph|permissions|also by|praise for|reviews?$|photo credits|cover)/i;
+const APPARATUS = /^(title page|title$|half title|front matter|copyright|contents|table of contents|index|notes?( \d+)?|bibliography|references|acknowledg|about the author|newsletter|dedication|epigraph|permissions|also by|praise for|reviews?$|(photo|illustration|image|picture) credits|credits$|cover|glossary|formulary|answers to|solutions to|(annotated )?further reading|physical constants)/i;
+// Leading numbering and "Appendix II" prefixes are ignored when matching ("12 Acknowledgments", "Appendix III Glossary").
+const NUMBERING = /^((appendix|chapter|part)\s+[\dIVXLCA-Z]{1,6}\b[.:]?\s*|\d{1,3}(\.\d+)*\.?\s+)/i;
 
 /** Body vs apparatus (see skills/tabula-atlas/references/source-mode.md step 1). */
 export function isBody(section) {
-  if (APPARATUS.test(section.title.trim())) return false;
+  if (APPARATUS.test(section.title.trim().replace(NUMBERING, ''))) return false;
   return section.words >= 150;
 }

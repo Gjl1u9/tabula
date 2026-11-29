@@ -28,6 +28,10 @@ COMPASS_CENTER, COMPASS_CLEARANCE = (252, 735), 110
 CARTOUCHE_ZONE = (0, 500, 840, 1180)  # x0, x1, y0, y1 (cartouche box 64..444 x 886..1056 plus margin)
 MIN_NODE_SPACING = 120
 
+# Embedded figure portraits: small base64 thumbnails only, so one .atlas.json stays portable.
+PORTRAIT_DATA_URI = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$")
+MAX_PORTRAIT_CHARS = 96 * 1024
+
 
 def _schema_errors(value, schema: dict, path: str, errors: list[str]) -> None:
     """Validate the JSON-schema subset used by atlas.schema.json."""
@@ -131,10 +135,12 @@ def _check_semantics(data: dict, source_dir: Path | None) -> list[str]:
         errors.append(f"Missing required collection key for mode={mode!r}: {collection_key}")
         return errors
 
-    if mode == "domain":
-        timeline = data.get("timeline")
-        if not timeline or not isinstance(timeline.get("eras"), list) or not (2 <= len(timeline["eras"]) <= 6):
-            errors.append("Domain mode requires timeline.eras with 2..6 era entries")
+    # A domain atlas is either historical (a timeline of eras, every node dated) or conceptual
+    # (no timeline; nodes run from foundations to advanced topics and need no year).
+    timeline = data.get("timeline") if mode == "domain" else None
+    if timeline is not None:
+        if not isinstance(timeline.get("eras"), list) or not (2 <= len(timeline["eras"]) <= 6):
+            errors.append("A domain timeline needs timeline.eras with 2..6 era entries")
         else:
             prev_end = None
             for era in timeline["eras"]:
@@ -162,6 +168,17 @@ def _check_semantics(data: dict, source_dir: Path | None) -> list[str]:
         if not fid or fid in figure_ids:
             errors.append(f"Invalid or duplicate figure id: {fid!r}")
         figure_ids.add(fid)
+        portrait = f.get("portrait")
+        if isinstance(portrait, str) and portrait.startswith("data:"):
+            # Embedded portraits come from outside the source, so their licence travels with them.
+            if not PORTRAIT_DATA_URI.match(portrait):
+                errors.append(f"Figure {fid!r}: embedded portrait must be a base64 JPEG, PNG or WebP data URI")
+            elif len(portrait) > MAX_PORTRAIT_CHARS:
+                errors.append(f"Figure {fid!r}: embedded portrait is {len(portrait) // 1024} KB, limit {MAX_PORTRAIT_CHARS // 1024} KB")
+            if "portrait_credit" not in f:
+                errors.append(f"Figure {fid!r}: embedded portrait needs portrait_credit (license and source_url)")
+        if "portrait_credit" in f and not portrait:
+            errors.append(f"Figure {fid!r}: portrait_credit without a portrait")
 
     node_ids = set()
     for n in data["nodes"]:
@@ -171,8 +188,8 @@ def _check_semantics(data: dict, source_dir: Path | None) -> list[str]:
         node_ids.add(nid)
         if n.get("region_id") not in region_ids:
             errors.append(f"Node {nid!r} references unknown region_id {n.get('region_id')!r}")
-        if mode == "domain" and not isinstance(n.get("year"), int):
-            errors.append(f"Domain node {nid!r} missing integer year")
+        if timeline is not None and not isinstance(n.get("year"), int):
+            errors.append(f"Domain node {nid!r} missing integer year (required when the atlas has a timeline)")
         for fid in n.get("figure_ids", []):
             if fid not in figure_ids:
                 errors.append(f"Node {nid!r} references unknown figure_id {fid!r}")

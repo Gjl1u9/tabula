@@ -33,13 +33,21 @@ class TestValidateAtlas(unittest.TestCase):
         errs = validate_atlas.validate_atlas(ECONOMICS_ATLAS)
         self.assertEqual(errs, [])
 
-    def test_domain_mode_requires_timeline_and_node_years(self):
+    def test_domain_timeline_requires_eras_and_node_years(self):
         d = json.loads(ECONOMICS_ATLAS.read_text(encoding="utf-8"))
-        d.pop("timeline", None)
+        d["timeline"]["eras"] = d["timeline"]["eras"][:1]
         d["nodes"][0].pop("year", None)
         errs = self._run(d)
         self.assertTrue(any("timeline.eras" in e for e in errs))
         self.assertTrue(any("missing integer year" in e for e in errs))
+
+    def test_domain_concepts_map_needs_no_timeline_or_years(self):
+        d = json.loads(ECONOMICS_ATLAS.read_text(encoding="utf-8"))
+        d.pop("timeline")
+        for n in d["nodes"]:
+            n.pop("year", None)
+            n.pop("year_end", None)
+        self.assertEqual(self._run(d), [])
 
     def test_rejects_invalid_reading_kind_and_url(self):
         d = json.loads(ECONOMICS_ATLAS.read_text(encoding="utf-8"))
@@ -103,6 +111,29 @@ class TestValidateAtlas(unittest.TestCase):
             d["nodes"][0]["excerpt"]["text"] = "This quote was completely fabricated and does not exist in source."
             errs = self._run(d, src_dir)
             self.assertTrue(any("failed verbatim verification" in e for e in errs))
+
+    def test_embedded_portrait_rules(self):
+        d = copy.deepcopy(self.base)
+        fig = d["figures"][0]
+        fig["portrait"] = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ=="
+        fig["portrait_credit"] = {"license": "Public domain", "source_url": "https://commons.wikimedia.org/wiki/File:X.jpg"}
+        self.assertEqual(self._run(d), [])
+
+        del fig["portrait_credit"]
+        self.assertTrue(any("needs portrait_credit" in e for e in self._run(d)))
+
+        fig["portrait_credit"] = {"license": "CC0"}
+        self.assertTrue(any("missing required key 'source_url'" in e for e in self._run(d)))
+
+        fig["portrait_credit"] = {"license": "CC0", "source_url": "https://x"}
+        fig["portrait"] = "data:image/gif;base64,R0lGOD=="
+        self.assertTrue(any("base64 JPEG, PNG or WebP" in e for e in self._run(d)))
+
+        fig["portrait"] = "data:image/png;base64," + "A" * (100 * 1024)
+        self.assertTrue(any("limit 96 KB" in e for e in self._run(d)))
+
+        fig.pop("portrait")
+        self.assertTrue(any("portrait_credit without a portrait" in e for e in self._run(d)))
 
 
 if __name__ == "__main__":

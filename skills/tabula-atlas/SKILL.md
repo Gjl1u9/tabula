@@ -23,7 +23,7 @@ Settle the mode, then the preferences, before reading anything.
 | The user gave | Mode | Next |
 | :--- | :--- | :--- |
 | An EPUB or PDF file | source | No domain questions |
-| A field or topic, no file | domain | Ask the scope: field, angle, span of years |
+| A field or topic, no file | domain | Ask the scope: field, angle, span of years, and the years of the readings to recommend (any, or a range) |
 | A specific book or paper, no file | none yet | Source mode needs the text for verbatim verification: ask for the file, or offer a domain atlas of the book's field |
 | A file and a wish to map the wider field | unclear | Ask which mode |
 
@@ -32,7 +32,7 @@ Settle the mode, then the preferences, before reading anything.
 Read `~/Documents/Tabula/preferences.json` when it exists. It holds:
 
 ```json
-{ "content_language": "zh-Hant", "audience": "intro", "scale": "full", "figures": "auto" }
+{ "content_language": "zh-Hant", "audience": "intro", "scale": "full", "figures": "auto", "readings": "yes", "reading_kinds": ["book", "paper", "article", "essay", "report"] }
 ```
 
 | Key | Values | Default |
@@ -41,6 +41,8 @@ Read `~/Documents/Tabula/preferences.json` when it exists. It holds:
 | `audience` | `intro` (newcomers) or `advanced` (readers at home with the field's vocabulary) | `intro` |
 | `scale` | `concise` (18–22 nodes) or `full` (28–35 nodes) | `full` |
 | `figures` | `auto` (a figures index when the work or field turns on people), `yes`, `no` | `auto` |
+| `readings` | domain mode: `yes` (recommend readings) or `no` (none; the atlas has an empty `readings` list) | `yes` |
+| `reading_kinds` | domain mode: which kinds to recommend, any of `book`, `paper`, `article`, `essay`, `report` | all five |
 
 - **Preferences file exists**: state the preferences in one line and ask whether to keep them.
 - **No preferences file**: ask every preference in a single message, each with its default, together with the domain scope when there is one; use your harness's question tool when it has one. "Use the defaults" accepts them all. Then write the answers to the file.
@@ -71,7 +73,17 @@ python3 <skill>/scripts/layout_atlas.py ~/Documents/Tabula/work/<id>/atlas.json 
 
 Done when it prints no `warning:` lines. A crowded region means splitting the region or merging nodes; fix the data and rerun.
 
-## 4. Validate
+## 4. Portraits
+
+Skip this step when `figures` is empty. Otherwise:
+
+```bash
+python3 <skill>/scripts/fetch_portraits.py ~/Documents/Tabula/work/<id>/atlas.json
+```
+
+It matches each figure to Wikidata by the life years at the start of `summary_role`, then embeds a free-licence Commons thumbnail and its `portrait_credit`. For each `AMBIGUOUS` figure, compare the listed candidates with the figure's name, dates, and role. Rerun with `--pick <figure-id>=<Qid>` for each one that is clearly the same person; leave the rest out. Never write `portrait` or `portrait_credit` by hand. A figure without a portrait shows initials in the app.
+
+## 5. Validate
 
 ```bash
 python3 <skill>/scripts/validate_atlas.py ~/Documents/Tabula/work/<id>/atlas.json ~/Documents/Tabula/work/<id>/source   # source mode
@@ -80,11 +92,11 @@ python3 <skill>/scripts/validate_atlas.py ~/Documents/Tabula/work/<id>/atlas.jso
 
 Done when the output starts with `VALID` and, in source mode, the `N verified excerpt(s) matched` count equals the number of excerpts you marked verified. Fix each error at its cause. A failed excerpt is copied again from the `.txt` file, or deleted when the passage cannot be found. Rerun after every fix.
 
-## 5. Save
+## 6. Save
 
 Write to `~/Documents/Tabula/atlases/<id>.atlas.json`, or to `$TABULA_ARCHIVE_DIR` when that variable is set. Copy to `<id>.atlas.json.tmp` in that folder first, then rename it, so the app's folder watcher never reads a half-written file. The Tabula desktop app loads the atlas automatically. In the web version, the user opens it with **Import** in the Library.
 
-## 6. Report
+## 7. Report
 
 Tell the user in a few neutral sentences:
 

@@ -69,3 +69,33 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Root Cause**: The camera was a CSS `transform` on the SVG `<g id="camera-group">`. Chromium sizes SVG `<text>` from the cumulative on-screen scale, so every frame that changed the scale re-ran Layout for the whole SVG subtree (24 Layouts, 225 ms in one fit animation). Hiding the text, or animating translation only, removed the cost, which isolated the cause. `will-change` on an SVG child does not help, because SVG children are not composited.
 - **Rule**: Apply the camera to the HTML wrapper `#camera-layer` around `<svg>` (`setCameraTransform` converts SVG-unit camera state to screen pixels). Add `will-change: transform` only while moving (`.is-moving`, removed 160 ms after the last change) so text re-rasters crisply at rest. Keep `<svg overflow: visible>` so content beyond the root box still paints. Measure the viewport from `#viewport`, never from the transformed `<svg>`. When judging smoothness, record a trace and compare Layout counts per animation: frame-gap timing in a hidden tab is throttled and misleading.
 
+
+## 13. Wikimedia API Errors Cached as Answers
+- **Symptom**: The first portrait run reported every figure as `not_found`, and later runs kept returning the same empty result.
+- **Root Cause**: Requests carried `maxlag=5`. On Wikidata, `maxlag` also tracks query-service lag, so plain reads came back as HTTP 200 with `{"error":{"code":"maxlag"}}`. The HTTP cache stored that body as a valid response. Parallel requests then drew HTTP 429 with `Retry-After` of about 40 s.
+- **Rule**: Send no `maxlag` on reads. Treat any JSON body with an `error` key as a failure: never cache it, and ignore one found in the cache. Send Wikimedia requests serially, honour `Retry-After`, and batch lookups (`wbgetentities` and Commons `titles=` take up to 50 ids each).
+
+## 14. PDF Extraction Ate Section Numbers and Ligature f's
+- **Symptom**: A paper without an outline came out as one section, and its text read "safety. Introduction" instead of "safety.\n1 Introduction". Another PDF read "irst", "deinite", "eficiency".
+- **Root Cause**: Without an outline, the extractor fell back to 20-page chunks. The note-number cleanup (`[.,;:]\s\d{1,3}` before a capital) matched across the newline, so it deleted the section number that opens the next line. Separately, some PDFs map ligature glyphs (fi, fl, ffi) to text without their f; pdf.js never sees the character.
+- **Rule**: Split outline-less PDFs at font-size headings, at the heading's line rather than its page (`findHeadings`). Text cleanups that remove digits match within one line only (`[ \t]`, never `\s`). Repair dropped f's only from a word list, only when one insertion gives one word, and only when at least 8 distinct tokens show the loss, so clean PDFs are untouched.
+
+## 15. A Zero Rate Limit Looked Like a Hang
+- **Symptom**: A Gemini 4 Neon request never returned; no error, no output, for minutes.
+- **Root Cause**: The key was on Google's free tier, where Gemini 4 Neon's allowance is zero. The API answered HTTP 429 ("limit: 0 input tokens per minute on Free Tier"), and the retry loop kept waiting on `Retry-After` for a limit that never clears.
+- **Rule**: Read the 429 body before retrying. A zero allowance, a free-tier refusal or a quota message is a `quota` error to show the reader at once, not a rate limit to wait out. Cap any `Retry-After` wait (30 s).
+
+## 16. Bibliographic Lookups Matched the Wrong Edition, or Nothing
+- **Symptom**: The domain fact-check matched Tversky and Kahneman's *Judgment under Uncertainty* to a 1973 technical report instead of the 1974 *Science* paper, and found no record for *Nudge* or *The Wealth of Nations*.
+- **Root Cause**: Crossref returns a report, a reprint and the article under one title, and the first candidate within a year's slack won. Open Library matches `title=` as a phrase, so a subtitle after the colon returned nothing; its `first_publish_year` for old books is often a reissue (1784 for *The Wealth of Nations*). Crossref book records often carry no authors, so the author check failed.
+- **Rule**: Rank database candidates by year distance and take the closest. Query Open Library with the main title only and allow books a decade of slack. Accept an author-less record only for a near-identical title in the same year. A database match confirms identity, never the first-publication year; the model is told so. Publisher pages (JSTOR, *Science*, Macmillan) answer automated clients with 403 or a bot check, so a reading URL is kept when the page names the work, or when it is the DOI of a confident Crossref match.
+
+## 17. A Concepts Map Came Out as a Diagonal Staircase
+- **Symptom**: The first domain atlas without a timeline (mathematics) drew its regions as a staircase from top left to bottom right, with the lower left and upper right of the map empty, so it read like a timeline after all.
+- **Root Cause**: `layout_atlas.py` placed every node by its global prerequisite depth, and the draft orders regions from foundational to advanced. Advanced branches sit deep in the global graph, so each band only used a narrow slice of the width, shifted further right band by band.
+- **Rule**: Without a timeline, each region band runs on its own from left to right in prerequisite order and spreads over the full width. Cross-branch prerequisites are left to the edges. Global depth only decides order within a band.
+
+## 18. Long Titles Ran Out of the Cartouche
+- **Symptom**: *In Search of an Understandable Consensus Algorithm* printed past both edges of the title cartouche.
+- **Root Cause**: Each edition drew the title as one SVG `<text>` at a fixed size in a fixed-width frame; SVG text never wraps or shrinks on its own.
+- **Rule**: Mark cartouche text with `data-fit` and `data-max` (the usable width) and run `fitCartouche` after every edition render: shrink a title to 78% at most, then break it at the space nearest the middle into two `<tspan>` lines, grow the frame and move the group up so its bottom edge stays put. Measure again after `document.fonts.ready`, since widths taken with a fallback font are wrong.

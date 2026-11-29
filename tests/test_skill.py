@@ -153,5 +153,38 @@ class TestLayoutAtlas(unittest.TestCase):
                 self.assertEqual(skill_validator.validate_atlas(p), [])
 
 
+class TestFetchPortraitsHelpers(unittest.TestCase):
+    """Offline checks of fetch_portraits.py; tests/portraits.test.mjs runs the same cases on the harness port."""
+
+    @classmethod
+    def setUpClass(cls):
+        import fetch_portraits  # noqa: E402  (SKILL_SCRIPTS is on sys.path)
+
+        cls.fp = fetch_portraits
+        cls.cases = json.loads((ROOT / "tests" / "fixtures" / "portrait_cases.json").read_text(encoding="utf-8"))
+
+    def test_search_name(self):
+        for name, want in self.cases["search_name"]:
+            self.assertEqual(self.fp.search_name(name), want)
+
+    def test_years_of(self):
+        for role, want in self.cases["years_of"]:
+            self.assertEqual(self.fp.years_of(role), tuple(want) if want else None, role)
+
+    def test_is_free_license(self):
+        for code, short, want in self.cases["is_free_license"]:
+            self.assertEqual(self.fp.is_free_license(code, short), want, f"{code} / {short}")
+
+    def test_plain_text(self):
+        for markup, want in self.cases["plain_text"]:
+            self.assertEqual(self.fp.plain_text(markup), want)
+
+    def test_match_by_years(self):
+        cands = self.cases["match_by_years"]["candidates"]
+        for years, want in self.cases["match_by_years"]["cases"]:
+            got = [c["qid"] for c in self.fp.match_by_years(cands, tuple(years) if years else None)]
+            self.assertEqual(got, want, years)
+
+
 if __name__ == "__main__":
     unittest.main()
