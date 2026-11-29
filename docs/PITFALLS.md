@@ -104,3 +104,8 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Symptom**: Switching the lineage depth between Direct and Full made a dozen node dots blink.
 - **Root Cause**: `renderNodes` hid a node's centre dot (and read tick) with an instant `display: none` as the node left the neutral state, while the dot's own colour and radius, and the node's dim opacity, faded over 0.22–0.24 s. The centre emptied at once and refilled a moment later.
 - **Rule**: Marks inside a node fade with `opacity` and a transition matching the dot's (`.node-mark`), never `display` toggles. To find this kind of flash, record attribute mutations during the change and look for `display` or `style` flips next to transitioned properties.
+
+## 20. Tag Builds Failed Asking for a GitHub Token
+- **Symptom**: The first tag-triggered release (v0.2.0) failed on all three platforms at the end of packaging: "GitHub Personal Access Token is not set".
+- **Root Cause**: electron-builder publishes on its own when it sees a CI tag build, but the workflow uploads the packages in a separate `release` job, so the build jobs had no token to publish with.
+- **Rule**: Packaging scripts pass `--publish never`; only the workflow's `release` job publishes (with the default `GITHUB_TOKEN`).

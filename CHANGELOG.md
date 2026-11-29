@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Keyboard Shortcuts (`K1`) & Navigation**: Upgraded keycaps to tactile engraved `Inter` chips, separated pointer gestures into borderless italic labels, added 2D spatial arrow-key (`↑ ↓ ← →`) concept navigation and `⌘L` return-to-Library shortcut in Atlas, added a Library `?` shortcuts modal with `↑ ↓` / `Enter` / `[ ]` navigation, removed redundant `Esc` chip from the F3 filter bar, and standardized all system UI chrome and empty states to English.
 
 ### Fixed
+- **Release builds**: packaging scripts no longer try to publish on their own (`--publish never`), which failed every tag build for want of a token; the workflow's release job publishes.
 - **Direct / Full no longer flickers**: a node's centre dot and read tick fade with the rest of the node instead of disappearing at once.
 - **Reading details say what each field is**: a reading's author, where it appeared (Publisher / Published in / Issued by) and link are labelled rows under the translated title, instead of an unlabelled monospace box that read like code.
 - **Long titles stay inside the map cartouche**: in every edition a title that does not fit shrinks, then breaks onto two lines; the frame grows and stays anchored at the bottom. Long author lines shrink.
