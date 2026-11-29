@@ -109,3 +109,8 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Symptom**: The first tag-triggered release (v0.2.0) failed on all three platforms at the end of packaging: "GitHub Personal Access Token is not set".
 - **Root Cause**: electron-builder publishes on its own when it sees a CI tag build, but the workflow uploads the packages in a separate `release` job, so the build jobs had no token to publish with.
 - **Rule**: Packaging scripts pass `--publish never`; only the workflow's `release` job publishes (with the default `GITHUB_TOKEN`).
+
+## 21. The Downloaded Mac App Was "Damaged" With No Open Anyway
+- **Symptom**: The 0.2.0 DMG installed, but macOS refused to open Tabula as damaged, and System Settings showed no Open Anyway.
+- **Root Cause**: With no Developer ID, electron-builder skipped signing entirely. The bundle kept only the Electron binary's linker ad-hoc signature, which claims sealed resources that are not there (`codesign --verify`: "code has no resources but signature indicates they must be present"). Gatekeeper treats a quarantined app with a broken signature as damaged, not as an unidentified developer.
+- **Rule**: Without a Developer ID, ad-hoc sign the whole bundle (`mac.identity: "-"`) and leave hardened runtime off. Check a release with `codesign --verify --deep --strict` and, on a quarantined copy, `spctl -a -vv` must say `rejected` (unidentified developer), never a signature error.
