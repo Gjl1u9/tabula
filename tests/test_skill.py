@@ -43,7 +43,8 @@ def build_epub(path: Path) -> None:
 <p>The axioms carry the whole weight of the system.<sup><a href="#n1">1</a></sup> Every theorem follows&#160;from them.</p>
 <p>A second paragraph with a soft­hyphen inside a word.</p></body></html>"""
     ch2 = """<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Consequences</h1>
-<p>No fixed set of axioms captures every arithmetical truth about the natural numbers.</p></body></html>"""
+<p>No fixed set of axioms captures every arithmetical truth about the natural numbers.</p>
+<p><img src="fig.png" alt="Figure 2.1: the formula"/></p></body></html>"""
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("mimetype", "application/epub+zip")
         zf.writestr("META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
@@ -82,6 +83,9 @@ class TestExtractSource(unittest.TestCase):
             ch1 = (out / index["sections"][0]["file"]).read_text(encoding="utf-8")
             self.assertIn("whole weight of the system. Every theorem follows from them.", ch1)
             self.assertIn("softhyphen", ch1)
+            ch2 = (out / index["sections"][1]["file"]).read_text(encoding="utf-8")
+            self.assertIn("[Image: Figure 2.1: the formula]", ch2)
+            self.assertEqual([s["images"] for s in index["sections"]], [0, 1])
 
     def test_rejects_unsupported_source(self):
         with tempfile.TemporaryDirectory() as td:

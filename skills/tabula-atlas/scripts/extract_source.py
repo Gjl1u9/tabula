@@ -8,6 +8,9 @@ Writes <out_dir>/NNN-<slug>.txt (one file per EPUB spine document, or per top-le
 PDF outline entry) plus <out_dir>/index.json describing every file. The .txt files are
 the corpus that validate_atlas.py checks verified excerpts against.
 
+EPUB images become an in-place `[Image: <alt text>]` marker, counted per section in
+index.json; their content (diagrams, typeset formulas) is not in the text.
+
 EPUB needs only the standard library. PDF uses pypdf when installed, else the
 `pdftotext` binary (poppler); a PDF without a text layer is rejected.
 """
@@ -64,12 +67,15 @@ class XhtmlText(HTMLParser):
         self.sup_stack: list[list[str]] = []
         self.heading: str | None = None
         self.doc_title: str | None = None
+        self.images = 0
         self._heading_buf: list[str] | None = None
         self._in_title = False
 
     def handle_starttag(self, tag, attrs):
         if tag == "title":
             self._in_title = True
+        if tag in ("img", "image") and not self.skip_depth:
+            self._image(attrs)
         if tag in SKIP_TAGS:
             self.skip_depth += 1
         elif tag == "sup":
@@ -82,6 +88,13 @@ class XhtmlText(HTMLParser):
     def handle_startendtag(self, tag, attrs):
         if tag in ("br", "hr"):
             self.parts.append("\n")
+        elif tag in ("img", "image") and not self.skip_depth:
+            self._image(attrs)
+
+    def _image(self, attrs):
+        self.images += 1
+        alt = re.sub(r"\s+", " ", dict(attrs).get("alt") or "").strip().replace("]", ")")
+        self.parts.append(f"\n[Image: {alt}]\n" if alt else "\n[Image]\n")
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -212,7 +225,7 @@ def extract_epub(src: Path) -> tuple[dict, list[dict]]:
                 continue
             title = toc.get(path) or carried_label or parser.heading or parser.doc_title or Path(path).stem
             carried_label = None
-            sections.append({"title": title, "source_ref": path, "text": text})
+            sections.append({"title": title, "source_ref": path, "text": text, "images": parser.images})
     return {"title": meta.get("title"), "author": meta.get("creator"), "language": meta.get("language")}, sections
 
 
@@ -294,7 +307,7 @@ def write_corpus(meta: dict, sections: list[dict], src: Path, out_dir: Path) -> 
         name = f"{i:03d}-{slugify(sec['title'], 'section')}.txt"
         (out_dir / name).write_text(sec["text"], encoding="utf-8")
         words = len(sec["text"].split())
-        entries.append({"file": name, "title": sec["title"], "source_ref": sec["source_ref"], "chars": len(sec["text"]), "words": words})
+        entries.append({"file": name, "title": sec["title"], "source_ref": sec["source_ref"], "chars": len(sec["text"]), "words": words, "images": sec.get("images", 0)})
     index = {"source_file": src.name, **meta, "sections": entries}
     (out_dir / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return entries
@@ -321,7 +334,11 @@ def main(argv: list[str]) -> int:
     print(f"Extracted {len(entries)} sections from {src.name} -> {out_dir}")
     print(f"  title={meta.get('title')!r} author={meta.get('author')!r} language={meta.get('language')!r}")
     for e in entries:
-        print(f"  {e['file']:<52} {e['words']:>7} words  {e['title']}")
+        pics = f"  ({e['images']} image{'s' if e['images'] > 1 else ''})" if e["images"] else ""
+        print(f"  {e['file']:<52} {e['words']:>7} words  {e['title']}{pics}")
+    images = sum(e["images"] for e in entries)
+    if images:
+        print(f"Note: {images} images were replaced by [Image: …] markers; their content is not in the text.")
     return 0
 
 
