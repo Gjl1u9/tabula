@@ -1,0 +1,1337 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "six-math-essentials",
+    "mode": "source",
+    "title": "Six Math Essentials",
+    "author": "Terence Tao",
+    "subtitle": "Numbers, Algebra, Geometry, Probability, Analysis, and Dynamics",
+    "source_type": "book",
+    "language": "zh-Hant"
+  },
+  "regions": [
+    {
+      "id": "numbers",
+      "title": "Numbers",
+      "short_label": "Numbers",
+      "subtitle": "Gateway to quantitative thinking, representations, and primes",
+      "latin_title": "TERRA NUMERORUM",
+      "order": 1
+    },
+    {
+      "id": "algebra",
+      "title": "Algebra",
+      "short_label": "Algebra",
+      "subtitle": "Symbolic abstraction, functions, linearity, and unifying structures",
+      "latin_title": "TERRA ALGEBRAE",
+      "order": 2
+    },
+    {
+      "id": "geometry",
+      "title": "Geometry",
+      "short_label": "Geometry",
+      "subtitle": "Axiomatic proof, curvature, discrete spaces, and degrees of freedom",
+      "latin_title": "TERRA GEOMETRIAE",
+      "order": 3
+    },
+    {
+      "id": "probability",
+      "title": "Probability",
+      "short_label": "Probability",
+      "subtitle": "Navigating uncertainty, large-number order, statistics, and belief",
+      "latin_title": "MARE PROBABILITATIS",
+      "order": 4
+    },
+    {
+      "id": "analysis",
+      "title": "Analysis",
+      "short_label": "Analysis",
+      "subtitle": "Orders of magnitude, limits, singularities, and rigorous model auditing",
+      "latin_title": "TERRA ANALYSEOS",
+      "order": 5
+    },
+    {
+      "id": "dynamics",
+      "title": "Dynamics",
+      "short_label": "Dynamics",
+      "subtitle": "Iteration, chaos, computability, stability, and universality",
+      "latin_title": "TERRA DYNAMICAE",
+      "order": 6
+    }
+  ],
+  "nodes": [
+    {
+      "id": "quant-infinity",
+      "order": 1,
+      "title": "量化思維與無窮的反證",
+      "region_id": "numbers",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "thales",
+        "john-wallis"
+      ],
+      "coords": [
+        240.0,
+        145.0
+      ],
+      "content_md": "數是量化思維（Quantitative Thinking）的入口。陶哲軒從數萬年前刻在獸骨上的計數痕跡與公元前六世紀**泰勒斯（Thales of Miletus）**預測橄欖豐收並包下壓榨機市場的案例切入，指出數字能提供客觀尺度，但過度複雜的情境（如剛萌芽的戀情）並不適合強行量化。\n\n即便人類對兆級規模缺乏直覺，孩童玩「誰說的數字最大」遊戲時（在古戈爾普勒克斯後加上「再加一」），實質上就自然發現了**反證法（Proof by Contradiction）**：每一個數各自都是有限的，整體數的集合卻是無窮的。標準數系雖不含無窮（`∞` 由沃利斯於 1657 年引入），數學家常暫時借用無窮作為理想化近似來縮短推導，代價是失去部分算術律（例如 `∞ − ∞` 失效），事後再將論證「有限化（Finitize）」回極大的有限數。",
+      "excerpt": {
+        "text": "They’ve proved something that’s not at all obvious—that while every number is individually finite, collectively the set of numbers is infinite.",
+        "location": "Ch. 1 · Numbers",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "representations-singularities",
+      "order": 2,
+      "title": "數的表徵與座標奇異點",
+      "region_id": "numbers",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "zeno"
+      ],
+      "coords": [
+        660.0,
+        128.0
+      ],
+      "content_md": "「數本身」與「數的表徵方式」必須區分。人類除了十進位，也使用電腦的二進位、十六進位、巴比倫六十進位（分、秒、角度）與羅馬數字；古希臘將字母與數字混用甚至催生了命理數字學。\n\n由於物理世界無法被測量至無限精確，實數是理想化的連續模型，這解釋了為何 `1.0000…` 與 `0.9999…` 代表同一個數。每當我們用離散語言去切分連續對象時，便會製造出人為的**座標奇異點（Coordinate Singularities）**——如同將地球連續自轉劃成 24 個時區時，國際換日線兩側突然從週日跳成週一，物理上卻毫無變化。整數用以計數離散物體，實數用以量度連續量，**芝諾（Zeno of Elea）**的運動悖論正凸顯了兩者的張力。",
+      "excerpt": {
+        "text": "These representations are useful, but the map is not the territory. These coordinate singularities are artifacts of the representation systems we choose.",
+        "location": "Ch. 1 · Numbers",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "imaginary-complex",
+      "order": 3,
+      "title": "虛數與複數系的擴張",
+      "region_id": "numbers",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "cardano",
+        "descartes",
+        "al-khwarizmi"
+      ],
+      "coords": [
+        1090.0,
+        148.0
+      ],
+      "content_md": "數學中並不存在唯一「正確」的數系，不同數系皆因解決具體問題而生。繼印度數學家婆羅摩笈多與波斯學者**花拉子米（al-Khwārizmī）**發展二次方程解法之後，十六世紀義大利博學者**卡爾達諾（Girolamo Cardano）**為求解無法因式分解的方程（如 `x² + 1 = 0`），引入了負一的平方根 `i = √(−1)`。\n\n一個世紀後**笛卡兒（René Descartes）**起初嘲諷其為「虛數（Imaginary Numbers）」，卻同時奠定了現代二次公式的基礎。隨著複數 `a + bi` 在量子物理、電機工程與電腦圖學中不可或缺，數學家看見自然數、實數與複數的層層包含關係，並發現如**保羅·潘勒韋（Paul Painlevé）**所言：連結實數領域兩個真理的最短路徑，往往須經由複數領域繞行。",
+      "excerpt": {
+        "text": "By studying different number systems, mathematicians discovered the miraculous relationship between the discrete and continuous worlds; we can think of natural numbers as a subset of real numbers, which are a subset of complex numbers.",
+        "location": "Ch. 1 · Numbers",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "algebraic-laws-polynomials",
+      "order": 4,
+      "title": "結構運算律與類數對象",
+      "region_id": "numbers",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "euclid"
+      ],
+      "coords": [
+        1520.0,
+        128.0
+      ],
+      "content_md": "數學家可以任意定義運算，但一個新數系是否有價值，取決於它是否遵守具闡明力的結構律——如**交換律（Commutativity）**與**結合律（Associativity）**。將「50 塊種植空間分成每棵 10 塊可得 5 棵蘋果樹」擴展為工廠多項投入（鋼鐵、人力、電力、資本）與多項產出（汽車、卡車）的關係時，數學家務實地把「數」推廣至線性代數的**向量（Vectors）**與**矩陣（Matrices）**。\n\n這種結構類比揭示了遠房「表親」間的深層對應：正如根植於**歐幾里得《幾何原本》**的算術基本定理保證每個整數都能唯一分解為質數乘積（如 `42 = 2 × 3 × 7`），多項式也能唯一分解為不可約多項式（如 `x² + 5x + 4 = (x + 4)(x + 1)`）。這種對應使多項式版本的費馬最後定理與黎曼猜想早在整數版本之前便獲得解決。",
+      "excerpt": {
+        "text": "This is the pragmatic view of numbers that mathematicians have adopted. If it walks like a duck and quacks like a duck, then it’s a duck-like object.",
+        "location": "Ch. 1 · Numbers",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "primes-analytic-nt",
+      "order": 5,
+      "title": "質數隨機性與解析數論",
+      "region_id": "numbers",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "gauss",
+        "riemann",
+        "conway"
+      ],
+      "coords": [
+        1940.0,
+        148.0
+      ],
+      "content_md": "從單一數轉向數列時，平方數列（`1, 4, 9, 16…`）規律明確，**質數（Prime Numbers）**的間距卻呈現近似無規律的「反模式」。十八世紀末，年少的**高斯（Carl Friedrich Gauss）**編製龐大質數表，推測不大於 `x` 的質數數量近似 `x / ln x`（後證為**質數定理**）；1859 年**黎曼（Bernhard Riemann）**提出的**黎曼猜想（Riemann Hypothesis）**進一步精確斷言，實際質數計數與該預測間的漲落表現如同隨機雜訊。\n\n現代網路與信用卡加密正依賴質數缺乏明顯規律的特性；若黎曼猜想為偽，隱藏的質數規律可能威脅加密安全。在陶哲軒專攻的**解析數論（Analytic Number Theory）**中，數學家研究質數的統計性質與孿生質數猜想（Twin Primes Conjecture），即使缺乏完整證明，以隨機序列模型仍能準確預測其分布數量。",
+      "excerpt": {
+        "text": "Whereas early mathematicians were drawn to patterns and to equations that could be solved exactly, we’ve come to realize that most things in life have no pattern, and most equations have no exact solutions.",
+        "location": "Ch. 1 · Numbers",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "symbolic-abstraction",
+      "order": 6,
+      "title": "符號抽象與未知量推演",
+      "region_id": "algebra",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "al-khwarizmi",
+        "euclid",
+        "gauss",
+        "newton"
+      ],
+      "coords": [
+        260.0,
+        312.0
+      ],
+      "content_md": "代數（Algebra）的歷史可追溯至 3,500 年前的古巴比倫，其名稱源自公元 830 年**花拉子米**著作中的 *al-jabr*（「修復破碎部分」），他的名字也衍生出「演算法（Algorithm）」一詞。\n\n相較於歐幾里得與古希臘人以線段長度、正方形面積與立方體體積來笨重表述代數關係，現代代數以中性字母 `x, y, z` 指稱未知量，使我們無須先知道數值即可對未知對象進行精確推演，也不必替每種題型變體背誦獨立食譜（如中世紀繁瑣的復活節日期推算法 *computus paschalis*，後由高斯以代數統一解決）。這如同高中物理只需掌握少數組織定律（如牛頓 `F = ma`）搭配代數推導，而不必死記大量孤立規則。",
+      "excerpt": {
+        "text": "It’s a surprisingly powerful idea that we can say a lot about x without knowing exactly what x is, that we can say precise things about objects that we don’t precisely know.",
+        "location": "Ch. 2 · Algebra",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "algebraic-problem-solving",
+      "order": 7,
+      "title": "代數解題、特例拆解與前提檢驗",
+      "region_id": "algebra",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "kepler",
+        "gauss"
+      ],
+      "coords": [
+        680.0,
+        294.0
+      ],
+      "content_md": "陶哲軒強調代數的核心不是機械套用公式，而是**問題解決（Problem Solving）**：透過先令 `x = 0` 或 `y = 0` 拆解簡化特例、剔除干擾細節，再拼回一般情況（如同安裝沉重窗簾前先於地面分段試裝）。\n\n相反地，若把代數當作盲從食譜而不檢驗前提，將招致嚴重後果：2008 年金融危機前，銀行將抵押貸款證券套入高斯鐘形曲線模型，卻未質疑「違約彼此獨立不相關」的隱含假設。正確運用代數則能揭示法則為何有效：1613 年**克卜勒（Johannes Kepler）**懷疑奧地利酒商僅靠一根斜插木棒計價酒桶的準確性，經代數分析證明在固定對角線下，體積在拋物線極值附近變化極微，不僅驗證了酒商的經驗法則，也順帶開創了微積分的前身。",
+      "excerpt": {
+        "text": "Contrary to common misperceptions about algebra, it’s not about mindlessly following recipes. It’s about problem solving.",
+        "location": "Ch. 2 · Algebra",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "functions-modeling",
+      "order": 8,
+      "title": "函數抽象與迭代數學建模",
+      "region_id": "algebra",
+      "location_tag": "Ch. 2",
+      "figure_ids": [],
+      "coords": [
+        1110.0,
+        314.0
+      ],
+      "content_md": "在未知數（變數）之上，代數的下一個抽象層級是**函數（Functions）**——輸出值取決於同樣未知的輸入值之量。學校應用題往往預先設計好唯一標準答案，反而掩蓋了真實科學建模的樣貌。\n\n陶哲軒指出，遇見會給出荒謬結論的劣質模型（例如假設至少有一位買家、因而建議檸檬水定價一百萬美元的利潤模型，或建議雇用三分之二名員工的人力模型）反而更具啟發性，因為修正壞模型勝過完全不建模。真正的數學建模是持續迭代的循環：提出假設、定義輸入與輸出變數、建構函數關係、以實測數據檢驗預測，再回頭修正模型。",
+      "excerpt": {
+        "text": "Algebra gives us the ability to talk about quantities whose values we don’t know, but it also allows us to talk about functions, which are quantities whose output depends on inputs that we also don’t know.",
+        "location": "Ch. 2 · Algebra",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "linear-vs-nonlinear",
+      "order": 9,
+      "title": "線性與非線性系統及局部線性化",
+      "region_id": "algebra",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "newton"
+      ],
+      "coords": [
+        1540.0,
+        294.0
+      ],
+      "content_md": "**線性函數（Linear Functions）**（如 `f(x) = 5x + 8`）的輸入變數僅為一次方，輸出與輸入成比例變化、圖形為直線，既簡單又可預測。然而現實世界中有趣的現象幾乎皆屬**非線性（Nonlinear）**：牛頓萬有引力定律在二體系統中簡潔可解，只要加入第三個運動天體，就立即演變為混沌且無封閉公式解的**三體問題（Three-Body Problem）**。\n\n所幸許多非線性系統在局部尺度下近似線性，這使科學計算得以透過**線性代數（Linear Algebra）**建立極為有效的第一階近似；當系統非線性過強時，現代機器學習則以類神經網路將線性運算與非古典非線性函數串接起來，成為目前實務應用超前數學理論的前沿領域。",
+      "excerpt": {
+        "text": "Fortunately for us, many nonlinear systems look linear, at least as a first approximation. In fact, scientific computing uses linear algebra to model nonlinear systems that look linear at a local level, and that works surprisingly well.",
+        "location": "Ch. 2 · Algebra",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "operators-category-theory",
+      "order": 10,
+      "title": "廣義函數、算子與範疇論統一",
+      "region_id": "algebra",
+      "location_tag": "Ch. 2",
+      "figure_ids": [],
+      "coords": [
+        1940.0,
+        314.0
+      ],
+      "content_md": "十八世紀數學家常把函數局限於可寫出公式且連續的規則，現代數學則將函數擴展為任何將輸入對應至輸出的映射（包含在原點跳躍的不連續函數），呼應第一章對「數」定義的務實放寬。\n\n抽象化並進一步攀升至作用在變換上的**算子（Operators）**（例如對「形狀→面積」映射取反演，再研究反演本身的代數律），最終匯流至**範疇論（Category Theory）**——透過追蹤變換以及「變換之間的變換」所保留的代數性質，將代數、幾何、拓樸與微積分串聯為整體。正如波蘭數學家巴拿赫（Stefan Banach）所說，最頂尖的數學家能看見「類比之間的類比」，當迷霧散去，原本看似孤立的山峰其實由代數幾何的山谷與範疇論的河床連成一片。",
+      "excerpt": {
+        "text": "Category theory is a unifying concept that ties together algebra, geometry, topology, calculus, and other areas of math by tracking all the algebraic properties of various transformations—even transformations between transformations.",
+        "location": "Ch. 2 · Algebra",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "euclid-indirect-measurement",
+      "order": 11,
+      "title": "歐幾里得公理證明與間接測量",
+      "region_id": "geometry",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "euclid",
+        "aristarchus"
+      ],
+      "coords": [
+        250.0,
+        476.0
+      ],
+      "content_md": "巴比倫人與古埃及人早在畢達哥拉斯正式證明之前，便已將直角與畢氏定理用於實用測量；然而**歐幾里得（Euclid）**在《幾何原本》中將幾何改寫為從五條公設推演而出的演繹體系，使幾何從記憶零散事實與直接量測，躍升為嚴格的**證明（Proof）**。\n\n透過延長直線以及定義**全等（Congruence）**與**相似（Similarity）**，歐幾里得賦予人類間接測量遙不可及尺度的能力。數十年後，古希臘天文學家**阿里斯塔克斯（Aristarchus of Samos）**利用上弦月時地球、月球與太陽形成直角的幾何關係（在沒有三角函數的情況下估計地月日夾角約 87°），推算出日地距離約為地月距離的 18 至 20 倍（量級雖偏低約 20 倍，方法本身已極具突破性），並據此計算三者相對大小、率先提出日心說。",
+      "excerpt": {
+        "text": "It wasn’t a list of facts to memorize, and it wasn’t measurement—it was proof.",
+        "location": "Ch. 3 · Geometry",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "parallel-non-euclidean",
+      "order": 12,
+      "title": "平行公設與非歐彎曲幾何",
+      "region_id": "geometry",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "euclid",
+        "bolyai"
+      ],
+      "coords": [
+        675.0,
+        458.0
+      ],
+      "content_md": "歐氏幾何在浴室磁磚等平面上精準成立，在彎曲的地球表面卻會失效：連接明尼阿波利斯、堪薩斯城與聖路易斯的航線三角形既不滿足畢氏定理，內角和也大於 180°。問題核心在於歐幾里得第五公設——**平行公設（Parallel Postulate）**（經普羅克洛斯與普萊費爾簡化為：過線外一點恰有一條平行線）。\n\n歷經數世紀嘗試從前四條公設推導第五公設皆告失敗後，數學家改採反證法假設平行公設不成立；結果並未導出矛盾，反而開闢出全新的**非歐幾何（Non-Euclidean Geometries）**：不存在平行線、直線為大圓（Great Circles）的正曲率**球面幾何**（解釋了紐約飛往伊斯坦堡為何不沿緯線直飛），以及過線外一點有無窮多條平行線、如馬鞍面般發散的負曲率**雙曲幾何**（波爾約父子中的**亞諾什·波爾約**形容「從無中創造出奇異的新世界」）。",
+      "excerpt": {
+        "text": "These forays led them to strange new settings in which there were no parallel lines or there was more than one parallel line passing through a point not on the reference line. Instead of converging to a contradiction, their work converged to a different type of geometry.",
+        "location": "Ch. 3 · Geometry",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "intrinsic-curvature",
+      "order": 13,
+      "title": "內稟曲率與高斯絕妙定理",
+      "region_id": "geometry",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "gauss",
+        "einstein",
+        "riemann"
+      ],
+      "coords": [
+        1105.0,
+        478.0
+      ],
+      "content_md": "過去人們習慣以「外在（Extrinsic）」視角理解彎曲，必須把球面想像成嵌入在更高維度的三維平坦空間中。1827 年，**高斯**提出引以為傲的**絕妙定理（Remarkable Theorem）**，證明曲面的**曲率（Curvature）**可以完全停留在曲面內部、以**內稟（Intrinsic）**方式量測與定義，無須依賴任何外部環境空間。\n\n這項突破徹底改變了幾何學的面貌，並為黎曼後續發展與**微分幾何（Differential Geometry）**鋪平道路；近一世紀後，**愛因斯坦（Albert Einstein）**正是採用微分幾何的語言，在廣義相對論中將重力重新詮釋為彎曲的時空幾何。",
+      "excerpt": {
+        "text": "Gauss’s insight was to stay on the surface and to never think of it as living inside a bigger space. His notion that geometries can have nontrivial features like curvature—independent of any external environment—transformed the field.",
+        "location": "Ch. 3 · Geometry",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "sphere-packing-hamming",
+      "order": 14,
+      "title": "多元離散幾何、球體堆疊與漢明球",
+      "region_id": "geometry",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "kepler"
+      ],
+      "coords": [
+        1535.0,
+        458.0
+      ],
+      "content_md": "與康德視歐氏幾何為純粹理性唯一真理的觀點相反，現代數學採行**多元幾何觀（Plural View of Geometry）**，涵蓋連續、離散與高維空間，並在不同空間之間轉移直覺。\n\n1611 年**克卜勒**提出三維**球體堆疊（Sphere Packing）**問題，猜想市場堆橘子的排列方式最緊密（近四百年後才由湯瑪斯·黑爾斯證明，烏克蘭數學家維亞佐夫斯卡則解決了 8 維與 24 維情形）。在由 0 與 1 位元組成的離散數位空間裡，以單一位元字串為中心、允許特定翻轉位元半徑所構成的集合稱為**漢明球（Hamming Ball）**。將古典球體堆疊思想移植至高維離散漢明球，使現代數位行動通訊能在相同頻譜中最小化訊號干擾並最大化同時通話容量，徹底取代易受干擾的第一代類比訊號。",
+      "excerpt": {
+        "text": "As mind-bending as such a scenario might seem, this discrete, high-dimensional sphere packing problem is a distant echo of Kepler’s conjecture.",
+        "location": "Ch. 3 · Geometry",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "analytic-degrees-freedom",
+      "order": 15,
+      "title": "解析幾何與高維自由度結構",
+      "region_id": "geometry",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "descartes",
+        "gauss"
+      ],
+      "coords": [
+        1940.0,
+        478.0
+      ],
+      "content_md": "十七世紀**笛卡兒**以**笛卡兒座標系（Cartesian Coordinate System）**統一幾何與代數，開創**解析幾何（Analytic Geometry）**：直線化作 `y = ax + b`、拋物線化作 `y = ax² + bx + c`、圓化作 `x² + y² = r²`，不僅奠定了微積分與現代物理基礎，也讓數學家得以擺脫視覺直覺限制，用代數工具探索彎曲、離散與高維空間。\n\n在當代，「任何具有結構的事物皆有幾何」——從網路延遲距離、大數據的百萬維離散空間到大型語言模型在語句空間中的導航。陶哲軒指出，理解高維空間無須勉強想像第四或第五維影像，只需將維度抽象視為**自由度（Degrees of Freedom）**：描述一個對象究竟需要幾個數字。",
+      "excerpt": {
+        "text": "Instead of trying to visualize what all these higher dimensions look like, you can think abstractly about them as degrees of freedom. How many numbers do you need to describe a certain object?",
+        "location": "Ch. 3 · Geometry",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "probabilistic-modeling",
+      "order": 16,
+      "title": "機率建模與博弈起源",
+      "region_id": "probability",
+      "location_tag": "Ch. 4",
+      "figure_ids": [
+        "cardano",
+        "pascal",
+        "fermat",
+        "einstein"
+      ],
+      "coords": [
+        430.0,
+        640.0
+      ],
+      "content_md": "理論上，只要掌握初始位置、動量與材質等全部變數，牛頓力學（`F = ma`）能決定性地算出骰子落點；但面對充滿龐大變數與量測極限的複雜系統，僅用少數參數的**機率模型（Probabilistic Model）**（每面 1/6）往往反而更實用可靠。\n\n機率論誕生於對博弈的分析：十六世紀嗜賭的**卡爾達諾**在《博弈論之書》中以「有利結果除以等可能結果總數」定義機率；十七世紀賭徒貢博（Antoine Gombaud）困惑為何單骰擲 4 次出現 6 點有利可圖，雙骰擲 24 次出現雙 6 卻會虧損，促成**巴斯卡（Blaise Pascal）**與**費馬（Pierre de Fermat）**通信推導出公式 `1 − (35/36)ⁿ`（24 次約 49.1%，25 次約 50.6%），正式開啟系統化機率論。以機率取代是非確定答案在哲學上極具衝擊，連三百年後的愛因斯坦仍以「上帝不擲骰子」質疑量子力學的根本隨機性。",
+      "excerpt": {
+        "text": "Counterintuitive as it sounds, for accurate and reliable predictions about a complex deterministic system with many moving parts, sometimes the best tool is a probabilistic model with only a few parameters.",
+        "location": "Ch. 4 · Probability",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "law-of-large-numbers",
+      "order": 17,
+      "title": "大數法則與代表性抽樣",
+      "region_id": "probability",
+      "location_tag": "Ch. 4",
+      "figure_ids": [
+        "cardano"
+      ],
+      "coords": [
+        810.0,
+        622.0
+      ],
+      "content_md": "隨機性在小尺度上意味著不可預測（陶哲軒實測擲骰 6 次得到 `4, 4, 6, 1, 6, 2`），但**大數法則（Law of Large Numbers）**展現了一種數學奇蹟：當獨立隨機輸入的數量趨近無窮時，個別起伏彼此抵銷，整體聚合行為在統計上收斂為可預測的決定性規律。\n\n這條法則支撐了熱力學（數兆個混亂氣體分子呈現穩定平均溫度）、海洋鹽度抽樣（取幾滴均勻海水即可估計全海平均鹽度，正如幾何以少數測量探索宇宙）、賭場長期勝率，以及保險業的風險匯集機制——集體風險低於個別風險之總和。",
+      "excerpt": {
+        "text": "The law states that, in aggregate, as the number of random inputs approaches infinity, their values average out statistically to become deterministic.",
+        "location": "Ch. 4 · Probability",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "universal-distributions",
+      "order": 18,
+      "title": "普適機率分布與標準差",
+      "region_id": "probability",
+      "location_tag": "Ch. 4",
+      "figure_ids": [
+        "gauss",
+        "pascal"
+      ],
+      "coords": [
+        1190.0,
+        642.0
+      ],
+      "content_md": "實務建模關心的往往不只是單一結果的機率，而是涵蓋所有可能結果的完整**機率分布（Probability Distribution）**。受大量獨立隨機效應支配的現象（身高、新生兒體重、測驗分數）多服從**高斯鐘形曲線（常態分布）**，並以**標準差（`σ`）**衡量離散幅度：約 68% 落於 `1σ`、95% 落於 `2σ`、99.7% 落於 `3σ` 內，極端尾部（Outliers）占比低於 0.3%；離散事件（如擲硬幣）則以**二項分布**描述，且在樣本擴大時同樣收斂至鐘形曲線。\n\n驚人的是，自然與社會系統無須各自量身打造分布，多數皆落入少數幾種**普適分布（Universal Probability Distributions）**之中，其統一地位恰如代數中的普適結構原則。",
+      "excerpt": {
+        "text": "Fortunately, most systems can be modeled by a few universal probability distributions, which function much like the universal, unifying principles in algebra.",
+        "location": "Ch. 4 · Probability",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "statistics-bias-mesoscale",
+      "order": 19,
+      "title": "統計學校正、認知偏差與中尺度邊界",
+      "region_id": "probability",
+      "location_tag": "Ch. 4",
+      "figure_ids": [],
+      "coords": [
+        1570.0,
+        622.0
+      ],
+      "content_md": "陶哲軒嚴格區分**機率論**（純演繹的理想數學模型）與**統計學（Statistics）**（從殘缺雜訊數據出發、持續把過度延伸的機率模型拉回現實的科學）。不同於代數有時可憑規則半盲推算，機率對未經檢驗的假設極度敏感——「模型的精密度（Precision）不代表準確度（Accuracy）」，2008 年次貸違約與 2016 年美國大選預測失準，均反映檢驗模型**穩定性（Stability）**與變數相關性的必要。\n\n此外，人類認知受**奇異效應（Bizarreness Effect）**影響，難以區分百分之一與百萬分之一的風險而過度聚焦極端罕見事件；而在微觀粒子定律與宏觀統計力學之間的**中尺度（Mesoscale）**（如含血球與血小板的膠體血液流動），兩種典範皆難以直接處理，成為當代計算與 AI 輔助建模的難題。",
+      "excerpt": {
+        "text": "Probability is the idealized model that attempts to approximate the unknowns. It provides powerful predictive models but often pushes those models far beyond their attachment to reality, and that’s when we need the science of statistics to reel those models back in.",
+        "location": "Ch. 4 · Probability",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "bayesian-knowledge",
+      "order": 20,
+      "title": "貝氏機率與知識模型更新",
+      "region_id": "probability",
+      "location_tag": "Ch. 4",
+      "figure_ids": [
+        "bayes"
+      ],
+      "coords": [
+        1940.0,
+        642.0
+      ],
+      "content_md": "「擲骰出現 6 點的機率是 1/6」或「降雨機率 75%」描述的都是模型而非物理事件本身。以十八世紀統計學家**貝葉斯（Thomas Bayes）**命名的**貝氏機率（Bayesian Probability）**直接將這層區分納入數學：為互相競爭的模型賦予「機率的機率」（先驗機率），並在新證據出現時依**貝氏定理（Bayes’s Theorem）**動態調升或調降各假說權重。\n\n例如夜裡聽見草叢沙沙作響，心裡對風、強盜與貓各配先驗機率；一旦聽見貓叫，貓的假說機率便大幅上升（但仍非 100%）。不同於質量等物理內稟屬性不會因得知姓名或年齡而改變，新資訊會改寫我們賦予事件的機率——因為機率刻畫的是**我們對宇宙的模型**，而非宇宙本身。",
+      "excerpt": {
+        "text": "Yet new information changes the probability we assign to various events. That’s because probability is about our model of the universe, not about the universe itself.",
+        "location": "Ch. 4 · Probability",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "magnitude-main-error",
+      "order": 21,
+      "title": "數量級估計、主項與誤差項拆解",
+      "region_id": "analysis",
+      "location_tag": "Ch. 5",
+      "figure_ids": [],
+      "coords": [
+        470.0,
+        804.0
+      ],
+      "content_md": "**分析學（Analysis）**是陶哲軒本人的主要研究領域，他將其稱為「數學的會計學（The Accounting of Mathematics）」，專注於粗略量級（Orders of Magnitude）、近似估算與嚴格稽核誤差。反直覺的是，在容許低階誤差時，大數反而比小數更容易估計：用 5 估計 4 偏差甚大，用一兆估計一兆零一卻極為精準。\n\n承襲古希臘文 *analysis*「拆解」的字源（相對於 *synthesis*「綜合」），分析學家將複雜表達式拆為決定性的**主項（Main Term）**與**誤差項（Error Term）**，只要能嚴格證明誤差項可忽略，便能大幅簡化計算而不失精確度（此處「誤差」指與完美真值的距離，而非完全錯誤）。",
+      "excerpt": {
+        "text": "Practitioners break complicated expressions into simpler pieces, such as a main term and an error term. If deemed negligible, the error term can be safely ignored, thereby simplifying the calculation without unduly affecting accuracy.",
+        "location": "Ch. 5 · Analysis",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "soft-vs-hard-analysis",
+      "order": 22,
+      "title": "軟分析（定性）與硬分析（定量）",
+      "region_id": "analysis",
+      "location_tag": "Ch. 5",
+      "figure_ids": [],
+      "coords": [
+        840.0,
+        786.0
+      ],
+      "content_md": "分析工具分為兩大取向：**軟分析（Soft Analysis，定性）**研究誤差項完全趨零的理想漸近極限——物理學戲稱為「球形乳牛（Spherical Cow）」情境（將摩擦力歸零或粒子數取至無窮），回答數值是否保持有限、有界或終將歸零等定性問題；**硬分析（Hard Analysis，定量）**則正面處理極小但非零的誤差項，精確量化結果**何時**發生，技術繁瑣卻具實務價值。\n\n陶哲軒以**無限猴子定理**對比兩者：猴子無限打字理論上終會打出莎士比亞全集，但等待時間隨字長呈指數爆炸——打出四字母單字需數小時、六字母需數天、一整句需數千年、整部《哈姆雷特》則遠超宇宙年齡。現代計算機科學正需要硬分析提供的實用時間與誤差界限，而非僅僅停留在理論可解。",
+      "excerpt": {
+        "text": "Soft analysis is concerned with idealized limits. In this simplified regime, error terms go to zero, rather than just being very small.",
+        "location": "Ch. 5 · Analysis",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "calculus-singularities",
+      "order": 23,
+      "title": "微積分公理化、病態函數與奇異點",
+      "region_id": "analysis",
+      "location_tag": "Ch. 5",
+      "figure_ids": [
+        "newton",
+        "leibniz",
+        "euler",
+        "cauchy-weierstrass",
+        "cantor"
+      ],
+      "coords": [
+        1210.0,
+        806.0
+      ],
+      "content_md": "十七世紀**牛頓**與**萊布尼茲（Leibniz）**以無窮小比值建立微積分，**歐拉（Leonhard Euler）**進一步以無窮級數攻克巴塞爾問題（`∑ 1/n² = π²/6`），但缺乏嚴密基礎也引發如 `1 − 1 + 1 − 1 + …` 等悖論。十九世紀**柯西（Cauchy）**與**魏爾斯特拉斯（Weierstrass）**仿效歐幾里得公理化幾何，嚴格定義極限、連續性與平滑性，並揭示連續函數未必可微。\n\n集合論先驅**康托爾（Georg Cantor）**構造的「魔鬼階梯（Cantor Function）」從 0 連續升至 1，卻幾乎處處平坦、導數為零，只在測度為零的自相似碎形點集上攀升，直接打破微積分基本定理；股市走勢與挪威峽灣海岸線亦具此類非平滑碎形特徵。為處理這類不規則的**奇異點（Singularities）**，分析學發展出更精細的極限概念與離散像素式逼近，日後也正好成為處理數位計算捨入誤差的利器。",
+      "excerpt": {
+        "text": "But to model increasingly realistic situations that aren’t smooth or well-behaved, mathematicians had to account for irregular points, which they called “singularities.” Analysis was born out of the need to deal with these irregularities and later found great applicability in digital computations with their discrete numbers and rounding errors—singularities that were not differentiable or smooth at small scales.",
+        "location": "Ch. 5 · Analysis",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "linear-approx-discrete",
+      "order": 24,
+      "title": "局部線性逼近與連續—離散對偶",
+      "region_id": "analysis",
+      "location_tag": "Ch. 5",
+      "figure_ids": [
+        "riemann",
+        "einstein"
+      ],
+      "coords": [
+        1580.0,
+        786.0
+      ],
+      "content_md": "由於絕大多數多項式與微分方程沒有精確解，分析學將數值逼近轉化為計算經濟學問題：「付出多少計算成本，能換取多高精確度？」**可微性（Differentiability）**的實質主張即「非線性對象在小尺度下看似線性」，讓電腦能借重易解的線性方法，同時由分析學界定線性近似何時可靠、何時崩潰。\n\n雖然傳統分析偏重連續對象而電腦科學偏重離散結構，兩者實為相容的「表親」——如同**黎曼**的彎曲空間幾何早在**愛因斯坦**需要之前就已備妥，分析學也預先替電腦科學備齊區分快慢演算法的工具。今日數學家常將連續系統離散化，或把離散系統當成連續處理，陶哲軒形容自己宛如在連續與離散兩界之間輸入輸出技術的「貿易商」。",
+      "excerpt": {
+        "text": "Analysis tells us when a function is differentiable, and differentiability is the assertion that nonlinear things look linear at small scales. This is tremendously useful, because we can solve linear problems much more readily than nonlinear ones, especially with modern computers.",
+        "location": "Ch. 5 · Analysis",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "model-auditing-navier-stokes",
+      "order": 25,
+      "title": "模型稽核、最壞情況與納維—斯托克斯爆破",
+      "region_id": "analysis",
+      "location_tag": "Ch. 5",
+      "figure_ids": [],
+      "coords": [
+        1940.0,
+        806.0
+      ],
+      "content_md": "物理學家從重力、摩擦、對流與輻射交織的複雜現象中抽離出可解方程時，靠的是保留主導項、捨去微小項（宛如家庭預算盯緊房貸與車貸而非偶爾買咖啡）；分析學則負責稽核哪些微項確實可忽略，因為「並非所有微小效應都生而平等」。\n\n在流體力學的**納維—斯托克斯方程式（Navier-Stokes Equations）**中，非線性**對流（Convection）**推動紊流，線性**黏滯力（Viscosity）**則負責抹平阻尼；雖然高流速紊流通常會碎裂成小渦旋而重新受黏滯力馴服，理論上能量仍可能持續集中至無限小的單一渦旋，導致有限時間內出現無窮速度的**爆破（Blowup）**。由於該方程本身只是牛頓粒子力學的統計極限，若發生爆破，即標誌模型已越過能忠實描述現實的邊界——這種對「最壞情況（Worst-Case Scenarios）」的警覺正是分析嚴密性的核心。",
+      "excerpt": {
+        "text": "Analysts are fixated on finding ways to check whether bad things can happen. It involves a certain amount of paranoia, but perhaps apprehension is the better part of rigor.",
+        "location": "Ch. 5 · Analysis",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "collatz-emergence",
+      "order": 26,
+      "title": "迭代複雜度、湧現與考拉茲猜想",
+      "region_id": "dynamics",
+      "location_tag": "Ch. 6",
+      "figure_ids": [],
+      "coords": [
+        580.0,
+        966.0
+      ],
+      "content_md": "**動力學（Dynamics）**是「變化的數學」，核心在於追問簡單局部規則經過漫長迭代後的長期行為。1937 年德國數學家考拉茲（Lothar Collatz）提出的**考拉茲猜想（Collatz Conjecture）**：任取正整數，奇數則乘 3 加 1、偶數則除以 2 並不斷重複（因數值如雲中冰雹上下起伏而被稱為冰雹數），目前測試過的所有數字皆落入 `4–2–1` 循環，卻至今無法證明不存在發散至無窮或進入其他高循環的極大反例。\n\n這種「一步極簡、長期極度複雜」的**湧現行為（Emergent Behavior）**遍布交通流、經濟體、昆蟲群落、黏菌與生命本身；在數學結構上，考拉茲猜想也是離散**遞迴方程（Recurrence Equations）**的典型，其難點正呼應前章分析學中「平均情況」與「最壞情況」之間的鴻溝。",
+      "excerpt": {
+        "text": "As we saw with the Collatz conjecture, the mathematics of going from one state to the next can be simple, but the formative dynamics can be incredibly complicated. You can approach the conjecture as a question about the difference between the worst case and the average case, similar to the analysis problems we saw in the previous chapter.",
+        "location": "Ch. 6 · Dynamics",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "three-body-solitons",
+      "order": 27,
+      "title": "三體混沌、偏微分方程與完全可積孤波",
+      "region_id": "dynamics",
+      "location_tag": "Ch. 6",
+      "figure_ids": [
+        "newton",
+        "kepler",
+        "poincare"
+      ],
+      "coords": [
+        920.0,
+        948.0
+      ],
+      "content_md": "動力學起源於行星運動：1687 年**牛頓**在《自然哲學的數學原理》中結合萬有引力、`F = ma` 與微積分，完整解出二體問題並反推證明**克卜勒**的行星運動定律。然而十九世紀末，布倫斯（Heinrich Bruns）與**龐加萊（Henri Poincaré）**證明**三體問題**過於不穩定且混沌，無法以單一代數公式概括所有解，特定解必須動用分析學的極限與無窮級數。\n\n在普遍非線性與混沌的動力世界中，仍存在少數高度有序的例外：1834 年羅素（John Scott Russell）在運河騎馬追蹤一哩多發現的穩定**孤波（Soliton）**——碰撞後仍保持形狀完整——五十年後由科特韋格與德弗里斯寫成**KdV 偏微分方程**。與只隨時間變化的常微分方程（ODE）不同，KdV 與納維—斯托克斯方程皆為描述時空連續演化的偏微分方程（PDE），而 KdV 屬於罕見的**完全可積（Completely Integrable）**系統，在電信、神經科學與機器人領域皆有應用。",
+      "excerpt": {
+        "text": "Most real-world dynamical systems are neither integrable nor predictable. Most of the time it’s chaos.",
+        "location": "Ch. 6 · Dynamics",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "game-of-life-halting",
+      "order": 28,
+      "title": "細胞自動機、圖靈完備與不可計算性",
+      "region_id": "dynamics",
+      "location_tag": "Ch. 6",
+      "figure_ids": [
+        "conway",
+        "turing"
+      ],
+      "coords": [
+        1260.0,
+        968.0
+      ],
+      "content_md": "1970 年**康威（John Conway）**提出的**生命遊戲（Game of Life）**是一個二維離散細胞自動機：僅靠鄰居數量決定存活或誕生的簡單規則（存活格鄰居少於 2 或多於 3 則死，空位恰有 3 鄰居則生），便演化出靜態平衡、任意週期的「脈衝星（Pulsars）」、如孤波般移動的「滑翔機（Gliders）」以及擴散混沌。\n\n由於生命遊戲具備**圖靈完備性（Turing Complete）**——能執行任何電腦演算法，離散動力系統直接觸及計算理論的根本極限。**艾倫·圖靈（Alan Turing）**在 1936 年回應希爾伯特與阿克曼「判定問題（*Entscheidungsproblem*）」的論文中證明**停機問題（Halting Problem）**無解：無論算力多麼龐大，特定動力系統的長期命運本質上屬於**不可計算（Uncomputable）**。",
+      "excerpt": {
+        "text": "Just as we know that the three-body problem (not to mention the nearly infinite-body problem of the universe) is algebraically unsolvable, we also know that certain dynamical systems are fundamentally uncomputable, regardless of computing power.",
+        "location": "Ch. 6 · Dynamics",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "equilibria-stability",
+      "order": 29,
+      "title": "長期平衡、臨界點與耦合系統穩定性",
+      "region_id": "dynamics",
+      "location_tag": "Ch. 6",
+      "figure_ids": [],
+      "coords": [
+        1600.0,
+        948.0
+      ],
+      "content_md": "動力學關注大量步數後的長期演化，其行為往往與短期規律大相逕庭（例如盒內分離的氫氣與氦氣短期依循納維—斯托克斯方程，但長期平衡態須另以其他工具刻畫）。動力學區分受回復力拉回的**穩定平衡（Stable Equilibria）**（如單擺最低點）、一經擾動便跨過**臨界點（Tipping Points）**而不可逆轉移的**不穩定平衡**，以及局部平衡。\n\n在生態系統中，單一物種呈現簡單指數增減，雙物種耦合的**洛特卡—沃爾泰拉（Lotka-Volterra）**捕食者—獵物模型（如鯊魚與魚）則產生持續震盪；多自由度真實生態系甚至存在移除後會引發整體崩潰的「關鍵物種」。系統是否穩定（微小輸入變化僅引起微小輸出變化，相對於混沌對初始條件的極端敏感），其數學根基直接建立在第五章的連續性、平滑性與可微性之上。",
+      "excerpt": {
+        "text": "If partial differential equations are the fundamental language of dynamics at the level of sentences and grammar, you can think of analysis as the higher-order language of dynamics at the level of essay writing and criticism.",
+        "location": "Ch. 6 · Dynamics",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    },
+    {
+      "id": "universality-compression",
+      "order": 30,
+      "title": "普適性、宇宙資料壓縮與系統診斷",
+      "region_id": "dynamics",
+      "location_tag": "Ch. 6",
+      "figure_ids": [
+        "wigner"
+      ],
+      "coords": [
+        1940.0,
+        968.0
+      ],
+      "content_md": "儘管動力學整體而言極為艱難，當系統包含大量相互作用的組件時，自然界往往透過**普適性（Universality）**重新浮現可預測的共通特徵（例如可預測的混沌碎形，呼應第四章大數法則與鐘形曲線的普適收斂）。儘管普適性數學仍處於起步階段，陶哲軒指出它有助於解釋物理學家**維格納（Eugene Wigner）**所稱「數學在自然科學中不合理的有效性」。\n\n當數學家能以少數參數的方程式解釋龐大觀測數據時，這些方程實質上構成「宇宙的資料壓縮」。綜整全書六大支柱（數、代數、幾何、機率、分析與動力學），現代動力學者正建立系統**診斷工具組**，用以判別穩定與不穩定、線性與混沌、模擬可靠度及普適性邊界，避免在氣候、經濟與公共政策中誤判趨勢或錯把不穩定當作穩定。",
+      "excerpt": {
+        "text": "Mathematicians are always looking for models with fewer parameters that can explain a lot of observational data. It’s not always possible, but when it is, the equations are, in a sense, a data compression of the universe.",
+        "location": "Ch. 6 · Dynamics",
+        "verified": true,
+        "attribution": "Terence Tao"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "quant-infinity",
+      "to": "representations-singularities",
+      "strength": "strong",
+      "relation": "從有限與無窮的數系概念，進一步區分「數的本質」與「記數表徵」的落差"
+    },
+    {
+      "from": "representations-singularities",
+      "to": "imaginary-complex",
+      "strength": "strong",
+      "relation": "表徵與物理直覺的局限促使數學家為解方程務實擴張至虛數與複數系"
+    },
+    {
+      "from": "imaginary-complex",
+      "to": "algebraic-laws-polynomials",
+      "strength": "strong",
+      "relation": "從具體數系擴張提煉出交換律、結合律與唯一分解等共通結構律，將「數」推廣至向量、矩陣與多項式"
+    },
+    {
+      "from": "algebraic-laws-polynomials",
+      "to": "primes-analytic-nt",
+      "strength": "strong",
+      "relation": "由算術基本定理的質數分解，轉向研究質數序列整體分布、質數定理與黎曼猜想"
+    },
+    {
+      "from": "symbolic-abstraction",
+      "to": "algebraic-problem-solving",
+      "strength": "strong",
+      "relation": "符號抽象脫離具體數值後，成為拆解特例與檢驗隱藏前提的解題方法"
+    },
+    {
+      "from": "algebraic-problem-solving",
+      "to": "functions-modeling",
+      "strength": "strong",
+      "relation": "從檢視單一法則與未知數，上升至刻畫輸入與輸出依存關係的函數與迭代建模"
+    },
+    {
+      "from": "functions-modeling",
+      "to": "linear-vs-nonlinear",
+      "strength": "strong",
+      "relation": "在函數建模框架下區分易解的線性關係與易失控的非線性系統"
+    },
+    {
+      "from": "linear-vs-nonlinear",
+      "to": "operators-category-theory",
+      "strength": "strong",
+      "relation": "從具體線性／非線性函數再往高階抽象推進，發展廣義映射、算子與範疇論"
+    },
+    {
+      "from": "euclid-indirect-measurement",
+      "to": "parallel-non-euclidean",
+      "strength": "strong",
+      "relation": "歐氏幾何五條公設中唯有平行公設難以由前四條推導，反證嘗試意外催生球面與雙曲幾何"
+    },
+    {
+      "from": "parallel-non-euclidean",
+      "to": "intrinsic-curvature",
+      "strength": "strong",
+      "relation": "彎曲幾何的發現促使高斯脫離外部嵌入空間，從曲面內部建立內稟曲率理論"
+    },
+    {
+      "from": "intrinsic-curvature",
+      "to": "sphere-packing-hamming",
+      "strength": "weak",
+      "relation": "打破單一歐氏空間的預設後，數學確立涵蓋連續、離散與高維空間的多元幾何觀"
+    },
+    {
+      "from": "sphere-packing-hamming",
+      "to": "analytic-degrees-freedom",
+      "strength": "strong",
+      "relation": "從具體三維與離散位元空間進一步抽象，將高維幾何統一理解為結構與自由度"
+    },
+    {
+      "from": "probabilistic-modeling",
+      "to": "law-of-large-numbers",
+      "strength": "strong",
+      "relation": "為複雜系統建立機率模型後，大數法則解釋了為何大量隨機輸入在宏觀上仍呈現穩定秩序"
+    },
+    {
+      "from": "law-of-large-numbers",
+      "to": "universal-distributions",
+      "strength": "strong",
+      "relation": "聚合收斂進一步表現為少數普適機率分布（如鐘形曲線與二項分布）的廣泛出現"
+    },
+    {
+      "from": "universal-distributions",
+      "to": "statistics-bias-mesoscale",
+      "strength": "strong",
+      "relation": "普適分布雖強大但易遭過度套用，須靠統計學校正假設、辨識認知偏差與中尺度失效邊界"
+    },
+    {
+      "from": "statistics-bias-mesoscale",
+      "to": "bayesian-knowledge",
+      "strength": "strong",
+      "relation": "承認所有模型皆為近似且須隨數據校正，自然導向以貝氏定理動態更新對模型信念的框架"
+    },
+    {
+      "from": "magnitude-main-error",
+      "to": "soft-vs-hard-analysis",
+      "strength": "strong",
+      "relation": "拆解主項與誤差項後，依誤差是否取至零或保留定量界限區分為軟分析與硬分析"
+    },
+    {
+      "from": "soft-vs-hard-analysis",
+      "to": "calculus-singularities",
+      "strength": "strong",
+      "relation": "理想極限與定量嚴密化雙軌推進，為微積分建立公理基礎並處理碎形與奇異點"
+    },
+    {
+      "from": "calculus-singularities",
+      "to": "linear-approx-discrete",
+      "strength": "strong",
+      "relation": "嚴格釐清可微性與奇異點後，得以界定局部線性逼近的適用範圍並連結連續與離散演算法"
+    },
+    {
+      "from": "linear-approx-discrete",
+      "to": "model-auditing-navier-stokes",
+      "strength": "strong",
+      "relation": "以誤差界限與極端情形思維回頭稽核流體力學等物理方程，檢驗其是否發生爆破而脫離現實"
+    },
+    {
+      "from": "collatz-emergence",
+      "to": "three-body-solitons",
+      "strength": "weak",
+      "relation": "從離散整數規則的迭代複雜度，對照連續物理系統中的三體混沌與罕見可積孤波"
+    },
+    {
+      "from": "three-body-solitons",
+      "to": "game-of-life-halting",
+      "strength": "strong",
+      "relation": "繼三體問題揭示代數公式解的極限後，圖靈完備細胞自動機與停機問題揭示計算本身的根本極限"
+    },
+    {
+      "from": "game-of-life-halting",
+      "to": "equilibria-stability",
+      "strength": "weak",
+      "relation": "面對長期演化難以直接求解或計算的現實，動力學轉而分類平衡態、臨界點與穩定性"
+    },
+    {
+      "from": "equilibria-stability",
+      "to": "universality-compression",
+      "strength": "strong",
+      "relation": "在個別軌跡混沌與平衡失穩之外，多組件系統的普適性使少參數方程成為宇宙的資料壓縮"
+    },
+    {
+      "from": "imaginary-complex",
+      "to": "symbolic-abstraction",
+      "strength": "strong",
+      "relation": "花拉子米與卡爾達諾求解二次方程的歷程，直接銜接代數對未知量的符號抽象"
+    },
+    {
+      "from": "algebraic-laws-polynomials",
+      "to": "linear-vs-nonlinear",
+      "strength": "strong",
+      "relation": "第一章建立的向量與矩陣線性代數，成為第二章科學計算局部線性逼近的核心工具"
+    },
+    {
+      "from": "algebraic-laws-polynomials",
+      "to": "operators-category-theory",
+      "strength": "weak",
+      "relation": "第二章放寬函數定義並追蹤跨層級代數律，直接延續第一章對「數」概念的務實擴張"
+    },
+    {
+      "from": "representations-singularities",
+      "to": "sphere-packing-hamming",
+      "strength": "weak",
+      "relation": "第一章的二進位數位表徵，在第三章成為構成高維離散漢明球的座標基礎"
+    },
+    {
+      "from": "symbolic-abstraction",
+      "to": "analytic-degrees-freedom",
+      "strength": "strong",
+      "relation": "笛卡兒將代數符號與變數導入幾何座標，使幾何得以擺脫視覺限制並抽象為自由度"
+    },
+    {
+      "from": "algebraic-problem-solving",
+      "to": "calculus-singularities",
+      "strength": "weak",
+      "relation": "克卜勒以代數分析酒桶體積拋物線極值，成為第五章微積分思想的歷史前驅"
+    },
+    {
+      "from": "algebraic-problem-solving",
+      "to": "statistics-bias-mesoscale",
+      "strength": "strong",
+      "relation": "2008 年金融危機中對高斯模型獨立性假設的盲信，同時是代數食譜思維與統計穩定性失靈的共同警訊"
+    },
+    {
+      "from": "linear-vs-nonlinear",
+      "to": "linear-approx-discrete",
+      "strength": "strong",
+      "relation": "第二章提出非線性系統的局部線性化直覺，在第五章透過可微性獲得嚴格分析依據"
+    },
+    {
+      "from": "linear-vs-nonlinear",
+      "to": "three-body-solitons",
+      "strength": "strong",
+      "relation": "第二章引出的牛頓非線性引力與三體問題，在第六章展開為龐加萊混沌證明與偏微分方程理論"
+    },
+    {
+      "from": "euclid-indirect-measurement",
+      "to": "law-of-large-numbers",
+      "strength": "weak",
+      "relation": "陶哲軒明言大數法則以少數樣本探索龐大樣本空間，正如歐氏幾何以少數測量探索廣闊宇宙"
+    },
+    {
+      "from": "euclid-indirect-measurement",
+      "to": "calculus-singularities",
+      "strength": "weak",
+      "relation": "柯西與魏爾斯特拉斯替微積分建立公理基礎，正仿效兩千年前歐幾里得對幾何的公理化"
+    },
+    {
+      "from": "intrinsic-curvature",
+      "to": "linear-approx-discrete",
+      "strength": "weak",
+      "relation": "黎曼彎曲幾何早於相對論備妥的歷史，在第五章被用以類比分析學預先替演算法複雜度提供語言"
+    },
+    {
+      "from": "analytic-degrees-freedom",
+      "to": "equilibria-stability",
+      "strength": "weak",
+      "relation": "高維自由度概念延伸至多物種生態系等複雜動力系統，決定其平衡與關鍵物種崩潰風險"
+    },
+    {
+      "from": "primes-analytic-nt",
+      "to": "law-of-large-numbers",
+      "strength": "weak",
+      "relation": "質數表象的隨機雜訊與統計分布研究，連結了數論、機率模型與漸近分析"
+    },
+    {
+      "from": "universal-distributions",
+      "to": "universality-compression",
+      "strength": "strong",
+      "relation": "第四章鐘形曲線等普適分布是大數隨機系統的先聲，在第六章匯入多組件動力系統的普適性理論"
+    },
+    {
+      "from": "quant-infinity",
+      "to": "soft-vs-hard-analysis",
+      "strength": "strong",
+      "relation": "第一章將無窮作為理想化近似再有限化的做法，在第五章系統化為軟分析極限與硬分析定量界限"
+    },
+    {
+      "from": "representations-singularities",
+      "to": "calculus-singularities",
+      "strength": "weak",
+      "relation": "第一章離散切分連續所造成的座標奇異點，在第五章延伸至非平滑點與數位計算捨入奇異點"
+    },
+    {
+      "from": "statistics-bias-mesoscale",
+      "to": "model-auditing-navier-stokes",
+      "strength": "strong",
+      "relation": "第四章流體力學與統計力學的模型極限，在第五章轉為對納維—斯托克斯方程是否爆破的最壞情況稽核"
+    },
+    {
+      "from": "model-auditing-navier-stokes",
+      "to": "collatz-emergence",
+      "strength": "strong",
+      "relation": "第五章分析學關注的平均情況與最壞情況對比，直接作為第六章理解考拉茲猜想難度的切入視角"
+    },
+    {
+      "from": "model-auditing-navier-stokes",
+      "to": "equilibria-stability",
+      "strength": "strong",
+      "relation": "納維—斯托克斯方程刻畫短期流體演化，而分析學的連續與可微性則成為動力系統長期穩定性的判斷基礎"
+    },
+    {
+      "from": "linear-approx-discrete",
+      "to": "game-of-life-halting",
+      "strength": "weak",
+      "relation": "第五章的連續與離散對偶視角，在第六章對應到連續偏微分方程與離散細胞自動機兩條動力學路線"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "intro",
+      "order": 0,
+      "label": "Intro",
+      "group": "Frame: Overview & Outlook",
+      "title": "Introduction",
+      "subtitle": "Six Core Areas of Modern Mathematics",
+      "summary": "說明全書宗旨：以非技術語言勾勒現代數學六大核心領域（數、代數、幾何、機率、分析、動力學）如何由古老直覺演進為理解複雜現代世界與科技的工具，並凸顯各分支之間的內在連貫性。",
+      "primary_node_ids": [],
+      "referenced_node_ids": [
+        "quant-infinity",
+        "symbolic-abstraction",
+        "euclid-indirect-measurement",
+        "probabilistic-modeling",
+        "magnitude-main-error",
+        "collatz-emergence"
+      ]
+    },
+    {
+      "id": "ch1",
+      "order": 1,
+      "label": "Ch. 1",
+      "group": "Foundations: Numbers, Algebra & Geometry",
+      "title": "Numbers",
+      "subtitle": "Part 1 · The Gateway to Quantitative Thinking",
+      "summary": "追溯數從史前計數工具演進為自然數、整數、有理數、實數、複數與向量矩陣等互相關聯的數系家族；剖析無窮、進位表徵造成的座標奇異點、結構運算律與質數序列的隨機表象。",
+      "primary_node_ids": [
+        "quant-infinity",
+        "representations-singularities",
+        "imaginary-complex",
+        "algebraic-laws-polynomials",
+        "primes-analytic-nt"
+      ],
+      "referenced_node_ids": [
+        "symbolic-abstraction",
+        "soft-vs-hard-analysis"
+      ]
+    },
+    {
+      "id": "ch2",
+      "order": 2,
+      "label": "Ch. 2",
+      "group": "Foundations: Numbers, Algebra & Geometry",
+      "title": "Algebra",
+      "subtitle": "Part 2 · The Gateway to Abstraction",
+      "summary": "闡述代數如何從具體算術躍升為對未知量與函數的符號推理，強調拆解特例與檢驗前提的解題精神；對比線性與非線性系統，並一路推進至廣義映射、算子與統一數學分支的範疇論。",
+      "primary_node_ids": [
+        "symbolic-abstraction",
+        "algebraic-problem-solving",
+        "functions-modeling",
+        "linear-vs-nonlinear",
+        "operators-category-theory"
+      ],
+      "referenced_node_ids": [
+        "algebraic-laws-polynomials",
+        "three-body-solitons",
+        "calculus-singularities"
+      ]
+    },
+    {
+      "id": "ch3",
+      "order": 3,
+      "label": "Ch. 3",
+      "group": "Foundations: Numbers, Algebra & Geometry",
+      "title": "Geometry",
+      "subtitle": "Part 3 · Going Beyond What We Can See",
+      "summary": "從歐幾里得公理證明與間接測量出發，敘述平行公設研究如何催生非歐彎曲幾何與高斯內稟曲率；進而展開涵蓋高維離散漢明球與笛卡兒解析幾何的多元結構視野。",
+      "primary_node_ids": [
+        "euclid-indirect-measurement",
+        "parallel-non-euclidean",
+        "intrinsic-curvature",
+        "sphere-packing-hamming",
+        "analytic-degrees-freedom"
+      ],
+      "referenced_node_ids": [
+        "representations-singularities",
+        "symbolic-abstraction"
+      ]
+    },
+    {
+      "id": "ch4",
+      "order": 4,
+      "label": "Ch. 4",
+      "group": "Complexity: Probability, Analysis & Dynamics",
+      "title": "Probability",
+      "subtitle": "Part 4 · Navigating Uncertainty with Rigorous Thinking",
+      "summary": "說明機率如何自博弈問題誕生並成為處理高維決定性複雜系統的工具；透過大數法則與普適分布連結隨機與秩序，再以統計學校正模型偏差、指出中尺度難題，最後以貝氏觀點定位機率的知識論本質。",
+      "primary_node_ids": [
+        "probabilistic-modeling",
+        "law-of-large-numbers",
+        "universal-distributions",
+        "statistics-bias-mesoscale",
+        "bayesian-knowledge"
+      ],
+      "referenced_node_ids": [
+        "euclid-indirect-measurement",
+        "algebraic-problem-solving",
+        "model-auditing-navier-stokes"
+      ]
+    },
+    {
+      "id": "ch5",
+      "order": 5,
+      "label": "Ch. 5",
+      "group": "Complexity: Probability, Analysis & Dynamics",
+      "title": "Analysis",
+      "subtitle": "Part 5 · Taming the Very Large or Very Small",
+      "summary": "將分析學定位為「數學的會計學」，說明主項與誤差項拆解、軟分析與硬分析的分工、微積分公理化與碎形奇異點處理，以及局部線性化、連續—離散對偶與納維—斯托克斯方程的嚴格稽核。",
+      "primary_node_ids": [
+        "magnitude-main-error",
+        "soft-vs-hard-analysis",
+        "calculus-singularities",
+        "linear-approx-discrete",
+        "model-auditing-navier-stokes"
+      ],
+      "referenced_node_ids": [
+        "quant-infinity",
+        "linear-vs-nonlinear",
+        "intrinsic-curvature"
+      ]
+    },
+    {
+      "id": "ch6",
+      "order": 6,
+      "label": "Ch. 6",
+      "group": "Complexity: Probability, Analysis & Dynamics",
+      "title": "Dynamics",
+      "subtitle": "Part 6 · The Mathematics of Change",
+      "summary": "以考拉茲猜想、三體混沌、可積孤波、生命遊戲與停機問題勾勒長期演化中的代數與計算極限，展示如何結合分析學與機率論判別平衡穩定性、發掘普適性並壓縮複雜世界規律。",
+      "primary_node_ids": [
+        "collatz-emergence",
+        "three-body-solitons",
+        "game-of-life-halting",
+        "equilibria-stability",
+        "universality-compression"
+      ],
+      "referenced_node_ids": [
+        "universal-distributions",
+        "model-auditing-navier-stokes",
+        "analytic-degrees-freedom"
+      ]
+    },
+    {
+      "id": "epilogue",
+      "order": 7,
+      "label": "Epilogue",
+      "group": "Frame: Overview & Outlook",
+      "title": "Epilogue",
+      "subtitle": "Agency, First Principles, and Mathematical Frontiers",
+      "summary": "總結數學並非黑箱魔法或機械套公式，而是理解方程式適用邊界與改良近似模型的紀律；點出普適性、量子重力與現代 AI 數學基礎三大前沿課題，期許讀者透過六大支柱重拾面對複雜科技的自主理解能力。",
+      "primary_node_ids": [],
+      "referenced_node_ids": [
+        "universal-distributions",
+        "model-auditing-navier-stokes",
+        "universality-compression"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "id": "thales",
+      "order": 1,
+      "name": "泰勒斯 (Thales of Miletus)",
+      "summary_role": "~600 BCE · Ancient Greece",
+      "role": "古希臘哲學家，早期量化預測與建模先驅",
+      "bio_md": "書中第一位登場的量化建模者。約公元前 600 年透過基礎模型預測橄欖豐收並提早鎖定壓榨機市場，以此證明自然哲學與量化思考的實際價值。"
+    },
+    {
+      "id": "zeno",
+      "order": 2,
+      "name": "芝諾 (Zeno of Elea)",
+      "summary_role": "5th c. BCE · Elea",
+      "role": "古希臘哲學家，以運動悖論凸顯離散與連續張力",
+      "bio_md": "提出著名運動悖論，主張物體不可能穿越空間中無窮多個點，書中引用其悖論凸顯計數離散整數與量度連續實數之間的根本差異。"
+    },
+    {
+      "id": "euclid",
+      "order": 3,
+      "name": "歐幾里得 (Euclid)",
+      "summary_role": "~300 BCE · Alexandria",
+      "role": "《幾何原本》作者，公理化幾何與算術基本定理奠基者",
+      "bio_md": "將幾何整理為五條公設推演的證明體系，賦予人類間接測量遙遠天體的能力；其著作亦包含算術基本定理雛形，並成為十九世紀柯西與魏爾斯特拉斯公理化微積分的典範。"
+    },
+    {
+      "id": "aristarchus",
+      "order": 4,
+      "name": "阿里斯塔克斯 (Aristarchus of Samos)",
+      "summary_role": "3rd c. BCE · Samos",
+      "role": "古希臘天文學家，歐氏幾何間接測距與日心說先驅",
+      "bio_md": "於歐幾里得數十年後，利用上弦月直角三角形與歐氏幾何推算日地距離與日月地相對尺寸，並據此提出日心說。"
+    },
+    {
+      "id": "al-khwarizmi",
+      "order": 5,
+      "name": "花拉子米 (al-Khwārizmī)",
+      "summary_role": "c. 830 CE · Baghdad",
+      "role": "波斯數學家，代數（al-jabr）與演算法詞源奠基者",
+      "bio_md": "於公元 830 年系統化一次與二次方程解法並命名為 *al-jabr*（「修復破碎部分」），奠定現代代數之名，其拉丁化姓名亦衍生出「演算法（Algorithm）」一詞。"
+    },
+    {
+      "id": "cardano",
+      "order": 6,
+      "name": "卡爾達諾 (Girolamo Cardano)",
+      "summary_role": "1501–1576 · Italy",
+      "role": "文藝復興博學者，虛數與機率計算先驅",
+      "bio_md": "既在解二次方程時大膽引入負數平方根，又因終身博弈習慣撰寫《博弈論之書》，以有利結果與等可能結果之比建立早期機率公式並直覺掌握大樣本收斂。"
+    },
+    {
+      "id": "kepler",
+      "order": 7,
+      "name": "克卜勒 (Johannes Kepler)",
+      "summary_role": "1571–1630 · Germany",
+      "role": "天文學家，行星運動定律、酒桶極值代數與球體堆疊猜想提出者",
+      "bio_md": "除自觀測數據歸納行星運動定律外，亦於 1611 年提出三維球體堆疊猜想，並在 1613 年以代數分析奧地利酒桶容積變化，意外開創出微積分前驅思想。"
+    },
+    {
+      "id": "descartes",
+      "order": 8,
+      "name": "笛卡兒 (René Descartes)",
+      "summary_role": "1596–1650 · France",
+      "role": "數學家與哲學家，解析幾何與座標系創立者",
+      "bio_md": "雖一度將負數平方根貶稱為「虛數」，卻奠定現代二次公式基礎，並以笛卡兒座標系將幾何圖形與代數函數合一，開啟解析幾何與現代物理數學之路。"
+    },
+    {
+      "id": "john-wallis",
+      "order": 9,
+      "name": "約翰·沃利斯 (John Wallis)",
+      "summary_role": "1616–1703 · England",
+      "role": "英國數學家，無窮符號 ∞ 的創造者",
+      "bio_md": "於 1657 年創製 `∞` 作為無窮的數學符號，見證數學家將無窮納入符號與近似推演工具的歷程。"
+    },
+    {
+      "id": "fermat",
+      "order": 10,
+      "name": "費馬 (Pierre de Fermat)",
+      "summary_role": "1607–1665 · Toulouse",
+      "role": "法國律師與數學家，系統化機率論共同奠基者",
+      "bio_md": "以費馬最後定理聞名，並與巴斯卡通信解決貢博的雙骰博弈問題，共同奠定現代系統化機率論的起點。"
+    },
+    {
+      "id": "pascal",
+      "order": 11,
+      "name": "巴斯卡 (Blaise Pascal)",
+      "summary_role": "1623–1662 · France",
+      "role": "法國數學家，二項係數三角形與機率論共同創始人",
+      "bio_md": "運用巴斯卡三角形的二項係數與費馬通信推導雙骰問題公式 `1 − (35/36)ⁿ`，將機率從經驗估計推進為嚴謹數學理論。"
+    },
+    {
+      "id": "newton",
+      "order": 12,
+      "name": "牛頓 (Isaac Newton)",
+      "summary_role": "1643–1727 · England",
+      "role": "物理學家與數學家，微積分與動力學奠基者",
+      "bio_md": "與萊布尼茲各自發明微積分，並於 1687 年《自然哲學的數學原理》中以運動定律 `F = ma` 與萬有引力解出二體問題、證明克卜勒定律，同時其非線性引力也引出三體混沌問題。"
+    },
+    {
+      "id": "leibniz",
+      "order": 13,
+      "name": "萊布尼茲 (Gottfried Wilhelm Leibniz)",
+      "summary_role": "1646–1716 · Germany",
+      "role": "德國哲學家與數學家，微積分共同發明者",
+      "bio_md": "獨立發明微積分，以無窮小比值刻畫平滑函數的瞬時變化率，亦曾評價卡爾達諾為「帶著一切缺點的偉人」。"
+    },
+    {
+      "id": "bayes",
+      "order": 14,
+      "name": "湯瑪斯·貝葉斯 (Thomas Bayes)",
+      "summary_role": "1701–1761 · England",
+      "role": "英國統計學家，貝氏機率與貝氏定理命名者",
+      "bio_md": "其名所代表的貝氏機率與貝氏定理，將「依新證據動態更新不同假說模型權重」的推論結構直接形式化於數學之中。"
+    },
+    {
+      "id": "euler",
+      "order": 15,
+      "name": "歐拉 (Leonhard Euler)",
+      "summary_role": "1707–1783 · Switzerland",
+      "role": "多產瑞士博學者，無窮級數與巴塞爾問題先驅",
+      "bio_md": "以無窮過程極限分析複雜函數並解出巴塞爾問題（`π²/6`），展示無窮級數的強大威力，同時也凸顯為微積分建立嚴密公理基礎的迫切性。"
+    },
+    {
+      "id": "gauss",
+      "order": 16,
+      "name": "高斯 (Carl Friedrich Gauss)",
+      "summary_role": "1777–1855 · Germany",
+      "role": "橫跨數論、代數、幾何與機率的近代數學核心人物",
+      "bio_md": "少年時發現質數計數近似律 `x / ln x`，以代數解決復活節曆算，1827 年提出內稟曲率「絕妙定理」開啟微分幾何，其名亦與常態鐘形分布緊密相連。"
+    },
+    {
+      "id": "bolyai",
+      "order": 17,
+      "name": "亞諾什·波爾約 (János Bolyai)",
+      "summary_role": "1802–1860 · Hungary",
+      "role": "匈牙利數學家，非歐雙曲幾何開創者",
+      "bio_md": "在探索違背平行公設的彎曲幾何時向父親法爾卡什·波爾約寫道「從無中創造出一個奇異的新世界」，標誌非歐幾何的誕生。"
+    },
+    {
+      "id": "cauchy-weierstrass",
+      "order": 18,
+      "name": "柯西與魏爾斯特拉斯 (Cauchy & Weierstrass)",
+      "summary_role": "19th c. · France / Germany",
+      "role": "十九世紀微積分公理化與現代分析學奠基者",
+      "bio_md": "仿效歐幾里得公理化幾何，為極限、連續性與平滑性建立嚴密定義，證明連續函數未必可微，正式確立現代分析學的根基。"
+    },
+    {
+      "id": "riemann",
+      "order": 19,
+      "name": "黎曼 (Bernhard Riemann)",
+      "summary_role": "1826–1866 · Germany",
+      "role": "德國數學家，黎曼猜想與彎曲空間幾何奠基者",
+      "bio_md": "1859 年提出關乎質數分布漲落的黎曼猜想；同時深化彎曲空間幾何理論，在數十年後成為愛因斯坦廣義相對論的現成數學基礎。"
+    },
+    {
+      "id": "cantor",
+      "order": 20,
+      "name": "康托爾 (Georg Cantor)",
+      "summary_role": "1845–1918 · Germany",
+      "role": "集合論先驅，「魔鬼階梯」病態函數構造者",
+      "bio_md": "構造出連續卻幾乎處處導數為零的康托爾函數（魔鬼階梯），以自相似碎形結構打破微積分基本定理，推動分析學發展更細緻的奇異點理論。"
+    },
+    {
+      "id": "poincare",
+      "order": 21,
+      "name": "龐加萊 (Henri Poincaré)",
+      "summary_role": "1854–1912 · France",
+      "role": "法國數學家，三體混沌與現代動力學開拓者",
+      "bio_md": "於十九世紀末與布倫斯共同證明三體問題過於不穩定與混沌，不存在能概括所有解的單一代數公式，揭示古典代數在長期動力學中的根本界限。"
+    },
+    {
+      "id": "einstein",
+      "order": 22,
+      "name": "愛因斯坦 (Albert Einstein)",
+      "summary_role": "1879–1955 · Germany / USA",
+      "role": "物理學家，廣義相對論與決定論哲學代表",
+      "bio_md": "借助高斯與黎曼開啟的微分幾何將重力重塑為彎曲時空；同時在機率章節中以「上帝不擲骰子」展現對根本隨機性的哲學抗拒。"
+    },
+    {
+      "id": "wigner",
+      "order": 23,
+      "name": "維格納 (Eugene Wigner)",
+      "summary_role": "1902–1995 · Hungary / USA",
+      "role": "物理學家，「數學在自然科學中不合理的有效性」提出者",
+      "bio_md": "著名地指出數學在物理科學中具有「不合理的有效性」，陶哲軒將此洞見與現代多組件動力系統中的普適性理論相連結。"
+    },
+    {
+      "id": "turing",
+      "order": 24,
+      "name": "艾倫·圖靈 (Alan Turing)",
+      "summary_role": "1912–1954 · United Kingdom",
+      "role": "英國數學家與電腦科學奠基者，停機問題證明者",
+      "bio_md": "於 1936 年回應希爾伯特與阿克曼的判定問題，建立圖靈完備概念並證明停機問題無解，指出特定動力系統無論算力多強皆本質上不可計算。"
+    },
+    {
+      "id": "conway",
+      "order": 25,
+      "name": "約翰·康威 (John Conway)",
+      "summary_role": "1937–2020 · UK / USA",
+      "role": "英國數學家，生命遊戲創作者與數學遊戲精神代表",
+      "bio_md": "既在第一章作為透過玩弄數字發現規律的典範，也於 1970 年發明二維細胞自動機「生命遊戲」，以極簡規則展現圖靈完備與複雜湧現行為。"
+    }
+  ]
+}

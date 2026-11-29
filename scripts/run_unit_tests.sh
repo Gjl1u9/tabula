@@ -7,6 +7,7 @@ cd "$ROOT"
 echo "[1/4] Validating example Spec-v1 atlases..."
 python3 scripts/validate_atlas.py examples/what-is-real/atlas.json
 python3 scripts/validate_atlas.py examples/economics/atlas.json
+python3 scripts/validate_atlas.py examples/six-math-essentials/atlas.json
 
 echo "[2/4] Checking JavaScript syntax..."
 node --check app/storage.js
