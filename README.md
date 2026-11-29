@@ -1,99 +1,125 @@
-# Tabula
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg" />
+    <img alt="Tabula — Visual Reading Atlas" src="docs/assets/logo-light.svg" width="420" />
+  </picture>
+</p>
 
-**Tabula** is a local-first visual reading atlas for structured guided exploration of books, papers, and knowledge domains.
+<p align="center">
+  <strong>Read with a map in front of you.</strong><br />
+  A local-first visual reading atlas for books, papers, and knowledge domains.
+</p>
 
-Rather than functioning as a general-purpose note-taking or PKM editor, Tabula focuses strictly on **global conceptual cartography**: mapping thematic regions, core ideas, weighted directional dependencies, source chapters, and key figures into an archival print-inspired interface.
+<p align="center">
+  <a href="#get-started">Get Started</a> ·
+  <a href="#generate-an-atlas">Agent Skill</a> ·
+  <a href="#keyboard-shortcuts">Shortcuts</a> ·
+  <a href="docs/SPEC.md">Atlas Spec</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-## Core Design Principles
+---
 
-1. **Pure Guided Reading (No Note Editor)**: Focused on pre-reading orientation, mid-reading context lookup, and structural synthesis without duplicating PKM tools (Obsidian, Heptabase, etc.).
-2. **Three Universal Primitives**: Every atlas is composed of **Regions** (`2..6` dynamic thematic zones), **Nodes** (key concepts/arguments), and **Directional Edges** (`strong` / `weak` causal or logical links), indexed by **Chapters/Sections** and optional **Figures**.
-3. **Single-Mode Highlight State Machine**: Only one map focus state (`overview`, `concept`, `chapter`, `figure`) is active at a time to eliminate conflicting highlight overlays.
-4. **One Visual Symbol = One Semantic Meaning**: Every line weight, dot fill, and outer ring corresponds to exactly one structural state.
-5. **Verifiable Grounding**: In single-source mode (`book` / `paper`), optional verbatim excerpts (`excerpt`) are programmatically verified against source text.
+**Tabula** turns dense books, research papers, and entire disciplines into quiet, navigable conceptual maps—so you can see how ideas descend, branch, and connect before and while you read.
 
-## Repository Structure
+Rather than acting as another note editor or cloud SaaS workspace, Tabula separates **reading** from **generation**: pair the offline Desktop Reader with the open **Tabula Agent Skill** in your own AI agent, and every atlas lives as a plain JSON file on your machine.
 
-```text
-tabula/
-├── AGENTS.md                    # Core invariants, canonical terms, and task router
-├── docs/
-│   ├── SPEC.md                  # Formal v1 Product, Data & Visual Specification
-│   ├── DESIGN.md                # Atlas & Plate visual design system
-│   └── PITFALLS.md              # Known architectural & performance traps
-├── schema/
-│   └── atlas.schema.json        # Canonical JSON Schema (Draft 2020-12)
-├── skills/
-│   └── tabula-atlas/            # Agent Skill: generate verified atlases into the desktop archive
-├── scripts/
-│   ├── validate_atlas.py        # Schema, referential integrity, layout & excerpt validator
-│   ├── migrate_example.py       # Converter from markdown prototype to canonical JSON
-│   └── run_unit_tests.sh        # Fast zero-dependency unit & schema test runner
-├── app/                         # Zero-dependency Spec-v1 reference viewer
-│   ├── index.html
-│   ├── styles.css
-│   ├── graph.js                 # Pure graph traversal, state resolver & region layout
-│   └── app.js                   # SVG renderer, camera & DOM wiring
-├── tests/
-│   ├── graph.test.mjs           # Node built-in unit tests for app/graph.js
-│   ├── test_validator.py        # Python unit tests for validate_atlas.py
-│   ├── test_server.py           # Local HTTP server integration tests
-│   └── e2e/
-│       └── atlas.spec.mjs       # On-demand / CI Playwright browser E2E suite
-├── .githooks/
-│   └── pre-push                 # Runs run_unit_tests.sh before every push
-├── examples/
-│   └── what-is-real/            # Verified single-book example (Adam Becker, What Is Real?)
-│       ├── atlas.json
-│       └── portraits/
-├── playwright.config.mjs        # On-demand Playwright E2E configuration
-├── package.json                 # Convenience scripts & optional Playwright devDependency
-└── server.py                    # Lightweight local preview server (zero third-party deps)
-```
+## Highlights
 
-## Quick Start
+- **Books & Domains in one reader** — Map a single book or paper (`source` mode, with chapters, figures, and verbatim verified quotes) or survey an entire discipline (`domain` mode, with curated primary readings and a local Reference Shelf).
+- **Five archival print editions** — Switch freely between `Atlas`, `Plate`, `Blueprint`, `Chart`, and `Folio`, alongside a clean Light/Dark library workspace.
+- **Keyboard-native exploration** — Move spatially across concepts with arrow keys, retrace your reading trail, jump via quick search, and track read progress locally.
+- **Local-first & zero lock-in** — Every atlas is a single `.atlas.json` file stored in `~/Documents/Tabula/atlases/`. Drop a file in and Tabula updates live—no accounts, no API keys, no telemetry.
+
+---
+
+## Get Started
+
+### 1. Run the Desktop App
+
+Download the latest build for **macOS**, **Windows**, or **Linux** from [GitHub Releases](https://github.com/Gjl1u9/tabula/releases), or launch directly from source:
 
 ```bash
-# Enable pre-push unit test hook (once per clone)
-git config core.hooksPath .githooks
+git clone https://github.com/Gjl1u9/tabula.git
+cd tabula
+npm install
+npm run desktop
+```
 
-# Run fast unit, schema & server integration tests (zero third-party deps)
-./scripts/run_unit_tests.sh
+Prefer running in your browser without Electron? Start the zero-dependency local preview server:
 
-# Launch local reference viewer & 3-pane Library workspace
+```bash
 python3 server.py
-# Library Workspace: http://localhost:8768/library.html
-# Source Example:    http://localhost:8768/
-# Domain Example:    http://localhost:8768/?atlas=economics
+# Open http://localhost:8768/library.html
 ```
 
-### Generate an Atlas with the Skill
+### 2. Install the Agent Skill
 
-`skills/tabula-atlas/` is a self-contained Agent Skill that runs inside your own agent CLI. It extracts an EPUB or PDF, builds the atlas, lays out the map, verifies every excerpt verbatim against the extracted text, and saves the result to `~/Documents/Tabula/atlases/<id>.atlas.json`, where the desktop app loads it automatically. Domain atlases go through a separate fact-check pass before saving.
+Tabula ships with a self-contained Agent Skill in [`skills/tabula-atlas/`](skills/tabula-atlas/) that extracts books (EPUB/PDF), lays out regions and dependencies, verifies quotes verbatim against source text, and writes directly to your local Tabula folder.
+
+**Claude Code**
 
 ```bash
-# Claude Code: link the skill into your personal skills folder
 ln -s "$(pwd)/skills/tabula-atlas" ~/.claude/skills/tabula-atlas
 ```
 
-Then ask the agent, for example: *Make a Tabula atlas of ~/Books/godels-proof.epub*. Agents without skill support can be pointed at `skills/tabula-atlas/SKILL.md` directly. The scripts need Python 3.9+ and only the standard library; PDF input also needs `pypdf` or `pdftotext`.
+**Other agents (Codex, Antigravity, etc.)**
 
-### On-Demand Browser E2E Tests (Manual / Future CI)
+Point your agent to [`skills/tabula-atlas/SKILL.md`](skills/tabula-atlas/SKILL.md). Helper scripts require only Python 3.9+ standard library (`pypdf` or `pdftotext` for PDF input).
 
-```bash
-npm install
-npx playwright install chromium
-npm run test:e2e
+<a id="generate-an-atlas"></a>
+
+### 3. Generate Your First Atlas
+
+Open your agent and ask for either a single source or a broader field:
+
+```text
+Make a Tabula atlas of ~/Books/origin-of-species.epub
 ```
 
-## Documentation
+```text
+Build a Tabula domain atlas of modern economics from 1870 to 2020
+```
 
-- Agent entry & invariants: [AGENTS.md](AGENTS.md)
-- Formal v1 specification: [docs/SPEC.md](docs/SPEC.md)
-- Visual design system (`Atlas` & `Plate`): [docs/DESIGN.md](docs/DESIGN.md)
-- Architectural & performance pitfalls: [docs/PITFALLS.md](docs/PITFALLS.md)
-- Canonical JSON Schema: [schema/atlas.schema.json](schema/atlas.schema.json)
+Your agent saves the validated file to `~/Documents/Tabula/atlases/<id>.atlas.json`, and Tabula Desktop opens it automatically.
+
+---
+
+## Keyboard Shortcuts
+
+| Action | Atlas View | Library |
+| :--- | :--- | :--- |
+| Quick search / filter | `⌘K` / `/` | `⌘K` / `/` |
+| Spatial node navigation | `↑` `↓` `←` `→` | `↑` `↓` / `Enter` |
+| Previous / next in trail | `[` / `]` | `[` / `]` |
+| Toggle Read mark | `M` *(or right-click node)* | — |
+| Fit full atlas to frame | `0` | — |
+| Return to Library | `⌘L` | — |
+| Shortcuts help | `?` | `?` |
+
+*(On Windows and Linux, use `Ctrl` in place of `⌘`.)*
+
+---
+
+## Development & Specs
+
+```bash
+# Run unit, schema, validator & server tests (zero third-party deps)
+./scripts/run_unit_tests.sh
+
+# Desktop headless smoke test
+npm run desktop:smoke
+
+# Package desktop app for current OS
+npm run desktop:pack
+```
+
+- [docs/SPEC.md](docs/SPEC.md) — Atlas v1 data & product specification
+- [docs/DESIGN.md](docs/DESIGN.md) — Visual design system & five print editions
+- [schema/atlas.schema.json](schema/atlas.schema.json) — Canonical JSON Schema
+- [AGENTS.md](AGENTS.md) — Contributor & agent invariants
 
 ## License
 
-MIT
+[MIT](LICENSE)

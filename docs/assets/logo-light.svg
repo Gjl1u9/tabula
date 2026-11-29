@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="128" viewBox="0 0 424 128" role="img" aria-label="Tabula — Visual Reading Atlas">
+  <!-- Minimal architectural framing ticks -->
+  <path d="M12 22 V12 H22 M402 12 H412 V22 M12 106 V116 H22 M402 116 H412 V106" fill="none" stroke="#9e2a2b" stroke-width="1.2" stroke-opacity="0.55"/>
+
+  <!-- Cartographic compass-diamond emblem -->
+  <g transform="translate(84, 64)">
+    <path d="M0 -34 L34 0 L0 34 L-34 0 Z" fill="none" stroke="#9e2a2b" stroke-width="2.1" stroke-linejoin="miter"/>
+    <path d="M0 -26 L26 0 L0 26 L-26 0 Z" fill="none" stroke="#a87724" stroke-width="0.9" stroke-opacity="0.65"/>
+    <path d="M0 -20 L5.4 -5.4 L20 0 L5.4 5.4 L0 20 L-5.4 5.4 L-20 0 L-5.4 -5.4 Z" fill="#1b1916"/>
+    <circle cx="0" cy="0" r="2.6" fill="#9e2a2b"/>
+  </g>
+
+  <!-- Vertical hairline divider -->
+  <line x1="142" y1="30" x2="142" y2="98" stroke="#1b1916" stroke-opacity="0.16" stroke-width="1"/>
+
+  <!-- Wordmark & quiet subtitle -->
+  <text x="166" y="69" fill="#1b1916" font-family="'Cinzel', 'Optima', 'Palatino Linotype', Palatino, Georgia, serif" font-size="36" font-weight="500" letter-spacing="10.5">TABULA</text>
+  <line x1="166" y1="80" x2="366" y2="80" stroke="#1b1916" stroke-opacity="0.14" stroke-width="1"/>
+  <text x="167" y="96" fill="#78736a" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="400" letter-spacing="3.6">VISUAL READING ATLAS</text>
+</svg>
