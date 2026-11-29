@@ -171,6 +171,23 @@ test('domain mode Economics atlas maps readings, timeline eras, and yearToX mono
   assert.ok(keynesReadings.some((r) => r.ch.id === 'general-theory' && r.level === 'primary'));
 });
 
+test('findDirectionalNode navigates 2D spatial neighbors across and within regions', () => {
+  const atlas = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'examples', 'six-math-essentials', 'atlas.json'), 'utf8'));
+  const idx = TabulaGraph.buildGraphIndex(atlas);
+
+  const right = TabulaGraph.findDirectionalNode(idx.nodes, 'quant-infinity', 'right');
+  assert.equal(right && right.id, 'representations-singularities');
+
+  const left = TabulaGraph.findDirectionalNode(idx.nodes, 'representations-singularities', 'left');
+  assert.equal(left && left.id, 'quant-infinity');
+
+  const down = TabulaGraph.findDirectionalNode(idx.nodes, 'quant-infinity', 'down');
+  assert.equal(down && down.id, 'symbolic-abstraction');
+
+  const up = TabulaGraph.findDirectionalNode(idx.nodes, 'symbolic-abstraction', 'up');
+  assert.equal(up && up.id, 'quant-infinity');
+});
+
 test('TabulaStorage validates client imports and exports Notion-compatible CSV', () => {
   assert.deepEqual(S.validateAtlasClient(EXAMPLE_ATLAS), []);
   assert.deepEqual(S.validateAtlasClient(ECONOMICS_ATLAS), []);

@@ -2012,6 +2012,11 @@
     const tag = (e.target && e.target.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      window.location.href = 'library.html';
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (searchModal.classList.contains('hidden')) openQuickSearch();
@@ -2022,6 +2027,20 @@
     if (e.key === '?' && !typing) { e.preventDefault(); shortcutsModal.classList.toggle('hidden'); return; }
     if (e.key === '[' && !typing) { e.preventDefault(); navigateTrail(-1); return; }
     if (e.key === ']' && !typing) { e.preventDefault(); navigateTrail(1); return; }
+    if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && searchModal.classList.contains('hidden') && shortcutsModal.classList.contains('hidden') && exportModal.classList.contains('hidden')) {
+      const dirMap = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+      const dir = dirMap[e.key];
+      if (dir) {
+        e.preventDefault();
+        if (state.mode.type !== 'concept') {
+          if (state.nodes.length) openEvent(state.nodes[0].id, true);
+        } else {
+          const next = G.findDirectionalNode(state.nodes, state.mode.id, dir);
+          if (next) openEvent(next.id, true);
+        }
+        return;
+      }
+    }
     if (e.key.toLowerCase() === 'm' && !typing && state.mode.type === 'concept') { e.preventDefault(); toggleCurrentRead(); return; }
     if (e.key === '0' && !typing) { resetCamera(true); return; }
     if (e.key === 'Escape') {

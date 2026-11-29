@@ -20,6 +20,7 @@
     query: '',
     records: [],
     readings: [],
+    visibleItems: [],
     selected: null,
     lastRemoved: null,
   };
@@ -415,6 +416,7 @@
       }).map((r) => ({ kind: 'reading', id: r.key, data: r }));
     }
 
+    state.visibleItems = items;
     if (!state.selected || !items.some((x) => x.kind === state.selected.kind && x.id === state.selected.id)) {
       state.selected = items[0] || null;
     }
@@ -591,6 +593,34 @@
     });
   });
 
+  const shortcutsModal = document.getElementById('lib-shortcuts-modal');
+  document.getElementById('btn-lib-shortcuts').addEventListener('click', () => shortcutsModal.classList.remove('hidden'));
+  document.getElementById('lib-shortcuts-close').addEventListener('click', () => shortcutsModal.classList.add('hidden'));
+  shortcutsModal.addEventListener('click', (e) => { if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden'); });
+
+  function stepSelection(delta) {
+    const items = state.visibleItems;
+    if (!items.length) return;
+    const curIdx = state.selected
+      ? items.findIndex((x) => x.kind === state.selected.kind && x.id === state.selected.id)
+      : -1;
+    const nextIdx = curIdx < 0 ? 0 : Math.max(0, Math.min(items.length - 1, curIdx + delta));
+    if (nextIdx === curIdx) return;
+    state.selected = items[nextIdx];
+    render();
+    const selEl = document.querySelector('#ws-list .selected');
+    if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openSelectedItem() {
+    if (!state.selected) return;
+    if (state.selected.kind === 'atlas') {
+      window.location.href = atlasHref(state.selected.id);
+    } else if (state.selected.data && state.selected.data.atlasHref) {
+      window.location.href = state.selected.data.atlasHref;
+    }
+  }
+
   window.addEventListener('click', closeOverflowMenus);
 
   window.addEventListener('keydown', (e) => {
@@ -598,10 +628,29 @@
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) && !typing) {
       e.preventDefault();
+      shortcutsModal.classList.add('hidden');
       openSearchOverlay();
-    } else if (e.key === 'Escape') {
-      closeOverflowMenus();
+      return;
     }
+    if (e.key === '?' && !typing) {
+      e.preventDefault();
+      shortcutsModal.classList.toggle('hidden');
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (!shortcutsModal.classList.contains('hidden')) {
+        shortcutsModal.classList.add('hidden');
+      } else {
+        closeOverflowMenus();
+      }
+      return;
+    }
+    if (typing || !shortcutsModal.classList.contains('hidden') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); stepSelection(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); stepSelection(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); openSelectedItem(); }
+    else if (e.key === '[') { e.preventDefault(); window.history.back(); }
+    else if (e.key === ']') { e.preventDefault(); window.history.forward(); }
   });
 
   document.getElementById('undo-btn').addEventListener('click', () => {

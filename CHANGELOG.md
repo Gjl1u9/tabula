@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Quiet Library Chrome**: Removed technical metadata (`v1.0`, local path / IndexedDB colophon), consolidated sidebar utilities into a single quiet bottom icon strip (`Import`, desktop `Open Folder`, and a single `☀ / ☾` theme toggle), moved inspector `Export JSON` / `Export CSV` / `Delete` into a header `⋯` overflow menu, and increased macOS `hiddenInset` traffic-light clearance (`94–96px`).
 - **Collapsible Header-Crossfade Filter (`F3`)**: Replaced the static Library search box with a quiet `🔍` icon that smoothly crossfades the topbar into a full-width filter bar on click or `/` press.
-- **Keyboard Shortcuts (`K1`) & English System Chrome**: Upgraded keycaps to tactile engraved `Inter` chips, separated pointer gestures into borderless italic labels, consolidated visited-item history navigation to `[` and `]`, and standardized all system UI chrome and empty states to English.
+- **Keyboard Shortcuts (`K1`) & Navigation**: Upgraded keycaps to tactile engraved `Inter` chips, separated pointer gestures into borderless italic labels, added 2D spatial arrow-key (`↑ ↓ ← →`) concept navigation and `⌘L` return-to-Library shortcut in Atlas, added a Library `?` shortcuts modal with `↑ ↓` / `Enter` / `[ ]` navigation, removed redundant `Esc` chip from the F3 filter bar, and standardized all system UI chrome and empty states to English.
 
 ## [0.1.0] - 2026-11-29
 

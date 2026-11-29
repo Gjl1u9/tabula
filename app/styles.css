@@ -185,8 +185,9 @@ html.is-desktop-mac .masthead .masthead-right {
 .brand { display: flex; align-items: center; gap: 7px; }
 .brand-home {
   display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 7px; margin-left: -7px;
   text-decoration: none; color: var(--ink-mid);
-  transition: color 0.15s;
+  transition: color 0.15s, background 0.15s;
 }
 .tabula-mark {
   width: 14px; height: 14px; flex-shrink: 0;
@@ -198,8 +199,7 @@ html.is-desktop-mac .masthead .masthead-right {
   letter-spacing: 1.5px; text-transform: uppercase;
   line-height: 1;
 }
-.brand-home:hover { color: var(--crimson); }
-.brand-home:hover .brand-root { text-decoration: underline; text-underline-offset: 4px; }
+.brand-home:hover { color: var(--crimson); background: var(--paper); }
 .brand-sep {
   font-family: var(--font-mono);
   font-size: 12px; color: var(--rule-strong);

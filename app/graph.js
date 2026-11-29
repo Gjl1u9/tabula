@@ -289,6 +289,51 @@
     return boxes;
   }
 
+  function findDirectionalNode(nodes, currentId, dir) {
+    if (!Array.isArray(nodes) || !nodes.length) return null;
+    const cur = nodes.find((n) => n.id === currentId);
+    if (!cur || !Array.isArray(cur.coords)) return nodes[0] || null;
+
+    const dirs = {
+      right: [1, 0],
+      left: [-1, 0],
+      down: [0, 1],
+      up: [0, -1],
+    };
+    const vec = dirs[dir];
+    if (!vec) return null;
+    const [ux, uy] = vec;
+    const [x0, y0] = cur.coords;
+
+    let bestStrict = null;
+    let bestStrictScore = Infinity;
+    let bestWide = null;
+    let bestWideScore = Infinity;
+
+    for (const n of nodes) {
+      if (n.id === currentId || !Array.isArray(n.coords)) continue;
+      const dx = n.coords[0] - x0;
+      const dy = n.coords[1] - y0;
+      const along = dx * ux + dy * uy;
+      if (along <= 12) continue;
+      const perp = Math.abs(dx * -uy + dy * ux);
+
+      if (perp <= along * 1.45) {
+        const score = along + perp * 2.2;
+        if (score < bestStrictScore) {
+          bestStrictScore = score;
+          bestStrict = n;
+        }
+      }
+      const wideScore = along + perp * 1.8;
+      if (wideScore < bestWideScore) {
+        bestWideScore = wideScore;
+        bestWide = n;
+      }
+    }
+    return bestStrict || bestWide;
+  }
+
   return {
     buildGraphIndex,
     computeEraSegments,
@@ -301,5 +346,6 @@
     filterChapters,
     ensureNodeCoords,
     computeRegionBoxes,
+    findDirectionalNode,
   };
 });
