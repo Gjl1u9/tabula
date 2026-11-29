@@ -111,7 +111,7 @@ a { color: inherit; text-decoration: none; }
   background: transparent; color: var(--fg-muted);
   padding: 0 9px; height: 100%;
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.3px;
+  font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; letter-spacing: 0.1px;
   cursor: pointer; white-space: nowrap;
   transition: background 0.12s, color 0.12s;
 }
@@ -206,7 +206,7 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 1.6px; text-transform: uppercase;
   line-height: 1;
 }
-.ws-ver { font-family: var(--font-mono); font-size: 10px; color: var(--fg-faint); }
+.ws-ver { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--fg-faint); }
 
 .ws-nav {
   padding: 12px 10px;
@@ -230,7 +230,7 @@ a { color: inherit; text-decoration: none; }
 .ws-nav-l { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .ws-nav-l .ico { color: var(--fg-faint); }
 .ws-nav-btn.active .ws-nav-l .ico { color: var(--accent); }
-.ws-cnt { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-faint); flex-shrink: 0; }
+.ws-cnt { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--fg-faint); flex-shrink: 0; }
 
 .ws-subnav {
   margin: 2px 0 6px 20px; padding-left: 10px;
@@ -278,7 +278,7 @@ a { color: inherit; text-decoration: none; }
 .ws-toolbar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
 .ws-toast {
-  padding: 8px 22px; font-family: var(--font-mono); font-size: 11px;
+  padding: 8px 22px; font-family: var(--font-sans); font-size: 12px;
   background: var(--bg-subtle); border-bottom: 1px solid var(--line); color: var(--ok);
   flex-shrink: 0;
 }
@@ -322,11 +322,11 @@ a { color: inherit; text-decoration: none; }
 .row-sub { font-size: 12.5px; color: var(--fg-muted); margin-top: 4px; }
 .row-meta-pills {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px;
-  font-family: var(--font-mono); font-size: 10px; color: var(--fg-faint);
+  font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--fg-faint);
 }
 
 .kind-tag {
-  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.7px;
+  font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; letter-spacing: 0.65px;
   text-transform: uppercase; color: var(--fg-muted);
   border: 1px solid var(--line); padding: 1px 5px; line-height: 1.4;
   white-space: nowrap;
@@ -336,7 +336,7 @@ a { color: inherit; text-decoration: none; }
 
 .prog {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-muted);
+  font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--fg-muted);
   white-space: nowrap;
 }
 .prog-bar { width: 48px; height: 3px; background: var(--line); }
@@ -362,7 +362,7 @@ a { color: inherit; text-decoration: none; }
   padding: 13px 22px;
   border-top: 1px solid var(--line);
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-faint);
+  font-family: var(--font-sans); font-size: 11px; color: var(--fg-faint);
   flex-shrink: 0;
 }
 
@@ -380,7 +380,7 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .ins-kicker {
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.9px;
+  font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
   text-transform: uppercase; color: var(--accent);
 }
 .ws-ins-tools { display: flex; align-items: center; gap: 5px; }
@@ -420,8 +420,8 @@ a { color: inherit; text-decoration: none; }
 .spec-cell:nth-child(even) { padding-left: 12px; }
 .spec-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
 .spec-cell.is-wide { grid-column: 1 / -1; border-right: none; padding-right: 0; }
-.spec-k { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--fg-faint); }
-.spec-v { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg); text-align: right; }
+.spec-k { font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: 0.55px; text-transform: uppercase; color: var(--fg-faint); }
+.spec-v { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--fg); text-align: right; }
 
 .sem-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .sem-dot.primary { background: var(--accent); }
@@ -430,7 +430,7 @@ a { color: inherit; text-decoration: none; }
 .ins-section { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 5px; }
 .ins-sec-hdr {
   display: flex; align-items: center; justify-content: space-between;
-  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.9px;
+  font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
   text-transform: uppercase; color: var(--fg-faint);
 }
 .ins-node-link {
@@ -442,7 +442,7 @@ a { color: inherit; text-decoration: none; }
 .ins-node-link:hover { background: var(--bg-hover); color: var(--accent); }
 .ins-node-l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 .ins-node-l span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ins-node-tag { font-family: var(--font-mono); font-size: 10px; color: var(--fg-faint); flex-shrink: 0; }
+.ins-node-tag { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--fg-faint); flex-shrink: 0; }
 
 .ws-ins-foot {
   padding: 12px 18px; border-top: 1px solid var(--line);
@@ -467,7 +467,7 @@ a { color: inherit; text-decoration: none; }
 }
 .undo-btn {
   border: 1px solid currentColor; background: transparent; color: inherit;
-  padding: 2px 8px; font-family: var(--font-mono); font-size: 10.5px;
+  padding: 2px 8px; font-family: var(--font-sans); font-size: 11px; font-weight: 600;
   letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer;
 }
 .undo-btn:hover { opacity: 0.8; }
