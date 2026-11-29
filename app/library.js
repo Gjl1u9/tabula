@@ -6,8 +6,6 @@
     download: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5.2 7.2 8 10l2.8-2.8M2.8 11.2v2h10.4v-2"/></svg>',
     ext: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.2H3.2v9.6h9.6V9.5M9.5 3.2h3.3v3.3M8 8l4.8-4.8"/></svg>',
     arrow: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8h9.6M9 4.2 12.8 8 9 11.8"/></svg>',
-    bookmark: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/></svg>',
-    bookmarkFill: '<svg class="ico-sm" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/></svg>',
     unbookmark: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/><path d="M6.2 6.5h3.6"/></svg>',
     trash: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.4h10.4M6 4.4V3h4v1.4M4.3 4.4l.6 8.6h6.2l.6-8.6"/></svg>',
   };
@@ -115,52 +113,34 @@
     const out = [];
     for (const rec of state.records) {
       const a = rec.data;
+      if (a.meta.mode !== 'domain') continue;
       const aId = a.meta.id;
       const aTitle = a.meta.title;
       const nodeMap = new Map((a.nodes || []).map((n) => [n.id, n]));
 
-      if (a.meta.mode === 'source') {
+      for (const r of a.readings || []) {
+        const primaryNodes = (r.primary_node_ids || []).map((nid) => nodeMap.get(nid)).filter(Boolean);
+        const referencedNodes = (r.referenced_node_ids || []).map((nid) => nodeMap.get(nid)).filter(Boolean);
         out.push({
           atlasId: aId,
-          id: aId,
-          key: S.makeReadingKey(aId, aId),
-          kind: a.meta.source_type === 'paper' ? 'paper' : 'book',
-          title: aTitle,
-          subtitle: a.meta.author || '',
-          year: '',
-          source: 'Source Monograph',
-          url: '',
-          summary: a.meta.subtitle || '',
+          id: r.id,
+          key: S.makeReadingKey(aId, r.id),
+          kind: r.kind || 'book',
+          title: r.title,
+          subtitle: r.subtitle || '',
+          year: r.year || '',
+          source: r.source || '',
+          url: r.url || '',
+          summary: r.summary || '',
           atlasTitle: aTitle,
-          atlasHref: atlasHref(aId),
-          primaryNodes: (a.nodes || []).slice(0, 5),
-          referencedNodes: [],
+          atlasHref: atlasHref(aId, { reading: r.id }),
+          primaryNodes,
+          referencedNodes,
         });
-      } else {
-        for (const r of a.readings || []) {
-          const primaryNodes = (r.primary_node_ids || []).map((nid) => nodeMap.get(nid)).filter(Boolean);
-          const referencedNodes = (r.referenced_node_ids || []).map((nid) => nodeMap.get(nid)).filter(Boolean);
-          out.push({
-            atlasId: aId,
-            id: r.id,
-            key: S.makeReadingKey(aId, r.id),
-            kind: r.kind || 'book',
-            title: r.title,
-            subtitle: r.subtitle || '',
-            year: r.year || '',
-            source: r.source || '',
-            url: r.url || '',
-            summary: r.summary || '',
-            atlasTitle: aTitle,
-            atlasHref: atlasHref(aId, { reading: r.id }),
-            primaryNodes,
-            referencedNodes,
-          });
-        }
       }
     }
     state.readings = out;
-    if (state.shelfAtlas !== 'all' && !state.records.some((r) => r.id === state.shelfAtlas)) {
+    if (state.shelfAtlas !== 'all' && !state.records.some((r) => r.id === state.shelfAtlas && r.data.meta.mode === 'domain')) {
       state.shelfAtlas = 'all';
     }
   }
@@ -213,6 +193,14 @@
     document.getElementById('cnt-atlases-domain').textContent = String(state.records.filter((r) => r.data.meta.mode === 'domain').length);
     document.getElementById('cnt-shelf').textContent = String(shelfItems.length);
 
+    // Only expand per-atlas sub-tree when saved references span 2+ distinct domain atlases
+    const representedAtlases = state.records.filter(
+      (rec) => rec.data.meta.mode === 'domain' && shelfItems.some((r) => r.atlasId === rec.id)
+    );
+    if (representedAtlases.length < 2 || !representedAtlases.some((r) => r.id === state.shelfAtlas)) {
+      if (state.shelfAtlas !== 'all') state.shelfAtlas = 'all';
+    }
+
     document.querySelectorAll('.ws-nav-btn').forEach((btn) => {
       const isShelfBtn = btn.dataset.nav === 'shelf:all';
       const active = isShelfBtn
@@ -222,7 +210,14 @@
     });
 
     const tree = document.getElementById('ws-shelf-tree');
-    tree.innerHTML = state.records.map((rec) => {
+    if (representedAtlases.length < 2) {
+      tree.innerHTML = '';
+      tree.classList.add('hidden');
+      return;
+    }
+
+    tree.classList.remove('hidden');
+    tree.innerHTML = representedAtlases.map((rec) => {
       const cnt = shelfItems.filter((r) => r.atlasId === rec.id).length;
       const active = state.nav === 'shelf:all' && state.shelfAtlas === rec.id;
       return `<button type="button" class="ws-subbtn ${active ? 'active' : ''}" data-shelf-atlas="${esc(rec.id)}"><span>${esc(rec.data.meta.title)}</span><span class="ws-cnt">${cnt}</span></button>`;
@@ -272,14 +267,11 @@
       const readSet = S.getReadNodeIds(a.meta.id);
       const isDomain = a.meta.mode === 'domain';
       const idxStr = isDomain ? `${(a.readings || []).length} readings` : `${(a.chapters || []).length} chapters`;
-      const isSource = !isDomain;
-      const isSrcSaved = isSource && saved.has(S.makeReadingKey(a.meta.id, a.meta.id));
 
       kickerEl.textContent = isDomain ? 'Domain Atlas' : `Source · ${a.meta.source_type}`;
-      toolsEl.innerHTML = `
-        ${isSource ? `<button type="button" class="icon-btn ${isSrcSaved ? 'is-active' : ''}" id="ins-save-src" title="${isSrcSaved ? 'Remove from Reference Shelf' : 'Save to Reference Shelf'}">${isSrcSaved ? ICONS.bookmarkFill : ICONS.bookmark}</button>` : ''}
-        ${rec.origin === 'imported' ? `<button type="button" class="icon-btn is-danger" id="ins-del-atlas" title="Delete imported atlas">${ICONS.trash}</button>` : ''}
-      `;
+      toolsEl.innerHTML = rec.origin === 'imported'
+        ? `<button type="button" class="icon-btn is-danger" id="ins-del-atlas" title="Delete imported atlas">${ICONS.trash}</button>`
+        : '';
 
       bodyEl.innerHTML = `
         <div>
@@ -303,19 +295,6 @@
           <button type="button" class="btn-outline" id="ins-exp-csv">${ICONS.download}<span>Export CSV</span></button>
         </div>
       `;
-
-      const saveSrcBtn = document.getElementById('ins-save-src');
-      if (saveSrcBtn) {
-        saveSrcBtn.addEventListener('click', () => {
-          if (isSrcSaved) {
-            removeSavedReference(a.meta.id, a.meta.id, a.meta.title);
-          } else {
-            S.toggleSavedReading(a.meta.id, a.meta.id);
-            showToast(`Saved “${a.meta.title}” to Reference Shelf.`);
-            render();
-          }
-        });
-      }
 
       document.getElementById('ins-exp-json').addEventListener('click', () => {
         const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
