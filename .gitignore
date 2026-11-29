@@ -9,3 +9,6 @@ test-results/
 *.log
 dist/
 release/
+harness/runs/
+harness/.cache/
+harness/.env.local

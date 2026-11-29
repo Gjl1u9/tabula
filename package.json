@@ -71,5 +71,8 @@
     "@playwright/test": "^1.50.0",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
   }
 }
