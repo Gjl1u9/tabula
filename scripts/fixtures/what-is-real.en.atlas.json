@@ -1,0 +1,1452 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "what-is-real",
+    "mode": "source",
+    "title": "What Is Real?",
+    "author": "Adam Becker",
+    "subtitle": "The Unfinished Quest for the Meaning of Quantum Physics",
+    "source_type": "book",
+    "language": "en"
+  },
+  "regions": [
+    {
+      "id": "orthodoxy",
+      "title": "The Orthodoxy",
+      "short_label": "Orthodoxy",
+      "subtitle": "Formation and institutionalization of the Copenhagen consensus",
+      "latin_title": "TERRA COPENHAGEN",
+      "order": 1
+    },
+    {
+      "id": "challenge",
+      "title": "The Challenge",
+      "short_label": "Challenge",
+      "subtitle": "Realist objections, paradoxes, and logical refutations",
+      "latin_title": "TERRA DUBII",
+      "order": 2
+    },
+    {
+      "id": "alternatives",
+      "title": "Alternative Worlds",
+      "short_label": "Alternatives",
+      "subtitle": "Pilot waves, many worlds, decoherence, and spontaneous collapse",
+      "latin_title": "TERRA REALITATIS",
+      "order": 3
+    },
+    {
+      "id": "experiments",
+      "title": "Tests & Cosmos",
+      "short_label": "Tests & Cosmos",
+      "subtitle": "Experimental Bell tests, quantum information, and cosmology",
+      "latin_title": "ARCHIPELAGUS COSMI",
+      "order": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "measurement-problem",
+      "order": 1,
+      "title": "The Measurement Problem and Wave-Function Collapse",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 1",
+      "figure_ids": [
+        "erwin-schrodinger",
+        "niels-bohr",
+        "john-bell"
+      ],
+      "content_md": "The book’s central contradiction starts here. Newtonian mechanics needs three numbers to say where an object is, but quantum mechanics describes a particle with a **wave function** spread across all of space. Ordinarily the wave function evolves smoothly and deterministically under the **Schrödinger equation**; yet when a “measurement” is made, the equation is suspended and the wave function **collapses** to a single random point.\n\nTwo problems follow at once. Why would a fundamental law of nature stop working whenever a measurement takes place? And what counts as a measurement? Bell put it sharply: did the wave function of the universe wait billions of years for a single-celled creature to appear, or for a physicist with a PhD, before it could jump?",
+      "coords": [
+        195,
+        195
+      ],
+      "excerpt": {
+        "text": "Somehow, the laws of physics seem to behave differently when you make a measurement: the Schrödinger equation holds all the time, except when you make a measurement, at which point the Schrödinger equation is temporarily suspended and the wave function collapses everywhere except a random point. This is so weird that it gets a special name: the measurement problem",
+        "location": "Ch. 1 · The Measure of All Things",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "matrix-vs-wave",
+      "order": 2,
+      "title": "Matrix Mechanics vs. Wave Mechanics",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "werner-heisenberg",
+        "erwin-schrodinger",
+        "niels-bohr"
+      ],
+      "content_md": "The formal mathematics of quantum mechanics arrived in two very different forms almost at once. In the summer of 1925, the young **Heisenberg**, on Helgoland, gave up on unobservable electron orbits and built an abstract **matrix mechanics** from spectral-line transitions alone. A few months later **Schrödinger**, in the Alps, derived a continuous and intuitive **wave mechanics**.\n\nSchrödinger soon showed that the two formalisms were mathematically equivalent, but the physical pictures behind them were incompatible. In October 1926 Schrödinger visited Copenhagen, where Bohr questioned him from the train station to his sickbed, insisting that quantum jumps were unavoidable. With Max Born’s proposal that the wave function gives only probabilities, a century-long dispute over realism began.",
+      "coords": [
+        455,
+        145
+      ],
+      "excerpt": {
+        "text": "If all this damned quantum jumping were really here to stay, I should be sorry I ever got involved with quantum theory",
+        "location": "Ch. 2 · Something Rotten in the Eigenstate of Denmark",
+        "verified": true,
+        "attribution": "Erwin Schrödinger (Copenhagen, 1926)"
+      }
+    },
+    {
+      "id": "complementarity",
+      "order": 3,
+      "title": "Uncertainty and Bohr’s Complementarity",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "niels-bohr",
+        "werner-heisenberg"
+      ],
+      "content_md": "To win the argument with Schrödinger, Heisenberg used a “gamma-ray microscope” thought experiment to derive the **uncertainty principle**: the more precisely an electron’s position is measured, the more the photon disturbs its momentum. **Bohr** turned the result into his philosophical signature, **complementarity**. At the 1927 Como conference he presented wave and particle, position and momentum, as mutually exclusive yet jointly necessary, and denied that atomic phenomena or measuring instruments have a reality independent of observation.\n\nBecker points to a gap in this reasoning. A gamma ray can only disturb an electron’s momentum if **the electron has a momentum to begin with**. “We cannot know both at once” and “it does not exist” are very different claims.",
+      "coords": [
+        735,
+        220
+      ],
+      "excerpt": {
+        "text": "an independent reality in the ordinary physical sense can neither be ascribed to the phenomena nor to the agencies of observation.",
+        "location": "Ch. 2 · Something Rotten in the Eigenstate of Denmark",
+        "verified": true,
+        "attribution": "Niels Bohr (Lake Como Lecture, 1927)"
+      }
+    },
+    {
+      "id": "copenhagen-myth",
+      "order": 4,
+      "title": "The Invented Unity of the “Copenhagen Interpretation”",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 3–4",
+      "figure_ids": [
+        "werner-heisenberg",
+        "niels-bohr",
+        "wolfgang-pauli"
+      ],
+      "content_md": "One of the book’s central historical findings is that **no unified “Copenhagen interpretation” existed in 1927**. Comparing the founders’ statements, Becker shows that they contradicted one another: Bohr said there is no quantum world; Heisenberg said particles exist in a world of potentialities; Jordan claimed that measurement produces the result; Pauli said observation disturbs the system.\n\nThe name “**Copenhagen interpretation**” was given to this mix by **Heisenberg in 1955**. After the war, seeking to repair a reputation damaged by the Nazi nuclear program, he tied himself to Bohr and presented a loose consensus as an orthodoxy settled since 1927.",
+      "coords": [
+        1045,
+        150
+      ]
+    },
+    {
+      "id": "von-neumann-cut",
+      "order": 5,
+      "title": "Von Neumann’s Proof and the Consciousness Trap",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 1, 4",
+      "figure_ids": [
+        "john-von-neumann",
+        "grete-hermann"
+      ],
+      "content_md": "Why did physicists not question Copenhagen for some thirty years? A key reason was the “**impossibility proof**” in **John von Neumann**’s 1932 book, which claimed that no theory more complete than quantum mechanics could exist. As the philosopher Feyerabend observed, whenever someone raised a gap in Bohr’s logic, the words “von Neumann” and “proof” were enough to end the discussion.\n\nVon Neumann in fact disagreed with Bohr’s placing of instruments in a classical world. He held that quantum mechanics applies to every object, and so pushed the observer–observed cut all the way into the human brain. This opened the path to “**consciousness causes collapse**,” later adopted by Wigner, a view that embarrassed even the Copenhagen camp.",
+      "coords": [
+        1345,
+        225
+      ],
+      "excerpt": {
+        "text": "like magic, the mere name of ‘von Neumann’ and the mere word ‘proof’ silenced the objectors.",
+        "location": "Ch. 1 · The Measure of All Things",
+        "verified": true,
+        "attribution": "Paul Feyerabend (recounting a Bohr lecture)"
+      }
+    },
+    {
+      "id": "shut-up-calculate",
+      "order": 6,
+      "title": "The Manhattan Project and “Shut Up and Calculate”",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 4",
+      "figure_ids": [
+        "werner-heisenberg",
+        "niels-bohr",
+        "john-wheeler"
+      ],
+      "content_md": "If Copenhagen was neither unified nor a solution to the measurement problem, how did it prevail? Becker’s answer in Chapter 4 is sociological: **it was won not by argument but by the Second World War and the Cold War.**\n\nThe Nazi purge of German physics moved the field’s center from a philosophically minded Europe to a pragmatic United States. The Manhattan Project and Cold War defense funding multiplied physics budgets roughly twentyfold, and physicists became a wartime asset. Crowded graduate courses and new textbooks dropped questions with a philosophical flavor and trained efficient, repeatable calculation: what David Mermin later summarized as **“Shut up and calculate.”**",
+      "coords": [
+        1665,
+        155
+      ],
+      "excerpt": {
+        "text": "The larger classes focused on “efficient, repeatable means of calculation,” rather than focusing on foundations.",
+        "location": "Ch. 4 · Copenhagen in Manhattan",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "copenhagen-incoherent",
+      "order": 7,
+      "title": "Copenhagen Is Not Weird but Incoherent",
+      "region_id": "orthodoxy",
+      "location_tag": "Ch. 12",
+      "figure_ids": [
+        "anton-zeilinger",
+        "niels-bohr"
+      ],
+      "content_md": "Defenders of Copenhagen often say that every quantum interpretation is strange. In the final chapter Becker, drawing on the philosopher David Albert, rejects this defense: many-worlds and pilot-wave theory are strange but logically consistent; **Copenhagen’s problem is not strangeness but self-contradiction**.\n\nTextbooks require a classical apparatus in order to define a quantum measurement, while also granting that the apparatus is made of quantum atoms. Once Zeilinger’s experiments had sent C₆₀ buckyballs through interference and found no size boundary, denying the measurement problem left physics in a logical dead end, and it lent cover to New Age claims that human consciousness creates reality.",
+      "coords": [
+        1965,
+        225
+      ],
+      "excerpt": {
+        "text": "Physicists will say, ‘Yes, the Copenhagen interpretation is weird, but so is everything else.’ And you sort of want to slap them and say, ‘No! The Copenhagen interpretation is not weird, it’s gibberish, it’s unintelligible.’",
+        "location": "Ch. 12 · Outrageous Fortune",
+        "verified": true,
+        "attribution": "David Albert (interviewed by Adam Becker)"
+      }
+    },
+    {
+      "id": "einstein-berlin-mach",
+      "order": 8,
+      "title": "“It Is the Theory That Decides What We Can Observe”",
+      "region_id": "challenge",
+      "location_tag": "Ch. 2",
+      "figure_ids": [
+        "albert-einstein",
+        "werner-heisenberg"
+      ],
+      "content_md": "In Berlin in the spring of 1926, the young Heisenberg told Einstein that, following the spirit of special relativity and the teaching of Ernst Mach, he had put only observable quantities into matrix mechanics. Einstein disagreed.\n\nEinstein had long since abandoned strict Machism: in 1905 he had explained Brownian motion and the photoelectric effect by assuming unseen atoms and photons. He warned Heisenberg that “**it is the theory which decides what we can observe**,” and predicted that Mach’s habit of treating “observation” as self-evident, without separating the subjective from the objective, would one day put Heisenberg’s theory in serious trouble.",
+      "coords": [
+        225,
+        455
+      ],
+      "excerpt": {
+        "text": "On principle, it is quite wrong to try founding a theory on observable magnitudes alone. In reality the very opposite happens. It is the theory which decides what we can observe.",
+        "location": "Ch. 2 · Something Rotten in the Eigenstate of Denmark",
+        "verified": true,
+        "attribution": "Albert Einstein (to Heisenberg in Berlin, 1926)"
+      }
+    },
+    {
+      "id": "solvay-locality",
+      "order": 9,
+      "title": "Solvay: Locality, Not Dice",
+      "region_id": "challenge",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "albert-einstein",
+        "niels-bohr",
+        "louis-de-broglie"
+      ],
+      "content_md": "Physics departments pass down a fable: Einstein disliked a God who plays dice, challenged the uncertainty principle at the 1927 and 1930 Solvay conferences, and lost to Bohr each time. Becker uses the historical record to rewrite this story.\n\nAt Solvay in 1927, Einstein described a single electron passing through a small hole toward a hemispherical screen. The wave function spreads evenly over the whole hemisphere, yet the electron strikes a single point, and the probability everywhere else **drops to zero at once, faster than light**. This conflicts with the **locality** of special relativity. Einstein’s concern was not to overturn uncertainty but that a complete quantum mechanics would imply action at a distance; Bohr misread his argument throughout.",
+      "coords": [
+        495,
+        395
+      ],
+      "excerpt": {
+        "text": "What I dislike in this kind of argumentation is the basic positivistic attitude, which from my point of view is untenable, and which seems to me to come to the same thing as [Irish philosopher George] Berkeley’s principle, esse est percipi [to be is to be perceived].",
+        "location": "Ch. 3 · Street Brawl",
+        "verified": true,
+        "attribution": "Albert Einstein"
+      }
+    },
+    {
+      "id": "epr-dilemma",
+      "order": 10,
+      "title": "The EPR Paradox: Incomplete or Nonlocal",
+      "region_id": "challenge",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "albert-einstein",
+        "niels-bohr",
+        "erwin-schrodinger"
+      ],
+      "content_md": "In 1935 Einstein, Podolsky, and Rosen published the **EPR paper**. Podolsky’s drafting buried the core argument (Einstein complained privately that it had been smothered), and the story leaked to *The New York Times*, but the logic Einstein intended was clean.\n\nLet two particles, A and B, fly apart after a collision, one to New York and one to the Moon. If they have no definite momenta before measurement, then measuring A in New York must instantly fix B’s momentum on the Moon, violating locality. The conclusion is a dilemma: **quantum mechanics is either incomplete or nonlocal**. Bohr spent six weeks on an obscure reply, which he later admitted was poorly expressed and which did not address locality, yet the community concluded that Bohr had won again.",
+      "coords": [
+        765,
+        480
+      ]
+    },
+    {
+      "id": "schrodingers-cat",
+      "order": 11,
+      "title": "Schrödinger’s Cat and Entanglement",
+      "region_id": "challenge",
+      "location_tag": "Intro, Ch. 3",
+      "figure_ids": [
+        "erwin-schrodinger",
+        "albert-einstein"
+      ],
+      "content_md": "Responding to EPR and to the Copenhagen view that nothing happens until someone looks, **Schrödinger** devised the most famous thought experiment in the history of science: a cat shut in a box with a radioactive atom, a Geiger counter, and cyanide. If the unmeasured atom is in a superposition of decayed and not decayed, the superposition extends to a cat that is both dead and alive.\n\nIn the same work Schrödinger named the shared wave function of the two EPR particles **entanglement**, and showed that it is not a rare special case: any two quantum systems that have interacted are almost always entangled. This placed Einstein’s problem at the heart of quantum mechanics.",
+      "coords": [
+        1035,
+        390
+      ],
+      "excerpt": {
+        "text": "How does a phenomenal number of atoms, governed by quantum physics, give rise to the world we see around us? What is real, at the most fundamental level, and how does it work?",
+        "location": "Introduction",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "hermann-bell-refutation",
+      "order": 12,
+      "title": "Refuting von Neumann’s Proof; Contextuality",
+      "region_id": "challenge",
+      "location_tag": "Ch. 1, 7",
+      "figure_ids": [
+        "john-bell",
+        "grete-hermann",
+        "john-von-neumann"
+      ],
+      "content_md": "When Bohm produced the pilot-wave counterexample in 1952, the young **John Bell** concluded that since the impossible had been done, von Neumann’s proof must contain an error. A decade later, on sabbatical at SLAC, Bell took the proof apart and found an unjustified linearity assumption about non-commuting quantities. **Grete Hermann** had identified the same flaw in 1935.\n\nFollowing this gap, Bell arrived at a deep feature of the quantum world, **contextuality**: the result of measuring one property depends on which other properties are measured with it. As Bell put it, what impossibility proofs prove is often a lack of imagination.",
+      "coords": [
+        1315,
+        485
+      ],
+      "excerpt": {
+        "text": "“The von Neumann proof, if you actually come to grips with it, falls apart in your hands!” said Bell. “There is nothing to it. It’s not just flawed, it’s silly!”",
+        "location": "Ch. 7 · The Most Profound Discovery of Science",
+        "verified": true,
+        "attribution": "John Stewart Bell"
+      }
+    },
+    {
+      "id": "bells-theorem",
+      "order": 13,
+      "title": "Bell’s Theorem: Local or Right",
+      "region_id": "challenge",
+      "location_tag": "Ch. 7",
+      "figure_ids": [
+        "john-bell",
+        "albert-einstein",
+        "david-bohm"
+      ],
+      "content_md": "Admiring Bohm’s theory, Bell was still troubled by its nonlocality, and asked whether any interpretation could **respect locality**. In 1964, starting from Bohm’s simplified two-photon version of EPR and rotating one polarizer, he derived **Bell’s inequality**. The book illustrates it with a casino of three roulette wheels: local instruction sets must agree at least 33 percent of the time when the wheels are offset, while quantum mechanics predicts 25 percent.\n\nBell stressed a point often misunderstood: **he did not assume hidden variables**; they follow from locality. His theorem leaves three options: **nature is nonlocal**, **there are many worlds**, or **quantum mechanics makes wrong predictions**. Each of them threatens the Copenhagen interpretation.",
+      "coords": [
+        1595,
+        400
+      ],
+      "excerpt": {
+        "text": "Einstein had proven that quantum physics must choose between locality and completeness, but Bell’s impossibility proof showed that the choice is actually between locality and correctness.",
+        "location": "Ch. 7 · The Most Profound Discovery of Science",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "positivism-collapse",
+      "order": 14,
+      "title": "The Fall of Logical Positivism and Scientific Realism",
+      "region_id": "challenge",
+      "location_tag": "Ch. 8",
+      "figure_ids": [
+        "thomas-kuhn",
+        "hilary-putnam",
+        "niels-bohr"
+      ],
+      "content_md": "The Copenhagen camp long relied on the **logical positivism** of the Vienna Circle, which held that claims about an unobserved reality, beyond direct sensory verification, are meaningless. Late in Bohr’s life, philosophy itself went through a revolution.\n\nFirst, **Quine** argued in 1951 that no single statement can be tested apart from its background assumptions, undoing the verification principle. Then **Kuhn**, in *The Structure of Scientific Revolutions* (published in 1962, the year he interviewed Bohr), showed that science depends on unseen theoretical paradigms. Finally **Putnam** and Smart established **scientific realism**: if electrons were not real, the success of quantum chemistry, down to why thermite burns underwater, would be a miracle.",
+      "coords": [
+        1825,
+        495
+      ],
+      "excerpt": {
+        "text": "Hilary Putnam put it more succinctly. “Realism,” he claimed, “is the only philosophy that doesn’t make the success of science a miracle.”",
+        "location": "Ch. 8 · More Things in Heaven and Earth",
+        "verified": true,
+        "attribution": "Hilary Putnam (quoted by Adam Becker)"
+      }
+    },
+    {
+      "id": "popper-falsifiability",
+      "order": 15,
+      "title": "Unpacking Falsifiability",
+      "region_id": "challenge",
+      "location_tag": "Ch. 11–12",
+      "figure_ids": [
+        "albert-einstein",
+        "hilary-putnam",
+        "thomas-kuhn"
+      ],
+      "content_md": "In the twenty-first century, physicists critical of many-worlds and the multiverse adopted a different philosophical shield: Karl Popper’s **falsifiability**. Becker answers with Quine’s holism from Chapter 8: **no scientific theory has ever been falsified by an experiment on its own**. Faced with Uranus’s anomalous orbit, astronomers did not abandon Newton; they posited an unknown planet and found Neptune. Faced with Mercury’s anomaly, they searched for a hypothetical planet, Vulcan, until general relativity offered a better overall account.\n\nPhysicists cite outdated positivism or rigid falsificationism because physics and philosophy separated after the war. Einstein had argued that a grounding in philosophy and history is what frees scientists from the prejudices of their generation.",
+      "coords": [
+        2025,
+        405
+      ],
+      "excerpt": {
+        "text": "Claiming, then, that multiverse theories are unscientific because they are unfalsifiable is to reject them simply because they do not live up to an arbitrary standard that no scientific theory of any kind has ever met.",
+        "location": "Ch. 11 · Copenhagen Versus the Universe",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    },
+    {
+      "id": "de-broglie-1927",
+      "order": 16,
+      "title": "De Broglie’s Original Pilot Wave, 1927",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 3",
+      "figure_ids": [
+        "louis-de-broglie",
+        "wolfgang-pauli",
+        "albert-einstein"
+      ],
+      "content_md": "At the fifth Solvay conference in 1927, the French physicist **Louis de Broglie** proposed a way to reconcile wave and particle: **both are real**, and the particle follows a definite trajectory guided by a “pilot wave.”\n\nUnder sharp criticism from Pauli, and unable to answer Kramers’s question about how a photon recoils from a mirror while still assuming that a large mirror obeys classical mechanics, de Broglie abandoned the theory. It returned a quarter century later in Bohm’s work.",
+      "coords": [
+        535,
+        710
+      ]
+    },
+    {
+      "id": "bohm-pilot-wave",
+      "order": 17,
+      "title": "Bohm’s Pilot-Wave Interpretation",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 5, 10",
+      "figure_ids": [
+        "david-bohm",
+        "albert-einstein",
+        "louis-de-broglie"
+      ],
+      "content_md": "In 1951 **David Bohm**, who had written a textbook defending Bohr, changed his view after long conversations with Einstein, and within weeks independently rebuilt and completed the **pilot-wave interpretation**. A particle is like a surfer riding a wave: in the double-slit experiment the particle passes through one slit while its pilot wave passes through both and interferes with itself, guiding the particle into the interference pattern. Schrödinger’s cat is either dead or alive before the box is opened, and **no wave-function collapse is needed**.\n\nBohm’s key step in solving the problem of 1927 was to treat the measuring apparatus as a quantum system too. Shut out by the physics community in the 1950s, and for a time discouraged himself, he saw the theory revived after 1978, when students used a computer to plot pilot-wave trajectories through a double slit.",
+      "coords": [
+        795,
+        675
+      ]
+    },
+    {
+      "id": "bohm-exile",
+      "order": 18,
+      "title": "Cold War Exile and a Conspiracy of Silence",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 5",
+      "figure_ids": [
+        "david-bohm",
+        "wolfgang-pauli",
+        "albert-einstein"
+      ],
+      "content_md": "At a 1952 seminar at the Institute for Advanced Study in Princeton, a report on Bohm’s new papers drew political insults such as “traitor” and “Trotskyite.” Bohm’s former mentor **Oppenheimer** is reported to have said that if they could not disprove Bohm, they should agree to ignore him.\n\nAfter refusing to name colleagues before the House Un-American Activities Committee, Bohm was dismissed by Princeton, had his passport confiscated, and lived in exile in Brazil and Israel; Bohr’s associate Léon Rosenfeld used his editorial position to block his papers. The dissenters were also divided: Einstein found Bohm’s theory “too cheap” and nonlocal, and Schrödinger did not reply. The first quantum rebellion faded in isolation.",
+      "coords": [
+        995,
+        765
+      ],
+      "excerpt": {
+        "text": "Dresden watched in shock as Oppenheimer suggested to the room that “if we cannot disprove Bohm, then we must agree to ignore him.”",
+        "location": "Ch. 5 · Physics in Exile",
+        "verified": true,
+        "attribution": "Adam Becker (recounting Max Dresden at Princeton IAS, 1952)"
+      }
+    },
+    {
+      "id": "everett-many-worlds",
+      "order": 19,
+      "title": "Everett and the Many-Worlds Interpretation",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 6, 11",
+      "figure_ids": [
+        "hugh-everett",
+        "john-wheeler",
+        "niels-bohr"
+      ],
+      "content_md": "In 1954, after hearing Einstein ask whether a mouse’s glance could change the state of the universe, the Princeton graduate student **Hugh Everett** took a path more minimal than Bohm’s: no added particles, no pilot wave, and **no collapse**. The universe has a single, never-collapsing **universal wave function**; each quantum measurement entangles observer and system and splits them into non-interacting branches.\n\nWhen Bryce DeWitt objected that he did not feel himself splitting, Everett replied with a Copernican question: do you feel the Earth move? To placate Bohr, his advisor John Wheeler cut the thesis and renamed it the “relative state” formulation. Everett left for the Pentagon, and the idea was revived in 1970 by DeWitt under the name **many-worlds**.",
+      "coords": [
+        1235,
+        675
+      ]
+    },
+    {
+      "id": "decoherence",
+      "order": 20,
+      "title": "Decoherence and Its Misuse as a New Orthodoxy",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 9–10",
+      "figure_ids": [
+        "dieter-zeh",
+        "john-wheeler"
+      ],
+      "content_md": "Why do we never see live and dead cats interfere? In 1970 the German physicist **H. Dieter Zeh**, and later Wheeler’s student Wojciech Zurek, developed the theory of **decoherence**: any large object becomes entangled with air molecules and background photons, quantum phase information disperses into the environment, and the branches lose their ability to interfere.\n\nZeh objected throughout his career to one claim, made by many physicists including the Nobel laureate Philip Anderson: that decoherence solves the measurement problem and vindicates Bohr. Decoherence spreads a superposition into the environment; **an interpretation such as many-worlds, pilot waves, or spontaneous collapse is still needed to explain why we see a single outcome**.",
+      "coords": [
+        1515,
+        745
+      ],
+      "excerpt": {
+        "text": "“I expect that the Copenhagen interpretation will some time be called the greatest sophism in the history of science,” he wrote to Wheeler in 1980, “but I would consider it a terrible injustice if—when some day a solution should be found—some people claim that ‘this is of course what Bohr always meant,’ only because he was sufficiently vague.”",
+        "location": "Ch. 10 · Quantum Spring",
+        "verified": true,
+        "attribution": "H. Dieter Zeh (letter to John Wheeler, 1980)"
+      }
+    },
+    {
+      "id": "grw-collapse",
+      "order": 21,
+      "title": "Spontaneous Collapse (GRW)",
+      "region_id": "alternatives",
+      "location_tag": "Ch. 10",
+      "figure_ids": [
+        "john-bell"
+      ],
+      "content_md": "Besides adding particles (pilot waves) and dropping collapse (many-worlds), a third independent realist path was opened in 1985 by the Italian physicists Ghirardi, Rimini, and Weber (**GRW**): **modify the Schrödinger equation so that collapse becomes a spontaneous physical law**.\n\nIn the GRW model each particle collapses at random about once in hundreds of billions of years, so a single atom stays in superposition almost indefinitely. A large object such as Schrödinger’s cat contains some $10^{25}$ entangled particles; once any one of them collapses, the whole cat settles into a definite state within a millionth of a second. **No observer, apparatus, or PhD is required**, and John Bell supported the approach.",
+      "coords": [
+        1765,
+        670
+      ],
+      "excerpt": {
+        "text": "Should it not be taught, not as the only way, but as an antidote to the prevailing complacency? To show that vagueness, subjectivity, and indeterminism are not forced on us by experimental facts, but by deliberate theoretical choice?",
+        "location": "Ch. 10 · Quantum Spring",
+        "verified": true,
+        "attribution": "John Stewart Bell (1982)"
+      }
+    },
+    {
+      "id": "delayed-choice-four-views",
+      "order": 22,
+      "title": "Delayed Choice: Four Interpretations Compared",
+      "region_id": "alternatives",
+      "location_tag": "Appendix",
+      "figure_ids": [
+        "john-wheeler",
+        "david-bohm",
+        "hugh-everett"
+      ],
+      "content_md": "The book’s appendix compares interpretations using **Wheeler’s 1978 delayed-choice experiment**. A single photon passes the first beam splitter, and only while it is in flight does a computer decide at random whether to insert a second beam splitter, which determines whether the photon behaves as a particle or shows wave interference.\n\nWheeler, following Copenhagen, concluded that a measurement made **now** determines the photon’s **past**. Becker sets out three realist accounts side by side: **pilot waves** (the wave takes both paths, the particle one, and the outcome depends on whether the splitter is present when the wave arrives), **many-worlds** (branching occurs only without the second splitter), and **spontaneous collapse** (collapse occurs at the large detector). None of them **requires the photon to rewrite its past**.",
+      "coords": [
+        2015,
+        745
+      ]
+    },
+    {
+      "id": "clauser-1972",
+      "order": 23,
+      "title": "Clauser’s First Bell Test, 1972",
+      "region_id": "experiments",
+      "location_tag": "Ch. 9",
+      "figure_ids": [
+        "john-clauser",
+        "john-bell"
+      ],
+      "content_md": "Bell’s paper lay nearly unnoticed for about five years in a short-lived journal before the Columbia graduate student **John Clauser** found it. On Valentine’s Day 1969 Clauser wrote to Bell, and with Abner Shimony and others recast the inequality for optical experiments as the **CHSH inequality**.\n\nIn 1972 Clauser and the Berkeley graduate student Stuart Freedman spent some two hundred hours with secondhand equipment to run the first Bell test. Clauser had expected to overturn quantum mechanics; instead the data violated Bell’s inequality, **the first laboratory evidence that nature rejects local hidden variables**. Despite the result’s significance, a letter from his former advisor dismissing the work as junk science nearly ended his academic career.",
+      "coords": [
+        645,
+        945
+      ],
+      "excerpt": {
+        "text": "In view of the general success of quantum mechanics, it is very hard for me to doubt the outcome of such experiments. However, I would prefer these experiments, in which the crucial concepts are very directly tested, to have been done and the results on record.",
+        "location": "Ch. 9 · Reality Underground",
+        "verified": true,
+        "attribution": "John Bell (letter to John Clauser, 1969)"
+      }
+    },
+    {
+      "id": "quantum-underground",
+      "order": 24,
+      "title": "The Quantum Underground",
+      "region_id": "experiments",
+      "location_tag": "Ch. 9",
+      "figure_ids": [
+        "john-clauser",
+        "dieter-zeh",
+        "john-bell"
+      ],
+      "content_md": "In the early 1970s, falling Cold War budgets and the 1971 collapse of the physics job market (over a thousand PhDs competing for 53 posts) made work on quantum foundations a career risk. In 1973 Samuel Goudsmit, editor of *Physical Review*, restricted foundations papers; Rosenfeld wrote to Zeh’s advisor to complain about him; and the Rockefeller graduate student David Albert nearly lost his place for wanting to write about the measurement problem.\n\nThe dissenters formed a **quantum underground**: the 1970 summer school at Varenna, Italy; the countercultural Fundamental Fysiks Group at Berkeley; and the mimeographed newsletter *Epistemological Letters*, which kept the questions alive for the next generation.",
+      "coords": [
+        915,
+        985
+      ],
+      "excerpt": {
+        "text": "Any student who questioned the theory’s foundations, or, God forbid, considered studying the associated problems as a legitimate pursuit in physics was sternly advised that he would ruin his career by doing so.",
+        "location": "Ch. 9 · Reality Underground",
+        "verified": true,
+        "attribution": "John Clauser"
+      }
+    },
+    {
+      "id": "aspect-1982",
+      "order": 25,
+      "title": "Aspect’s 1982 Experiment",
+      "region_id": "experiments",
+      "location_tag": "Ch. 9–10",
+      "figure_ids": [
+        "alain-aspect",
+        "john-bell"
+      ],
+      "content_md": "Clauser’s experiment left one locality loophole: the polarizer angles were set in advance, so the two ends could in principle exchange signals at light speed. After Bell first confirmed that he had tenure and could afford the risk, the French experimentalist **Alain Aspect** and his team spent eight years building the 1982 experiment, which switched polarizer settings in under 40 nanoseconds **while the photons were in flight across about ten meters**.\n\nThe results again violated Bell’s inequality. Aspect went on to give dozens of lectures that described “remarkable experimental correlations” rather than contested philosophical labels, and in doing so opened the first real crack in half a century of Copenhagen silence.",
+      "coords": [
+        1175,
+        920
+      ]
+    },
+    {
+      "id": "quantum-info-boom",
+      "order": 26,
+      "title": "Bertlmann’s Socks and the Rise of Quantum Information",
+      "region_id": "experiments",
+      "location_tag": "Ch. 10",
+      "figure_ids": [
+        "john-bell",
+        "alain-aspect"
+      ],
+      "content_md": "The orthodox view had long held that quantum foundations research was useless even if correct. In the 1980s and 1990s, the questions those dissenters asked led directly to a multibillion-dollar field: **quantum information**.\n\nBell’s essay “Bertlmann’s Socks,” named after a colleague who wore mismatched socks, argued that quantum correlations are not coincidences and that science must seek their cause. **Richard Feynman**, who had once dismissed Clauser, cited Bell’s theorem in 1981 to argue that classical computers cannot simulate quantum physics, and proposed a **quantum computer**, an idea developed by David Deutsch and Peter Shor. Bell’s theorem and the no-cloning theorem also gave rise to **quantum cryptography**, secured by physical law.",
+      "coords": [
+        1415,
+        990
+      ],
+      "excerpt": {
+        "text": "The scientific attitude is that correlations cry out for explanation.",
+        "location": "Ch. 10 · Quantum Spring",
+        "verified": true,
+        "attribution": "John Stewart Bell (“Bertlmann’s Socks and the Nature of Reality”, 1980)"
+      }
+    },
+    {
+      "id": "cosmology-breaks-copenhagen",
+      "order": 27,
+      "title": "Precision Cosmology Against Copenhagen",
+      "region_id": "experiments",
+      "location_tag": "Ch. 11",
+      "figure_ids": [
+        "hugh-everett",
+        "john-wheeler"
+      ],
+      "content_md": "The Copenhagen interpretation is challenged not only philosophically but physically, by modern **cosmology**. In the second half of the twentieth century general relativity moved from the margins to the center, and black holes, gravitational waves (LIGO), the cosmic microwave background, and **inflation** together indicated that every galaxy in the sky grew from tiny quantum fluctuations in the very early universe.\n\nThis raises a problem: in the first second of the universe **there was no classical laboratory outside it, and no physicist to measure it**. As Murray Gell-Mann and James Hartle argued, cosmology must treat the whole universe as a single quantum system. A framework that depends on an external observer fails here, and many-worlds and decoherent histories moved to the center of the discussion.",
+      "coords": [
+        1645,
+        915
+      ],
+      "excerpt": {
+        "text": "“Measurements and observers cannot be fundamental notions in a theory that seeks to discuss the early universe when neither existed,” wrote Murray Gell-Mann and James Hartle in 1990.",
+        "location": "Ch. 11 · Copenhagen Versus the Universe",
+        "verified": true,
+        "attribution": "Murray Gell-Mann & James Hartle (1990)"
+      }
+    },
+    {
+      "id": "zeilinger-buckyballs",
+      "order": 28,
+      "title": "Buckyball Interference and a Quantum Without Limits",
+      "region_id": "experiments",
+      "location_tag": "Ch. 12",
+      "figure_ids": [
+        "anton-zeilinger"
+      ],
+      "content_md": "In Vienna, **Anton Zeilinger**’s group pushed quantum experiments to new limits: entanglement across 143 kilometers of open sea, intercontinental satellite quantum encryption between China and Austria, and, in 1999, self-interference of **buckyballs**, soccer-ball-shaped molecules of 60 carbon atoms. As the molecules grew larger, no natural boundary appeared where quantum behavior ends and classical behavior takes over.\n\nYet in his interview with Becker, Zeilinger still maintained that only the classical world exists objectively and the rest is mathematics. The contrast shows how firmly Copenhagen’s habits of language persist, even in leading twenty-first-century laboratories.",
+      "coords": [
+        1845,
+        985
+      ],
+      "excerpt": {
+        "text": "What you can talk about with your classical language, these are the objectively existing objects of the universe, these are the classical objects. And that’s it. That’s what can be talked about. The rest is mathematics.",
+        "location": "Ch. 12 · Outrageous Fortune",
+        "verified": true,
+        "attribution": "Anton Zeilinger (interviewed by Adam Becker)"
+      }
+    },
+    {
+      "id": "physics-philosophy-schism",
+      "order": 29,
+      "title": "The Century-Long Divide Between Physics and Philosophy",
+      "region_id": "challenge",
+      "location_tag": "Ch. 8, 12",
+      "figure_ids": [
+        "albert-einstein",
+        "hilary-putnam",
+        "thomas-kuhn"
+      ],
+      "content_md": "Philosophers have almost unanimously rejected the Copenhagen interpretation, yet prominent physicists such as Stephen Hawking, Neil deGrasse Tyson, and Lawrence Krauss have publicly declared philosophy dead. Becker identifies two structural causes. First, postwar American physics training dropped the humanities and philosophy, unlike Einstein, who read Mach, and Bohr, who read Kant. Second, the public image of philosophy is shaped by continental philosophy, and few know of the **analytic philosophers of physics** who work fluently with mathematics and quantum mechanics.\n\nRefusing to think about philosophy does not leave physicists without one; it leaves them with an unexamined positivism that philosophers abandoned half a century ago.",
+      "coords": [
+        1945,
+        560
+      ]
+    },
+    {
+      "id": "pluralism-humility",
+      "order": 30,
+      "title": "Conclusion: Pluralism and the Great Enterprise",
+      "region_id": "experiments",
+      "location_tag": "Ch. 12",
+      "figure_ids": [
+        "john-bell",
+        "albert-einstein",
+        "grete-hermann"
+      ],
+      "content_md": "After nearly a century of debate over quantum realism, asked what is real, Becker gives the most honest answer available: **“I don’t know.”**\n\nScience is shaped by war, funding, authority, and gender bias, but it is not arbitrary relativism, because **reality pushes back**. With highly successful equations and no theory of quantum gravity yet, physicists should not retreat to Copenhagen’s comfortable pillow. They should learn several rigorous interpretations, keep a stance of **pluralism and humility**, and return to what John Bell called **the great enterprise**: actually understanding the world.",
+      "coords": [
+        2035,
+        900
+      ],
+      "excerpt": {
+        "text": "We have a wildly successful theory, an embarrassment of interpretations, and a major challenge in moving past our theory to the next one. Pluralism about interpretations might be the right answer, pragmatically, while we face that challenge. Or if not pluralism, at least humility.",
+        "location": "Ch. 12 · Outrageous Fortune",
+        "verified": true,
+        "attribution": "Adam Becker (Narration)"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "measurement-problem",
+      "to": "schrodingers-cat",
+      "strength": "strong",
+      "relation": "Scales a microscopic superposition up to a cat, leaving the collapse boundary nowhere to hide"
+    },
+    {
+      "from": "measurement-problem",
+      "to": "complementarity",
+      "strength": "strong",
+      "relation": "Bohr declines to explain collapse and uses complementarity to set aside an objective quantum reality"
+    },
+    {
+      "from": "measurement-problem",
+      "to": "von-neumann-cut",
+      "strength": "strong",
+      "relation": "Von Neumann writes collapse into a postulate, forcing a cut between observer and observed"
+    },
+    {
+      "from": "matrix-vs-wave",
+      "to": "complementarity",
+      "strength": "strong",
+      "relation": "Bohr presses Schrödinger in Copenhagen and absorbs the wave–particle conflict into complementarity"
+    },
+    {
+      "from": "matrix-vs-wave",
+      "to": "einstein-berlin-mach",
+      "strength": "weak",
+      "relation": "Heisenberg’s Machian rejection of orbits prompts Einstein’s reply in Berlin"
+    },
+    {
+      "from": "complementarity",
+      "to": "copenhagen-myth",
+      "strength": "strong",
+      "relation": "Becomes the most authoritative and most obscure core doctrine of the Copenhagen orthodoxy"
+    },
+    {
+      "from": "complementarity",
+      "to": "solvay-locality",
+      "strength": "strong",
+      "relation": "A month after Como, Bohr meets Einstein’s locality challenge at Solvay"
+    },
+    {
+      "from": "copenhagen-myth",
+      "to": "shut-up-calculate",
+      "strength": "strong",
+      "relation": "Named in 1955 as a long-settled orthodoxy, it gives the postwar calculating culture its justification"
+    },
+    {
+      "from": "copenhagen-myth",
+      "to": "bohm-exile",
+      "strength": "weak",
+      "relation": "Facing Bohm’s challenge, Copenhagen’s privately divided founders close ranks in silence"
+    },
+    {
+      "from": "copenhagen-myth",
+      "to": "copenhagen-incoherent",
+      "strength": "strong",
+      "relation": "Shifting meanings expose Copenhagen’s self-contradiction under modern experiment and philosophy"
+    },
+    {
+      "from": "von-neumann-cut",
+      "to": "hermann-bell-refutation",
+      "strength": "strong",
+      "relation": "The apparently unassailable proof is flawed per Hermann, then dismantled by Bell thirty years later"
+    },
+    {
+      "from": "von-neumann-cut",
+      "to": "everett-many-worlds",
+      "strength": "strong",
+      "relation": "Everett argues that von Neumann’s collapse leads to solipsism and removes collapse altogether"
+    },
+    {
+      "from": "von-neumann-cut",
+      "to": "bohm-pilot-wave",
+      "strength": "weak",
+      "relation": "Bohm’s 1952 counterexample shows that von Neumann’s impossibility does not hold"
+    },
+    {
+      "from": "shut-up-calculate",
+      "to": "quantum-underground",
+      "strength": "strong",
+      "relation": "Falling Cold War funding and textbook taboos push young questioners of foundations underground"
+    },
+    {
+      "from": "shut-up-calculate",
+      "to": "physics-philosophy-schism",
+      "strength": "strong",
+      "relation": "Postwar specialization and anti-philosophy leave physics unaware of philosophy’s realist turn"
+    },
+    {
+      "from": "copenhagen-incoherent",
+      "to": "pluralism-humility",
+      "strength": "strong",
+      "relation": "Setting aside an unworkable orthodoxy in favor of plural interpretations and intellectual humility"
+    },
+    {
+      "from": "einstein-berlin-mach",
+      "to": "solvay-locality",
+      "strength": "strong",
+      "relation": "Rejecting Machian anti-realism, Einstein challenges quantum completeness on the basis of relativistic locality"
+    },
+    {
+      "from": "einstein-berlin-mach",
+      "to": "positivism-collapse",
+      "strength": "strong",
+      "relation": "Anticipates the theory-laden observation of Kuhn and Hanson thirty years later"
+    },
+    {
+      "from": "solvay-locality",
+      "to": "epr-dilemma",
+      "strength": "strong",
+      "relation": "The 1927 single-electron hemisphere paradox becomes the two-particle EPR dilemma"
+    },
+    {
+      "from": "solvay-locality",
+      "to": "de-broglie-1927",
+      "strength": "weak",
+      "relation": "The only direction Einstein endorsed at Solvay in 1927 was de Broglie’s pilot wave"
+    },
+    {
+      "from": "epr-dilemma",
+      "to": "schrodingers-cat",
+      "strength": "strong",
+      "relation": "EPR leads Schrödinger to introduce entanglement and his cat"
+    },
+    {
+      "from": "epr-dilemma",
+      "to": "bells-theorem",
+      "strength": "strong",
+      "relation": "Bell refines EPR’s local-versus-complete dilemma into a testable local-versus-right"
+    },
+    {
+      "from": "schrodingers-cat",
+      "to": "everett-many-worlds",
+      "strength": "strong",
+      "relation": "Everett extends entanglement from the cat to the observer and the universe, splitting into branches"
+    },
+    {
+      "from": "schrodingers-cat",
+      "to": "grw-collapse",
+      "strength": "strong",
+      "relation": "GRW spontaneous collapse makes a large entangled cat collapse within a millionth of a second"
+    },
+    {
+      "from": "schrodingers-cat",
+      "to": "decoherence",
+      "strength": "weak",
+      "relation": "Zeh finds that entanglement with the environment quickly cuts interference between live and dead branches"
+    },
+    {
+      "from": "hermann-bell-refutation",
+      "to": "bells-theorem",
+      "strength": "strong",
+      "relation": "With the false barrier removed, Bell asks whether a local hidden-variable theory is possible"
+    },
+    {
+      "from": "hermann-bell-refutation",
+      "to": "bohm-pilot-wave",
+      "strength": "weak",
+      "relation": "Contextuality vindicates the pilot wave: measurement changes existing properties rather than revealing none"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "clauser-1972",
+      "strength": "strong",
+      "relation": "Turns a philosophical dispute into a measurable inequality, leading to the first test in 1972"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "aspect-1982",
+      "strength": "strong",
+      "relation": "Bell’s proposal to switch polarizers in flight becomes the blueprint for Aspect’s 1982 experiment"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "quantum-info-boom",
+      "strength": "strong",
+      "relation": "Feynman and Ekert draw quantum computing and secure quantum cryptography from Bell’s theorem"
+    },
+    {
+      "from": "bells-theorem",
+      "to": "everett-many-worlds",
+      "strength": "weak",
+      "relation": "One of the three exits Bell’s theorem leaves is many-worlds, giving up a single outcome"
+    },
+    {
+      "from": "positivism-collapse",
+      "to": "popper-falsifiability",
+      "strength": "strong",
+      "relation": "Quine’s holism defeats both positivism’s verification principle and Popper’s falsifiability"
+    },
+    {
+      "from": "positivism-collapse",
+      "to": "physics-philosophy-schism",
+      "strength": "strong",
+      "relation": "Philosophy has abandoned Copenhagen’s philosophical supports, but divided disciplines keep physics unaware"
+    },
+    {
+      "from": "popper-falsifiability",
+      "to": "pluralism-humility",
+      "strength": "strong",
+      "relation": "Removing dogmatic philosophical thresholds lets physics and philosophy work together toward the next theory"
+    },
+    {
+      "from": "de-broglie-1927",
+      "to": "bohm-pilot-wave",
+      "strength": "strong",
+      "relation": "Twenty-five years later Bohm includes the apparatus in the quantum description, completing de Broglie’s idea"
+    },
+    {
+      "from": "bohm-pilot-wave",
+      "to": "bohm-exile",
+      "strength": "strong",
+      "relation": "A paper that broke the myth of a single orthodoxy brings exile and collective silence"
+    },
+    {
+      "from": "bohm-pilot-wave",
+      "to": "hermann-bell-refutation",
+      "strength": "strong",
+      "relation": "Bohm’s doing the impossible prompts John Bell to challenge von Neumann’s proof"
+    },
+    {
+      "from": "bohm-pilot-wave",
+      "to": "delayed-choice-four-views",
+      "strength": "weak",
+      "relation": "Explains Wheeler’s delayed choice deterministically, with no rewriting of the past"
+    },
+    {
+      "from": "bohm-exile",
+      "to": "quantum-underground",
+      "strength": "weak",
+      "relation": "The political stigma McCarthyism attached to hidden variables makes foundations a career risk for twenty years"
+    },
+    {
+      "from": "everett-many-worlds",
+      "to": "decoherence",
+      "strength": "strong",
+      "relation": "Decoherence supplies the mathematics of why branches do not interfere"
+    },
+    {
+      "from": "everett-many-worlds",
+      "to": "cosmology-breaks-copenhagen",
+      "strength": "strong",
+      "relation": "DeWitt revives and names many-worlds to address quantum cosmology’s lack of an outside observer"
+    },
+    {
+      "from": "everett-many-worlds",
+      "to": "delayed-choice-four-views",
+      "strength": "weak",
+      "relation": "Explains Wheeler’s delayed choice through branching rather than backward causation"
+    },
+    {
+      "from": "decoherence",
+      "to": "cosmology-breaks-copenhagen",
+      "strength": "weak",
+      "relation": "Gell-Mann and Hartle build single-world decoherent histories for cosmology"
+    },
+    {
+      "from": "decoherence",
+      "to": "copenhagen-incoherent",
+      "strength": "weak",
+      "relation": "Some leading physicists take decoherence as a Copenhagen victory, though it does not remove superposition"
+    },
+    {
+      "from": "grw-collapse",
+      "to": "delayed-choice-four-views",
+      "strength": "weak",
+      "relation": "With pilot waves and many-worlds, one of the appendix’s three rigorous realist accounts of delayed choice"
+    },
+    {
+      "from": "grw-collapse",
+      "to": "pluralism-humility",
+      "strength": "weak",
+      "relation": "Shows that even modifying the Schrödinger equation yields an observer-free, testable theory"
+    },
+    {
+      "from": "delayed-choice-four-views",
+      "to": "pluralism-humility",
+      "strength": "weak",
+      "relation": "The same data supports four accounts of reality, and only Copenhagen falls into backward causation"
+    },
+    {
+      "from": "clauser-1972",
+      "to": "quantum-underground",
+      "strength": "strong",
+      "relation": "Clauser’s treatment as a practitioner of junk science reflects the underground’s situation in the 1970s"
+    },
+    {
+      "from": "clauser-1972",
+      "to": "aspect-1982",
+      "strength": "strong",
+      "relation": "The first violation of Bell’s inequality leads Aspect to add in-flight switching a decade later"
+    },
+    {
+      "from": "quantum-underground",
+      "to": "aspect-1982",
+      "strength": "weak",
+      "relation": "Newsletters and summer schools keep the questions alive until Aspect returns foundations to the mainstream"
+    },
+    {
+      "from": "quantum-underground",
+      "to": "quantum-info-boom",
+      "strength": "weak",
+      "relation": "Discussions in Berkeley’s Fundamental Fysiks Group lead to the no-cloning theorem and quantum cryptography"
+    },
+    {
+      "from": "aspect-1982",
+      "to": "quantum-info-boom",
+      "strength": "strong",
+      "relation": "Aspect’s experiment changes Feynman’s view and opens the field of quantum information, computing, and cryptography"
+    },
+    {
+      "from": "aspect-1982",
+      "to": "zeilinger-buckyballs",
+      "strength": "strong",
+      "relation": "Zeilinger extends Bell tests to island-to-island and satellite scales"
+    },
+    {
+      "from": "quantum-info-boom",
+      "to": "zeilinger-buckyballs",
+      "strength": "weak",
+      "relation": "Leads to satellite quantum encryption and long-distance entanglement distribution"
+    },
+    {
+      "from": "cosmology-breaks-copenhagen",
+      "to": "copenhagen-incoherent",
+      "strength": "strong",
+      "relation": "Treating the universe as a quantum system removes Copenhagen’s need for an external classical observer"
+    },
+    {
+      "from": "cosmology-breaks-copenhagen",
+      "to": "pluralism-humility",
+      "strength": "weak",
+      "relation": "Quantum gravity and cosmology make a clear realist interpretation necessary for the next physics"
+    },
+    {
+      "from": "zeilinger-buckyballs",
+      "to": "copenhagen-incoherent",
+      "strength": "strong",
+      "relation": "Experiments that erase the macroscopic boundary, alongside talk of classical objectivity, illustrate Copenhagen’s contradiction"
+    },
+    {
+      "from": "physics-philosophy-schism",
+      "to": "pluralism-humility",
+      "strength": "strong",
+      "relation": "Closing the gap between physics and philosophy of science is the way past generational blind spots"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "intro-prologue",
+      "order": 0,
+      "label": "Intro & Prologue",
+      "title": "Introduction & Prologue: The Impossible Done",
+      "summary": "Opens the book’s central puzzle: why an atom can take two paths at once while a key or a cat cannot. The dramatic starting point is the young John Bell in 1952, seeing Bohm overturn von Neumann’s impossibility proof.",
+      "primary_node_ids": [
+        "schrodingers-cat",
+        "measurement-problem"
+      ],
+      "referenced_node_ids": [
+        "von-neumann-cut",
+        "bohm-pilot-wave",
+        "bells-theorem"
+      ],
+      "subtitle": "Hamlet at the nanoscale, Schrödinger’s cat, and Bell witnessing the impossible"
+    },
+    {
+      "id": "ch-01",
+      "order": 1,
+      "label": "Chapter 1",
+      "title": "The Measure of All Things",
+      "summary": "Contrasts Newtonian vectors with the quantum wave function to define the measurement problem that runs through the book, shows how von Neumann’s 1932 impossibility proof was used to silence questions, and introduces Grete Hermann’s overlooked 1935 rebuttal.",
+      "primary_node_ids": [
+        "measurement-problem",
+        "von-neumann-cut"
+      ],
+      "referenced_node_ids": [
+        "copenhagen-myth",
+        "hermann-bell-refutation"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "The wave function, the measurement problem, and von Neumann’s spell"
+    },
+    {
+      "id": "ch-02",
+      "order": 2,
+      "label": "Chapter 2",
+      "title": "Something Rotten in the Eigenstate of Denmark",
+      "summary": "The birth of quantum mechanics, 1925–1927: Heisenberg’s matrix mechanics against Schrödinger’s wave mechanics, Einstein’s reply in Berlin that theory decides what can be observed, and Bohr’s introduction of complementarity at Como.",
+      "primary_node_ids": [
+        "matrix-vs-wave",
+        "einstein-berlin-mach",
+        "complementarity"
+      ],
+      "referenced_node_ids": [
+        "measurement-problem",
+        "solvay-locality"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "Berlin, the wave–particle dispute, and complementarity"
+    },
+    {
+      "id": "ch-03",
+      "order": 3,
+      "label": "Chapter 3",
+      "title": "Street Brawl",
+      "summary": "Takes apart the textbook story that Einstein lost to Bohr because he disliked dice: de Broglie’s 1927 pilot wave, Einstein’s persistent concern with locality, the real dilemma of the 1935 EPR paper, and Schrödinger’s naming of entanglement.",
+      "primary_node_ids": [
+        "solvay-locality",
+        "epr-dilemma",
+        "de-broglie-1927",
+        "schrodingers-cat"
+      ],
+      "referenced_node_ids": [
+        "copenhagen-myth",
+        "complementarity"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "Solvay revisited, de Broglie, and the EPR dilemma"
+    },
+    {
+      "id": "ch-04",
+      "order": 4,
+      "label": "Chapter 4",
+      "title": "Copenhagen in Manhattan",
+      "summary": "Answers Part I’s main question, how a flawed Copenhagen view prevailed: the Nazi purge, von Neumann and consciousness, the Manhattan Project, Cold War big science, and Heisenberg’s political motives for coining “Copenhagen interpretation” in 1955.",
+      "primary_node_ids": [
+        "copenhagen-myth",
+        "von-neumann-cut",
+        "shut-up-calculate"
+      ],
+      "referenced_node_ids": [
+        "bohm-pilot-wave",
+        "physics-philosophy-schism"
+      ],
+      "group": "Part I: A Tranquilizing Philosophy",
+      "subtitle": "War, funding, and the naming of an orthodoxy in 1955"
+    },
+    {
+      "id": "ch-05",
+      "order": 5,
+      "label": "Chapter 5",
+      "title": "Physics in Exile",
+      "summary": "David Bohm’s story: a follower of Bohr who changed his view after talking with Einstein, published the complete pilot-wave interpretation while dismissed from Princeton and exiled in Brazil, and was isolated both by Oppenheimer’s circle and by a divided opposition.",
+      "primary_node_ids": [
+        "bohm-pilot-wave",
+        "bohm-exile"
+      ],
+      "referenced_node_ids": [
+        "de-broglie-1927",
+        "von-neumann-cut",
+        "copenhagen-myth",
+        "epr-dilemma"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "Bohm’s pilot wave and the silence of the McCarthy era"
+    },
+    {
+      "id": "ch-06",
+      "order": 6,
+      "label": "Chapter 6",
+      "title": "It Came from Another World!",
+      "summary": "How Hugh Everett removed wave-function collapse and let the universe split into branches, how his advisor Wheeler cut the thesis out of deference to Bohr, and how Everett left for the Pentagon and fell silent for more than a decade.",
+      "primary_node_ids": [
+        "everett-many-worlds"
+      ],
+      "referenced_node_ids": [
+        "schrodingers-cat",
+        "von-neumann-cut",
+        "bohm-pilot-wave",
+        "complementarity"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "Everett, Wheeler, and the universal wave function"
+    },
+    {
+      "id": "ch-07",
+      "order": 7,
+      "label": "Chapter 7",
+      "title": "The Most Profound Discovery of Science",
+      "summary": "The book’s logical peak: on sabbatical, John Bell dismantles von Neumann’s proof, finds contextuality, and with his inequality turns the EPR debate into an experimental question of local versus right.",
+      "primary_node_ids": [
+        "hermann-bell-refutation",
+        "bells-theorem"
+      ],
+      "referenced_node_ids": [
+        "von-neumann-cut",
+        "epr-dilemma",
+        "bohm-pilot-wave",
+        "everett-many-worlds"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "Breaking von Neumann’s proof and Bell’s theorem"
+    },
+    {
+      "id": "ch-08",
+      "order": 8,
+      "label": "Chapter 8",
+      "title": "More Things in Heaven and Earth",
+      "summary": "Beginning with Kuhn’s interview of Bohr on the day before Bohr’s death, traces the rise and fall of logical positivism, and how Quine, Kuhn, and Putnam removed Copenhagen’s philosophical foundations, unheard by physicists behind postwar disciplinary walls.",
+      "primary_node_ids": [
+        "positivism-collapse",
+        "physics-philosophy-schism"
+      ],
+      "referenced_node_ids": [
+        "einstein-berlin-mach",
+        "complementarity",
+        "shut-up-calculate",
+        "bells-theorem"
+      ],
+      "group": "Part II: Quantum Dissidents",
+      "subtitle": "The fall of logical positivism and the rise of scientific realism"
+    },
+    {
+      "id": "ch-09",
+      "order": 9,
+      "label": "Chapter 9",
+      "title": "Reality Underground",
+      "summary": "The experimental return of the 1970s and 1980s: Clauser’s first Bell test despite the label of junk science, Zeh’s solitary work on decoherence, an underground community keeping the questions alive, and Aspect’s 1982 in-flight switching experiment.",
+      "primary_node_ids": [
+        "clauser-1972",
+        "quantum-underground",
+        "aspect-1982",
+        "decoherence"
+      ],
+      "referenced_node_ids": [
+        "bells-theorem",
+        "shut-up-calculate",
+        "bohm-exile"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "Clauser, Zeh, Aspect, and the end of the silence"
+    },
+    {
+      "id": "ch-10",
+      "order": 10,
+      "label": "Chapter 10",
+      "title": "Quantum Spring",
+      "summary": "Foundations research bears fruit: “Bertlmann’s Socks” and Aspect’s experiment lead to quantum computing and cryptography; computer graphics revive Bohm’s pilot wave; GRW spontaneous collapse appears; and decoherence is warned against as a rescue for Copenhagen.",
+      "primary_node_ids": [
+        "quantum-info-boom",
+        "grw-collapse",
+        "decoherence"
+      ],
+      "referenced_node_ids": [
+        "bells-theorem",
+        "bohm-pilot-wave",
+        "aspect-1982",
+        "schrodingers-cat"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "Quantum information, Bohm revived, and GRW collapse"
+    },
+    {
+      "id": "ch-11",
+      "order": 11,
+      "label": "Chapter 11",
+      "title": "Copenhagen Versus the Universe",
+      "summary": "The big bang, inflation, and black holes make the universe a quantum system with no outside observer, undermining Copenhagen in cosmology; the cases of Neptune and Vulcan are used against invoking Popper’s falsifiability to dismiss the multiverse.",
+      "primary_node_ids": [
+        "cosmology-breaks-copenhagen",
+        "popper-falsifiability"
+      ],
+      "referenced_node_ids": [
+        "everett-many-worlds",
+        "decoherence",
+        "positivism-collapse"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "Cosmology, many worlds, and a critique of falsificationism"
+    },
+    {
+      "id": "ch-12",
+      "order": 12,
+      "label": "Chapter 12",
+      "title": "Outrageous Fortune",
+      "summary": "Conclusion: starting from Zeilinger, who sends buckyballs through interference yet keeps Copenhagen’s language, argues that Copenhagen is self-contradictory, examines how social and gender bias shaped the history, and proposes pluralism and humility for the next revolution in physics.",
+      "primary_node_ids": [
+        "zeilinger-buckyballs",
+        "copenhagen-incoherent",
+        "physics-philosophy-schism",
+        "pluralism-humility"
+      ],
+      "referenced_node_ids": [
+        "hermann-bell-refutation",
+        "positivism-collapse",
+        "popper-falsifiability",
+        "shut-up-calculate"
+      ],
+      "group": "Part III: The Great Enterprise",
+      "subtitle": "Buckyballs, anti-philosophy, and pluralism"
+    },
+    {
+      "id": "appendix",
+      "order": 13,
+      "label": "Appendix",
+      "title": "Four Views of the Strangest Experiment",
+      "summary": "A review of the whole book: Wheeler’s 1978 delayed-choice experiment, which appears to let the present rewrite the past, is analyzed through Copenhagen, pilot waves, many-worlds, and spontaneous collapse, showing that the three realist views are clearer and free of paradox.",
+      "primary_node_ids": [
+        "delayed-choice-four-views"
+      ],
+      "referenced_node_ids": [
+        "bohm-pilot-wave",
+        "everett-many-worlds",
+        "grw-collapse",
+        "complementarity"
+      ],
+      "subtitle": "Wheeler’s delayed choice through four interpretations"
+    }
+  ],
+  "figures": [
+    {
+      "id": "niels-bohr",
+      "order": 1,
+      "name": "Niels Bohr",
+      "role": "Founder of the Copenhagen view; proponent of complementarity",
+      "bio_md": "Danish theoretical physicist who proposed his atomic model in 1913 and founded the Copenhagen institute for theoretical physics. In Becker’s account Bohr had great personal charisma and academic influence, but his writing and lectures were famously obscure.\n\nBohr held that “**there is no quantum world, only an abstract quantum physical description**,” and answered Einstein with complementarity. The book follows how this ambiguous framework became the Copenhagen orthodoxy that dominated physics for nearly a century, and how it showed its contradictions before cosmology and modern experiment.",
+      "summary_role": "Central figure, Parts I–II",
+      "portrait": "portraits/niels-bohr.jpg"
+    },
+    {
+      "id": "albert-einstein",
+      "order": 2,
+      "name": "Albert Einstein",
+      "role": "Defender of scientific realism; proponent of locality",
+      "bio_md": "The book’s central historical reassessment. Textbooks portray Einstein as an aging holdout who disliked randomness and lost to Bohr at Solvay. Becker uses Einstein’s letters to show that his concern was never a God who plays dice, but that a complete quantum mechanics would require faster-than-light **nonlocality** (spooky action at a distance).\n\nFrom his 1926 reply to Heisenberg’s Machism in Berlin, through the 1935 EPR paper, to his 1954 question about whether a mouse’s glance changes the universe, Einstein held that physics must describe an objective reality independent of observers.",
+      "summary_role": "Central figure of the book’s reassessment",
+      "portrait": "portraits/albert-einstein.jpg"
+    },
+    {
+      "id": "werner-heisenberg",
+      "order": 3,
+      "name": "Werner Heisenberg",
+      "role": "Matrix mechanics and uncertainty; named the Copenhagen interpretation in 1955",
+      "bio_md": "On Helgoland in 1925 he set aside electron orbits and built matrix mechanics from observable spectral lines; in 1927 he proposed the uncertainty principle. Becker’s Chapter 4 documents that **the term “Copenhagen interpretation” was coined by Heisenberg himself, in 1955**.\n\nAfter the war he presented the conflicting views held since 1927 as a long-settled orthodoxy, which strengthened its authority and, by binding himself to Bohr, helped repair his reputation after the Nazi nuclear program.",
+      "summary_role": "Key figure, Part I",
+      "portrait": "portraits/werner-heisenberg.jpg"
+    },
+    {
+      "id": "erwin-schrodinger",
+      "order": 4,
+      "name": "Erwin Schrödinger",
+      "role": "Founder of wave mechanics; named entanglement; Schrödinger’s cat",
+      "bio_md": "In the Swiss Alps at the end of 1925 he derived the continuous Schrödinger equation, hoping to eliminate “damned quantum jumping.” After Bohr questioned him day and night in Copenhagen in 1926, he concluded that the Copenhagen camp would not explain how atoms make up the large-scale world.\n\nAfter the 1935 EPR paper he supported Einstein, devised the **Schrödinger’s cat** thought experiment, and named **entanglement**, arguing that it is not a rare special case but the defining feature of quantum mechanics.",
+      "summary_role": "Realist ally, Part I",
+      "portrait": "portraits/erwin-schrodinger.jpg"
+    },
+    {
+      "id": "wolfgang-pauli",
+      "order": 5,
+      "name": "Wolfgang Pauli",
+      "role": "Mach’s godson; sharp defender of the Copenhagen camp",
+      "bio_md": "Known among physicists as the “scourge of God,” Pauli was the godson of the positivist philosopher Ernst Mach. He brought a positivist attitude to the quantum debate, comparing talk of the unobservable to asking how many angels can sit on the point of a needle.\n\nHe criticized de Broglie’s pilot wave at Solvay in 1927, called the 1935 EPR paper a “catastrophe,” and in 1952 dismissed Bohm’s theory as an uncashable check, although his private views on quantum theory did not match Bohr’s.",
+      "summary_role": "Gatekeeper of orthodoxy, Parts I–II",
+      "portrait": "portraits/wolfgang-pauli.jpg"
+    },
+    {
+      "id": "john-von-neumann",
+      "order": 6,
+      "name": "John von Neumann",
+      "role": "Author of the 1932 impossibility proof and the collapse postulate",
+      "bio_md": "One of the twentieth century’s most celebrated mathematicians. His 1932 book on the mathematical foundations of quantum mechanics made wave-function collapse a formal postulate, requiring a cut between observer and observed (and opening the door to consciousness-caused collapse), and included an **impossibility proof** that no more complete hidden-variable theory could exist.\n\nFor thirty years, “von Neumann proved it” worked like an incantation to end objections, until Bohm produced a counterexample and Bell exposed an unjustified assumption in the proof.",
+      "summary_role": "Mathematical authority, Part I; refuted, Part II",
+      "portrait": "portraits/john-von-neumann.jpg"
+    },
+    {
+      "id": "grete-hermann",
+      "order": 7,
+      "name": "Grete Hermann",
+      "role": "Philosopher who found the flaw in von Neumann’s proof in 1935",
+      "bio_md": "German mathematician and philosopher who discussed quantum mechanics with Heisenberg in Göttingen. In 1935, thirty years before John Bell, Hermann showed that von Neumann’s impossibility proof rested on an unfounded, circular assumption.\n\nBecause she was a philosopher outside physics, and because of the gender bias of the time, the paper was ignored for three decades. In the final chapter Becker uses her case to show how social and gender bias have bent the course of the history of science.",
+      "summary_role": "Overlooked forerunner, Part I and conclusion",
+      "portrait": "portraits/grete-hermann.jpg"
+    },
+    {
+      "id": "louis-de-broglie",
+      "order": 8,
+      "name": "Louis de Broglie",
+      "role": "Discoverer of matter waves; proposed the first pilot wave, 1927",
+      "bio_md": "A French physicist of aristocratic family. At the fifth Solvay conference in 1927, twenty-five years before Bohm, he proposed **pilot-wave theory**, in which real particles coexist with waves and are guided by them.\n\nUnable to answer Kramers’s question about the recoil of a mirror in purely classical terms, he abandoned the idea. Only in 1952, when Bohm supplied the missing piece by treating the apparatus as a quantum system too, did de Broglie return to the pilot wave, making Paris one of the few centers of dissent from Copenhagen.",
+      "summary_role": "Pioneer, Part I · returning dissenter, Part II",
+      "portrait": "portraits/louis-de-broglie.jpg"
+    },
+    {
+      "id": "david-bohm",
+      "order": 9,
+      "name": "David Bohm",
+      "role": "Revived the pilot wave; exiled Cold War dissenter",
+      "bio_md": "A student of Oppenheimer at Berkeley, Bohm at first accepted Bohr’s complementarity but changed course after writing a quantum mechanics textbook and talking at length with Einstein. Dismissed by Princeton after refusing to name colleagues during the McCarthy era, and in exile in Brazil, he published the complete **pilot-wave interpretation** in 1952, the first counterexample to von Neumann’s impossibility proof.\n\nIgnored by Oppenheimer’s circle, blocked from publication by Rosenfeld, and judged “too cheap” and nonlocal even by Einstein, the two papers nonetheless reached the young John Bell in Britain and started the revolution in quantum foundations.",
+      "summary_role": "Opening figure, Part II (Ch. 5)",
+      "portrait": "portraits/david-bohm.jpg"
+    },
+    {
+      "id": "hugh-everett",
+      "order": 10,
+      "name": "Hugh Everett III",
+      "role": "Founder of the many-worlds interpretation (universal wave function)",
+      "bio_md": "A brilliant Princeton graduate student who later worked on nuclear war strategy. After hearing Einstein’s question about a mouse’s observation in 1954, he proposed in his 1957 thesis the most thoroughgoing solution: no collapse, a single **universal wave function** for the whole universe, and reality splitting into non-interacting branches at each quantum event.\n\nTo placate Bohr, his advisor Wheeler cut the thesis and called it the “relative state” formulation; a visit to Copenhagen in 1959 met a cool reception. Everett left academia for the Pentagon, and the idea was revived more than a decade later by DeWitt under the name many-worlds.",
+      "summary_role": "Central dissenter, Part II (Ch. 6, 11)",
+      "portrait": "portraits/hugh-everett.jpg"
+    },
+    {
+      "id": "john-wheeler",
+      "order": 11,
+      "name": "John Archibald Wheeler",
+      "role": "Everett’s advisor; proposed delayed choice and “It from Bit”",
+      "bio_md": "A devoted student of Bohr, coiner of the term “black hole,” and advisor to Everett and Zurek. In Becker’s account Wheeler is a conflicted figure: his work on quantum cosmology needed Everett’s universal wave function, yet his reverence for Bohr kept him from crossing Copenhagen, so he cut his student’s thesis and in 1979 publicly distanced himself from it.\n\nHis 1978 **delayed-choice experiment** (the book’s appendix) and “It from Bit” carried Bohr’s view of measurement to its limit, and the experiment serves as a test case for comparing four interpretations.",
+      "summary_role": "Conflicted bridge across the whole book",
+      "portrait": "portraits/john-wheeler.jpg"
+    },
+    {
+      "id": "john-bell",
+      "order": 12,
+      "name": "John Stewart Bell",
+      "role": "Author of Bell’s theorem; refuted von Neumann’s proof; the book’s central voice",
+      "bio_md": "A CERN accelerator physicist from Belfast, Northern Ireland. As a student he sensed that the Copenhagen interpretation was “rotten,” and in 1952 reading Bohm’s papers showed him that the impossible had been done.\n\nOn sabbatical in 1964 he took apart von Neumann’s proof and derived **Bell’s theorem**, often called the most profound discovery of science, turning a thirty-year philosophical standoff between Einstein and Bohr into an inequality that experiments could decide. Through “Bertlmann’s Socks” and his clear prose he reached a generation of physicists; he died suddenly in 1990, shortly before an expected Nobel nomination.",
+      "summary_role": "Central figure, prologue and Parts II–III",
+      "portrait": "portraits/john-bell.jpg"
+    },
+    {
+      "id": "thomas-kuhn",
+      "order": 13,
+      "name": "Thomas Kuhn",
+      "role": "Author of The Structure of Scientific Revolutions; key to the end of logical positivism",
+      "bio_md": "A physicist turned historian and philosopher of science. On 17 November 1962, the day before Bohr’s death, Kuhn interviewed Bohr in Copenhagen and recorded his complete rejection of EPR.\n\nIn the same year Kuhn published *The Structure of Scientific Revolutions*, which undercut the logical positivism that supported Copenhagen: science is not only a record of sensory readings but is guided by unseen paradigms and theoretical frameworks.",
+      "summary_role": "Philosophical turning point, Part II (Ch. 8)",
+      "portrait": "portraits/thomas-kuhn.jpg"
+    },
+    {
+      "id": "hilary-putnam",
+      "order": 14,
+      "name": "Hilary Putnam",
+      "role": "Leading scientific realist; proposed the no-miracles argument",
+      "bio_md": "One of the most influential American philosophers of the twentieth century. After Quine undid verificationism, Putnam grounded the consensus on scientific realism with the argument that **realism is the only philosophy that does not make the success of science a miracle**.\n\nIn 1965 he identified Copenhagen’s error of treating measurement as an undefined special law, noting that measurement is simply one kind of physical interaction. By then physics and philosophy were so far apart that his warning went almost unheard.",
+      "summary_role": "Principal philosophical critic, Part II (Ch. 8)",
+      "portrait": "portraits/hilary-putnam.jpg"
+    },
+    {
+      "id": "john-clauser",
+      "order": 15,
+      "name": "John Clauser",
+      "role": "CHSH inequality; ran the first Bell test, 1972",
+      "bio_md": "A nonconformist experimental physicist. After finding Bell’s paper in an obscure journal in 1967, he derived, with Shimony and others, the CHSH inequality suited to experiment, and in 1972 at Berkeley, with the graduate student Stuart Freedman, spent two hundred hours collecting data for the first test of Bell’s inequality.\n\nClauser had bet that Einstein would be proved right and quantum mechanics wrong; the results violated Bell’s inequality and confirmed nonlocal correlations. Working on foundations, which his advisor called junk science, cost him academic positions. He shared the Nobel Prize in 2022.",
+      "summary_role": "Experimental pioneer, Part III (Ch. 9)",
+      "portrait": "portraits/john-clauser.jpg"
+    },
+    {
+      "id": "dieter-zeh",
+      "order": 16,
+      "name": "H. Dieter Zeh",
+      "role": "Founder of decoherence theory",
+      "bio_md": "A theoretical physicist at Heidelberg. In 1970 he independently rediscovered Everett’s branches and developed the modern mathematical theory of **decoherence**, explaining how a superposition, once entangled with a large environment, quickly loses its capacity to interfere and appears classical.\n\nAfter an angry letter from Rosenfeld he was shut out by his advisor, a period he called the dark ages of decoherence. He warned consistently that **decoherence alone does not solve the measurement problem**, and objected to Copenhagen advocates claiming afterward that Bohr had thought so all along.",
+      "summary_role": "Key theorist, Part III (Ch. 9–10)",
+      "portrait": "portraits/dieter-zeh.jpg"
+    },
+    {
+      "id": "alain-aspect",
+      "order": 17,
+      "name": "Alain Aspect",
+      "role": "1982 in-flight polarizer switching; ended the Copenhagen silence",
+      "bio_md": "An experimental physicist at the Institut d’Optique in France. After Bell confirmed with him that he had tenure and would not ruin his career, Aspect’s team completed a gold-standard Bell test in 1982, switching the polarizer settings in under 40 nanoseconds **while the entangled photons were in flight**, closing the loophole of advance coordination between instruments.\n\nThe experiment again favored quantum mechanics over local hidden variables. Aspect’s many lectures in Europe and America that followed helped break half a century of Copenhagen silence. He shared the Nobel Prize in 2022.",
+      "summary_role": "Historical turning point, Part III (Ch. 9)",
+      "portrait": "portraits/alain-aspect.jpg"
+    },
+    {
+      "id": "anton-zeilinger",
+      "order": 18,
+      "name": "Anton Zeilinger",
+      "role": "Buckyball interference and long-distance entanglement; Copenhagen’s modern contradiction",
+      "bio_md": "Austrian experimentalist in quantum optics and 2022 Nobel laureate, who achieved entanglement across 143 kilometers between islands, satellite quantum encryption, and, in 1999, quantum self-interference of “buckyballs” made of 60 carbon atoms.\n\nIn Becker’s final chapter Zeilinger represents a split in modern physics: his experiments show that quantum mechanics has no size boundary, while he still holds a Heisenberg-style anti-realism, maintaining that only classical instrument readings exist objectively.",
+      "summary_role": "Central contrast, Part III (Ch. 12)",
+      "portrait": "portraits/anton-zeilinger.jpg"
+    }
+  ]
+}

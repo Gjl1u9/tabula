@@ -24,6 +24,8 @@
 
 **Tabula** turns dense books, research papers, and entire disciplines into quiet, navigable conceptual maps—so you can see how ideas descend, branch, and connect before and while you read.
 
+<p align="center"><img src="docs/assets/atlas-chart.png" alt="The Tabula desktop app showing the What Is Real? atlas in the Chart edition, with Bohm’s Pilot-Wave Interpretation open in the Folio" width="900" /></p>
+
 Rather than acting as another note editor or cloud SaaS workspace, Tabula separates **reading** from **generation**: pair the offline Desktop Reader with the open **Tabula Agent Skill** in your own AI agent, and every atlas lives as a plain JSON file on your machine.
 
 ## Highlights
