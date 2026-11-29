@@ -94,13 +94,13 @@ Done when the output starts with `VALID` and, in source mode, the `N verified ex
 
 ## 6. Save
 
-Write to `~/Documents/Tabula/atlases/<id>.atlas.json`, or to `$TABULA_ARCHIVE_DIR` when that variable is set. Copy to `<id>.atlas.json.tmp` in that folder first, then rename it, so the app's folder watcher never reads a half-written file. The Tabula desktop app loads the atlas automatically. In the web version, the user opens it with **Import** in the Library.
+Write to `~/Documents/Tabula/atlases/<id>.atlas.json`, or to `$TABULA_ARCHIVE_DIR` when that variable is set. Copy to `<id>.atlas.json.tmp` in that folder first, then rename it, so the app's folder watcher never reads a half-written file. The Tabula desktop app loads the atlas automatically; there is nothing to import. Without the desktop app, the user opens https://tabula-atlas.pages.dev/read/ and drops the file onto the Library, or chooses **Import** there. The file stays in that browser.
 
 ## 7. Report
 
 Tell the user in a few neutral sentences:
 
-- the saved path;
+- the saved path, and how to open it: it is already in the Tabula desktop app's Library; without the desktop app, drop the file into https://tabula-atlas.pages.dev/read/;
 - the counts from the `VALID` line;
 - the verified-excerpt count (source mode), or what the fact-check corrected and removed (domain mode);
 - anything left out and why.

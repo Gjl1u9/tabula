@@ -38,11 +38,13 @@
 
   function atlasHref(id, extra = {}) {
     const params = new URLSearchParams();
-    if (id !== 'what-is-real') params.set('atlas', id);
+    // The website build has no default atlas and lives below the site root.
+    if (id !== 'what-is-real' || S.isStatic) params.set('atlas', id);
     if (extra.node) params.set('node', extra.node);
     if (extra.reading) params.set('reading', extra.reading);
     const qs = params.toString();
-    return qs ? `/?${qs}` : '/';
+    const base = S.isStatic ? './' : '/';
+    return qs ? `${base}?${qs}` : base;
   }
 
   function showToast(msg, isErr = false) {

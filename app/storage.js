@@ -168,6 +168,17 @@
     } catch (_) {}
   }
 
+  // ---- Where atlases come from ----
+  // The desktop app and the dev server answer /api/atlases and /api/atlas?id=. The website build
+  // (scripts/build_site.mjs) sets window.TABULA_STATIC and ships the examples as plain JSON
+  // files beside the page, since a static host cannot answer a query string.
+  const isStatic = typeof window !== 'undefined' && !!window.TABULA_STATIC;
+  const atlasIndexUrl = isStatic ? 'examples/index.json' : '/api/atlases';
+  function atlasUrl(id) {
+    if (isStatic) return `examples/${encodeURIComponent(id)}.json`;
+    return id ? `/api/atlas?id=${encodeURIComponent(id)}` : '/api/atlas';
+  }
+
   // ---- Desktop Bridge Detection (Electron local-folder archive) ----
   function desktopBridge() {
     return typeof window !== 'undefined' && window.tabulaDesktop && window.tabulaDesktop.isDesktop
@@ -263,11 +274,11 @@
   async function loadAllAtlasesWithBuiltinSync() {
     const bridge = desktopBridge();
     if (bridge) {
-      const idxRes = await fetch('/api/atlases', { cache: 'no-store' });
+      const idxRes = await fetch(atlasIndexUrl, { cache: 'no-store' });
       if (!idxRes.ok) return [];
       const { atlases } = await idxRes.json();
       const loaded = await Promise.all((atlases || []).map(async (item) => {
-        const aRes = await fetch(`/api/atlas?id=${encodeURIComponent(item.id)}`, { cache: 'no-store' });
+        const aRes = await fetch(atlasUrl(item.id), { cache: 'no-store' });
         if (!aRes.ok) return null;
         const data = await aRes.json();
         return {
@@ -288,13 +299,13 @@
 
     // Sync built-in server examples into IndexedDB (updating builtin copies, preserving user imports)
     try {
-      const idxRes = await fetch('/api/atlases', { cache: 'no-store' });
+      const idxRes = await fetch(atlasIndexUrl, { cache: 'no-store' });
       if (idxRes.ok) {
         const { atlases } = await idxRes.json();
         await Promise.all((atlases || []).map(async (item) => {
           const existing = byId.get(item.id);
           if (!existing || existing.origin === 'builtin') {
-            const aRes = await fetch(`/api/atlas?id=${encodeURIComponent(item.id)}`, { cache: 'no-store' });
+            const aRes = await fetch(atlasUrl(item.id), { cache: 'no-store' });
             if (aRes.ok) {
               const data = await aRes.json();
               const rec = await saveStoredAtlas(data, 'builtin');
@@ -314,6 +325,8 @@
   }
 
   return {
+    isStatic,
+    atlasUrl,
     validateAtlasClient,
     atlasToCsv,
     makeReadingKey,

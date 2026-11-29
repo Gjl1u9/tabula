@@ -12,3 +12,4 @@ release/
 harness/runs/
 harness/.cache/
 harness/.env.local
+site/public/read/

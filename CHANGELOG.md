@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Web reader at tabula-atlas.pages.dev/read**: the same reader and Library in the browser, with the example atlases; dropped or imported atlases stay in that browser. `scripts/build_site.mjs` builds it from `app/` (the app reads plain JSON files when `window.TABULA_STATIC` is set, since a static host cannot answer `/api/atlas?id=`).
+- **Step loops on the product page**: short schematic animations for opening Tabula the first time on macOS and Windows, and for making an atlas with the Agent Skill. A macOS or Windows download opens the first-launch steps in a card.
+
+### Changed
+- **The Agent Skill says how to open the atlas**: already in the desktop Library, or dropped into the web reader when there is no desktop app.
+- **Product page deployed from `site/public/`** as the Cloudflare Pages project `tabula-atlas`.
+
 ## [0.2.2] - 2026-11-30
 
 ### Added

@@ -1100,6 +1100,144 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Step demos: a looping schematic of a flow (first launch on macOS or Windows, the Agent Skill).
+       Drawn from the page's tokens, not screenshots, so it follows the theme and no OS version. */
+    .demo { margin: 0; border-bottom: 1px solid var(--line); }
+    .skill-steps .demo, .next-body .demo { border-bottom: none; }
+    .demo-stage {
+      position: relative; height: 218px; overflow: hidden;
+      background-color: var(--bg-subtle);
+      background-image: radial-gradient(rgba(var(--dot-base), 0.1) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+    .demo-frame {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.45s ease, transform 0.45s ease; pointer-events: none;
+    }
+    .demo-frame.is-on { opacity: 1; transform: none; }
+    .demo-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 11px 16px 13px; border-top: 1px solid var(--line); }
+    .demo-cap { font-size: 12.5px; line-height: 1.55; color: var(--fg-mid); min-height: 3.1em; }
+    .demo-cap b { font-weight: 400; font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 8px; }
+    .demo-dots { display: flex; flex-shrink: 0; padding-top: 2px; }
+    .demo-dot { position: relative; width: 24px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
+    .demo-dot::before { content: ''; position: absolute; left: 3px; right: 3px; top: 7px; height: 2px; background: var(--line-strong); transition: background 0.2s; }
+    .demo-dot.is-on::before, .demo-dot:hover::before { background: var(--accent); }
+
+    .demo-switch { border-top: 1px solid var(--line); }
+    .demo-switch .demo { border-bottom: none; }
+    .demo-switch [data-pane][hidden] { display: none; }
+    .demo-tabs { display: flex; gap: 2px; padding: 9px 16px; border-bottom: 1px solid var(--line); }
+    .demo-tabs button {
+      font: inherit; font-size: 11.5px; padding: 3px 10px; border: 1px solid transparent; background: none;
+      color: var(--fg-muted); cursor: pointer;
+    }
+    .demo-tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--line-strong); background: var(--bg); }
+
+    /* mini windows inside a frame */
+    .mw {
+      max-width: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-sans);
+      border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden;
+      box-shadow: 0 10px 28px rgba(20, 16, 10, 0.12), 0 1px 3px rgba(20, 16, 10, 0.06);
+    }
+    .mw-bar { height: 22px; display: flex; align-items: center; gap: 5px; padding: 0 9px; border-bottom: 1px solid var(--line); background: var(--bg-subtle); }
+    .mw-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+    .mw-name { margin-left: 6px; font-size: 10px; color: var(--fg-muted); }
+    .ui-h { font-size: 12px; font-weight: 600; }
+    .ui-btn {
+      position: relative; display: inline-block; font-size: 10.5px; padding: 4px 9px; border-radius: 5px; white-space: nowrap;
+      background: var(--bg-hover); border: 1px solid var(--line); color: var(--fg);
+    }
+    .ui-btn.primary { background: var(--prussian); border-color: var(--prussian); color: var(--bg); }
+    .app-ico {
+      display: grid; place-items: center; width: 36px; height: 36px; margin: 0 auto 8px; border-radius: 9px;
+      background: var(--bg-subtle); border: 1px solid var(--line); color: var(--accent);
+    }
+    .app-ico svg { width: 22px; height: 22px; }
+
+    .mac-alert { width: 236px; padding: 16px 16px 14px; text-align: center; border-radius: 12px; }
+    .mac-alert p { font-size: 10px; line-height: 1.45; color: var(--fg-muted); margin: 4px 0 11px; }
+    .mac-btns { display: grid; gap: 5px; }
+
+    .sys { width: 424px; }
+    .sys-body { display: grid; grid-template-columns: 128px 1fr; height: 148px; }
+    .sys-side { list-style: none; margin: 0; padding: 8px 6px; border-right: 1px solid var(--line); background: var(--bg-subtle); font-size: 10px; color: var(--fg-mid); }
+    .sys-side li { padding: 4px 7px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sys-side li.on { background: var(--prussian); color: var(--bg); }
+    .sys-main { padding: 12px 14px; min-width: 0; }
+    .sys-k { margin: 14px 0 6px; font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-faint); }
+    .sys-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 10.5px; line-height: 1.4; color: var(--fg-mid); }
+
+    .win { width: 330px; border-radius: 2px; background: #1e5a85; border-color: #1e5a85; color: #fff; }
+    .win-body { padding: 16px 18px 6px; }
+    .win-title { font-size: 15px; font-weight: 300; margin-bottom: 8px; }
+    .win-body p { font-size: 10.5px; line-height: 1.5; margin: 0 0 8px; opacity: 0.92; }
+    .win-link { position: relative; display: inline-block; font-size: 10.5px; text-decoration: underline; text-underline-offset: 2px; }
+    .win-foot { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 12px 12px; }
+    .win-btn { position: relative; font-size: 10.5px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, 0.7); color: #fff; white-space: nowrap; }
+
+    .term { width: 400px; background: #1b1916; border-color: #000; color: #ece6d8; }
+    .term .mw-bar { background: #26231f; border-color: rgba(255, 255, 255, 0.06); }
+    .term .mw-bar i { background: rgba(255, 255, 255, 0.16); }
+    .term .mw-name { color: #8a8375; }
+    .term-body { min-height: 128px; padding: 12px 14px; font-family: var(--font-code); font-size: 11px; line-height: 1.8; white-space: nowrap; overflow: hidden; }
+    .term .pr { color: #d96d5b; }
+    .term .ok { color: #72b899; }
+    .type { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; width: 0; }
+    .is-on .type { animation: demo-type 1.5s steps(36, end) 0.35s forwards; }
+    .caret { display: inline-block; width: 6px; height: 13px; margin-left: 2px; vertical-align: -2px; background: #ece6d8; animation: demo-blink 1s steps(1) infinite; }
+    .tl { opacity: 0; }
+    .is-on .tl { animation: demo-in 0.35s ease var(--d, 0s) forwards; }
+
+    .lib { width: 380px; }
+    .lib-clip { height: 141px; overflow: hidden; }
+    .lib-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; height: 47px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+    .lib-thumb {
+      height: 28px; border: 1px solid var(--line); background-color: var(--bg-subtle);
+      background-image: radial-gradient(rgba(var(--dot-base), 0.35) 1px, transparent 1.2px); background-size: 6px 6px;
+    }
+    .lib-t { min-width: 0; }
+    .lib-t b { display: block; font-family: var(--font-serif); font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-t small { display: block; font-size: 9.5px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-row em { font-style: normal; font-size: 9px; letter-spacing: 0.04em; color: var(--accent); border: 1px solid var(--accent); padding: 1px 5px; }
+    .lib-row.is-new { background: var(--accent-soft); }
+    .is-on .lib-list { animation: demo-push 0.55s cubic-bezier(.2, .7, .2, 1) 0.6s both; }
+
+    /* the click: a ring on the target, and a pointer that settles on it */
+    .hit::after {
+      content: ''; position: absolute; inset: -4px; border: 1.5px solid var(--accent); border-radius: 8px; opacity: 0; pointer-events: none;
+    }
+    .is-on .hit::after { animation: demo-ring 1.7s ease-out 0.9s infinite; }
+    .cur { position: absolute; right: -9px; bottom: -13px; width: 15px; height: 15px; fill: var(--fg); stroke: var(--bg); stroke-width: 1.1; opacity: 0; }
+    .win .cur, .term .cur { fill: #fff; stroke: #1b1916; }
+    .is-on .cur { animation: demo-cur 0.6s cubic-bezier(.2, .7, .2, 1) 0.3s forwards; }
+
+    @keyframes demo-ring { 0% { opacity: 0; transform: scale(0.94); } 22% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+    @keyframes demo-cur { from { opacity: 0; transform: translate(22px, 18px); } to { opacity: 1; transform: none; } }
+    @keyframes demo-type { to { width: calc(var(--n) * 1ch); } }
+    @keyframes demo-blink { 50% { opacity: 0; } }
+    @keyframes demo-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    @keyframes demo-push { from { transform: translateY(-47px); } to { transform: none; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .demo-frame { transition: none; transform: none; }
+      .is-on .type { animation: none; width: auto; }
+      .is-on .tl, .tl { animation: none; opacity: 1; }
+      .is-on .lib-list, .is-on .hit::after, .caret { animation: none; }
+      .is-on .cur { animation: none; opacity: 1; }
+    }
+
+    /* after a download: the next step, bottom right */
+    .next-card {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 420px; max-width: calc(100vw - 32px);
+      background: var(--bg); border: 1px solid var(--line-strong); box-shadow: var(--stage-shadow);
+      animation: demo-in 0.3s ease both;
+    }
+    .next-card[hidden] { display: none; }
+    .next-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg-subtle); font-size: 12.5px; color: var(--fg); }
+    .next-close { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: var(--fg-muted); cursor: pointer; }
+    .next-close:hover { color: var(--fg); }
+    .next-close svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+
     @media (max-width: 900px) {
       .masthead { padding: 0 20px; }
       .nav { gap: 16px; }
@@ -1118,6 +1256,13 @@
       .nav { gap: 14px; }
       .nav a { white-space: nowrap; }
       .nav .nav-wide { display: none; } /* GitHub stays in the hero buttons and the footer */
+      .demo-stage { height: 226px; }
+      .demo-frame { padding: 14px; }
+      .demo-foot { flex-direction: column; gap: 6px; }
+      .sys-body { grid-template-columns: 96px 1fr; }
+      .sys-side li { white-space: normal; line-height: 1.25; }
+      .sys-row { flex-direction: column; align-items: flex-start; gap: 7px; }
+      .next-card { right: 16px; left: 16px; bottom: 16px; width: auto; max-width: none; }
     }
   </style>
 </head>
@@ -1349,6 +1494,7 @@
             <span class="dl-more">
               <a data-extra="win-portable" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/Tabula.0.2.1.exe">Windows portable</a>
               <a data-extra="linux-deb" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/tabula_0.2.1_amd64.deb">Linux .deb</a>
+              <a href="/read/">Web reader</a>
               <a href="https://github.com/Gjl1u9/tabula/releases" target="_blank" rel="noopener">All releases →</a>
             </span>
           </div>
@@ -1396,10 +1542,44 @@
               <span class="step-num">02</span>
               <div>
                 <div class="step-title">Build an atlas into your local folder</div>
-                <div class="step-desc">Ask your agent to map an EPUB, PDF, or discipline. It writes directly to your Tabula folder and appears immediately in the Desktop Reader.</div>
+                <div class="step-desc">Ask your agent to map an EPUB, PDF, or discipline. It writes the atlas into your Tabula folder, and the Desktop Reader shows it at once. Without the desktop app, open the file in the <a class="inline-link" href="/read/">web reader</a>.</div>
               </div>
             </div>
           </div>
+
+          <figure class="demo" data-demo aria-label="Making an atlas with the Agent Skill">
+            <div class="demo-stage">
+              <div class="demo-frame" data-ms="3400" data-cap="Ask your agent for an atlas of a book, a paper, or a whole field.">
+                <div class="mw term">
+                  <div class="mw-bar"><i></i><i></i><i></i><span class="mw-name">Terminal</span></div>
+                  <div class="term-body"><span class="pr">&gt;</span> <span class="type" style="--n:36">Make a Tabula atlas of origin.epub</span><span class="caret"></span></div>
+                </div>
+              </div>
+              <div class="demo-frame" data-ms="4600" data-cap="The skill reads the source, lays out the map, and checks every quote against the text.">
+                <div class="mw term">
+                  <div class="mw-bar"><i></i><i></i><i></i><span class="mw-name">Terminal</span></div>
+                  <div class="term-body">
+                    <div><span class="pr">&gt;</span> Make a Tabula atlas of origin.epub</div>
+                    <div class="tl" style="--d:.3s"><span class="ok">✓</span> Read 14 chapters</div>
+                    <div class="tl" style="--d:1.1s"><span class="ok">✓</span> Laid out 4 regions · 28 landmarks</div>
+                    <div class="tl" style="--d:1.9s"><span class="ok">✓</span> Checked every quote against the text</div>
+                    <div class="tl" style="--d:2.7s"><span class="pr">→</span> Saved to your Tabula folder</div>
+                  </div>
+                </div>
+              </div>
+              <div class="demo-frame" data-ms="4200" data-cap="It appears in your Tabula Library, with nothing to import. No desktop app? Drop the file into the <a class=&quot;inline-link&quot; href=&quot;/read/&quot;>web reader</a>.">
+                <div class="mw lib">
+                  <div class="mw-bar"><i></i><i></i><i></i><span class="mw-name">Tabula</span></div>
+                  <div class="lib-clip"><div class="lib-list">
+                    <div class="lib-row is-new"><span class="lib-thumb"></span><span class="lib-t"><b>On the Origin of Species</b><small>Charles Darwin · 4 regions · 28 landmarks</small></span><em>New</em></div>
+                    <div class="lib-row"><span class="lib-thumb"></span><span class="lib-t"><b>What Is Real?</b><small>Adam Becker · 4 regions · 30 landmarks</small></span></div>
+                    <div class="lib-row"><span class="lib-thumb"></span><span class="lib-t"><b>Six Math Essentials</b><small>Terence Tao · 6 regions · 30 landmarks</small></span></div>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="demo-foot"><span class="demo-cap" aria-live="polite"></span><span class="demo-dots"></span></figcaption>
+          </figure>
 
           <div class="cmd-box">
             <code class="cmd-text" id="skill-cmd">npx skills add Gjl1u9/tabula</code>
@@ -1460,6 +1640,74 @@
                 </div>
               </div>
             </div>
+            <div class="demo-switch" data-switch>
+              <div class="demo-tabs" role="tablist" aria-label="System">
+                <button type="button" role="tab" data-tab="mac">macOS</button>
+                <button type="button" role="tab" data-tab="win">Windows</button>
+              </div>
+              <div data-pane="mac">
+              <figure class="demo" data-demo aria-label="Opening Tabula on macOS the first time">
+                <div class="demo-stage">
+                  <div class="demo-frame" data-cap="Open Tabula from Applications. The first time, macOS stops it; choose Done.">
+                    <div class="mw mac-alert">
+                      <span class="app-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4L21.6 12L12 21.6L2.4 12Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6.2L13.7 10.3L17.8 12L13.7 13.7L12 17.8L10.3 13.7L6.2 12L10.3 10.3Z" fill="currentColor"/></svg></span>
+                      <div class="ui-h">“Tabula” Not Opened</div>
+                      <p>macOS could not verify the developer of this app.</p>
+                      <div class="mac-btns"><span class="ui-btn hit">Done<svg class="cur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v11l3-3 2.2 4.6 1.7-.8L7.7 9.3H12Z"/></svg></span><span class="ui-btn">Move to Trash</span></div>
+                    </div>
+                  </div>
+                  <div class="demo-frame" data-cap="Open System Settings › Privacy &amp; Security, scroll to Security, and choose Open Anyway.">
+                    <div class="mw sys">
+                      <div class="mw-bar"><i></i><i></i><i></i></div>
+                      <div class="sys-body">
+                        <ul class="sys-side"><li>General</li><li>Appearance</li><li class="on">Privacy &amp; Security</li><li>Desktop &amp; Dock</li><li>Displays</li></ul>
+                        <div class="sys-main">
+                          <div class="ui-h">Privacy &amp; Security</div>
+                          <div class="sys-k">Security</div>
+                          <div class="sys-row"><span>“Tabula” was blocked to protect your Mac.</span><span class="ui-btn hit">Open Anyway<svg class="cur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v11l3-3 2.2 4.6 1.7-.8L7.7 9.3H12Z"/></svg></span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="demo-frame" data-cap="Confirm with Open Anyway and your password. macOS remembers the choice; Tabula opens normally from then on.">
+                    <div class="mw mac-alert">
+                      <span class="app-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4L21.6 12L12 21.6L2.4 12Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6.2L13.7 10.3L17.8 12L13.7 13.7L12 17.8L10.3 13.7L6.2 12L10.3 10.3Z" fill="currentColor"/></svg></span>
+                      <div class="ui-h">Open “Tabula”?</div>
+                      <p>You are opening it outside the usual check. Your password confirms it.</p>
+                      <div class="mac-btns"><span class="ui-btn primary hit">Open Anyway<svg class="cur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v11l3-3 2.2 4.6 1.7-.8L7.7 9.3H12Z"/></svg></span><span class="ui-btn">Move to Trash</span></div>
+                    </div>
+                  </div>
+                </div>
+                <figcaption class="demo-foot"><span class="demo-cap" aria-live="polite"></span><span class="demo-dots"></span></figcaption>
+              </figure>
+              </div>
+              <div data-pane="win" hidden>
+              <figure class="demo" data-demo aria-label="Opening Tabula on Windows the first time">
+                <div class="demo-stage">
+                  <div class="demo-frame" data-cap="Run the installer. If SmartScreen appears, choose More info.">
+                    <div class="mw win">
+                      <div class="win-body">
+                        <div class="win-title">Windows protected your PC</div>
+                        <p>SmartScreen stopped an app it does not recognize yet.</p>
+                        <span class="win-link hit">More info<svg class="cur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v11l3-3 2.2 4.6 1.7-.8L7.7 9.3H12Z"/></svg></span>
+                      </div>
+                      <div class="win-foot"><span class="win-btn">Don’t run</span></div>
+                    </div>
+                  </div>
+                  <div class="demo-frame" data-cap="Choose Run anyway. Windows asks once; after that the installer and Tabula open normally.">
+                    <div class="mw win">
+                      <div class="win-body">
+                        <div class="win-title">Windows protected your PC</div>
+                        <p>App: Tabula Setup.exe<br />Publisher: Unknown publisher</p>
+                      </div>
+                      <div class="win-foot"><span class="win-btn hit">Run anyway<svg class="cur" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v11l3-3 2.2 4.6 1.7-.8L7.7 9.3H12Z"/></svg></span><span class="win-btn">Don’t run</span></div>
+                    </div>
+                  </div>
+                </div>
+                <figcaption class="demo-foot"><span class="demo-cap" aria-live="polite"></span><span class="demo-dots"></span></figcaption>
+              </figure>
+              </div>
+            </div>
             <div class="skill-step">
               <span class="step-num">03</span>
               <div>
@@ -1479,6 +1727,16 @@
       </section>
     </div>
 
+    <aside class="next-card" id="next-card" hidden aria-labelledby="next-title">
+      <div class="next-head">
+        <span id="next-title">Downloading. Next: open Tabula the first time</span>
+        <button class="next-close" type="button" id="next-close" aria-label="Close">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="next-body"></div>
+    </aside>
+
     <!-- Minimal Archival Colophon Footer -->
     <footer class="footer">
       <div class="footer-inner">
@@ -1495,6 +1753,7 @@
             <a href="#desktop">Desktop</a>
             <a href="#skill">Agent Skill</a>
             <a href="#start">First Steps</a>
+            <a href="/read/">Web Reader</a>
             <a href="https://github.com/Gjl1u9/tabula/blob/main/spec/ATLAS_SPEC_V1.md" target="_blank" rel="noopener">Atlas Spec v1</a>
             <a href="https://github.com/Gjl1u9/tabula/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
             <a href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">GitHub</a>
@@ -2454,6 +2713,77 @@
           })
           .catch(() => {});
       })();
+
+      /* ============================================================
+         5. STEP DEMOS: loop each schematic while it is on screen; hover or focus holds a step
+         ============================================================ */
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function initDemo(fig) {
+        const frames = [...fig.querySelectorAll('.demo-frame')];
+        const cap = fig.querySelector('.demo-cap');
+        const dots = fig.querySelector('.demo-dots');
+        dots.innerHTML = '';
+        let at = 0, timer = null, visible = false, held = false;
+        const btns = frames.map((_, k) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'demo-dot';
+          b.setAttribute('aria-label', `Step ${k + 1} of ${frames.length}`);
+          b.addEventListener('click', () => { show(k); schedule(); });
+          dots.appendChild(b);
+          return b;
+        });
+        function show(k) {
+          at = k;
+          frames.forEach((f, n) => { f.classList.toggle('is-on', n === k); f.setAttribute('aria-hidden', String(n !== k)); });
+          btns.forEach((b, n) => { b.classList.toggle('is-on', n === k); b.setAttribute('aria-current', n === k ? 'step' : 'false'); });
+          cap.innerHTML = `<b>${String(k + 1).padStart(2, '0')}</b>${frames[k].dataset.cap}`;
+        }
+        function schedule() {
+          clearTimeout(timer);
+          if (reduceMotion || !visible || held) return;
+          timer = setTimeout(() => { show((at + 1) % frames.length); schedule(); }, Number(frames[at].dataset.ms || 3600));
+        }
+        const hold = (on) => () => { held = on; schedule(); };
+        fig.addEventListener('mouseenter', hold(true));
+        fig.addEventListener('mouseleave', hold(false));
+        fig.addEventListener('focusin', hold(true));
+        fig.addEventListener('focusout', hold(false));
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(fig);
+        show(0);
+      }
+      const demoTemplates = {};
+      document.querySelectorAll('[data-pane]').forEach((pane) => {
+        demoTemplates[pane.dataset.pane] = pane.querySelector('[data-demo]').cloneNode(true);
+      });
+      document.querySelectorAll('[data-demo]').forEach(initDemo);
+
+      document.querySelectorAll('[data-switch]').forEach((sw) => {
+        const tabs = [...sw.querySelectorAll('[data-tab]')];
+        const pick = (os) => {
+          tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === os)));
+          sw.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== os; });
+        };
+        tabs.forEach((t) => t.addEventListener('click', () => pick(t.dataset.tab)));
+        pick(detected === 'win' ? 'win' : 'mac');
+      });
+
+      // A macOS or Windows download opens a card with the first-launch steps for that system.
+      const nextCard = document.getElementById('next-card');
+      function showNext(os) {
+        const body = nextCard.querySelector('.next-body');
+        body.innerHTML = '';
+        const fig = demoTemplates[os].cloneNode(true);
+        body.appendChild(fig);
+        nextCard.hidden = false;
+        initDemo(fig);
+      }
+      document.querySelectorAll('.dl-row[data-os], [data-extra="win-portable"]').forEach((a) => {
+        const os = (a.dataset.os || a.dataset.extra || '').startsWith('mac') ? 'mac' : (a.dataset.os || a.dataset.extra || '').startsWith('win') ? 'win' : null;
+        if (os) a.addEventListener('click', () => showNext(os));
+      });
+      document.getElementById('next-close').addEventListener('click', () => { nextCard.hidden = true; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nextCard.hidden = true; });
 
       const heroLabel = document.getElementById('hero-download-label');
       if (detected === 'mac-arm64') heroLabel.textContent = 'Download for macOS';

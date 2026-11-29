@@ -2226,8 +2226,12 @@
     if (atlasParam && S) {
       try { data = await S.getStoredAtlas(atlasParam); } catch (_) {}
     }
+    if (!data && S && S.isStatic && !atlasParam) {
+      window.location.replace('library.html'); // the website build has no default atlas
+      return;
+    }
     if (!data) {
-      const endpoint = atlasParam ? `/api/atlas?id=${encodeURIComponent(atlasParam)}` : '/api/atlas';
+      const endpoint = S ? S.atlasUrl(atlasParam) : (atlasParam ? `/api/atlas?id=${encodeURIComponent(atlasParam)}` : '/api/atlas');
       const res = await fetch(endpoint, { cache: 'no-store' });
       data = await res.json();
     }
