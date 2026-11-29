@@ -325,6 +325,7 @@ const IS_SMOKE = process.argv.includes('--smoke-test');
 
 function createWindow() {
   const isMac = process.platform === 'darwin';
+  const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -333,6 +334,7 @@ function createWindow() {
     show: !IS_SMOKE,
     paintWhenInitiallyHidden: true,
     title: 'Tabula',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#131518' : '#fafaf7',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: isMac ? { x: 14, y: 15 } : undefined,

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Electron desktop shell (`desktop/main.js`, `desktop/preload.js`) serving Tabula over the privileged `tabula://app/` protocol with macOS inset titlebar alignment and external link delegation to the system browser.
 - Local-folder archive (`~/Documents/Tabula/atlases/`) with live `fs.watch` auto-reload, Finder folder shortcut, and direct `.atlas.json` file persistence in desktop mode.
-- Zero-dependency `scripts/extract_changelog.py` helper and `.github/workflows/release.yml` workflow for tag-driven desktop builds and GitHub Release notes.
+- Zero-dependency `scripts/extract_changelog.py` helper and cross-platform `.github/workflows/release.yml` CD pipeline building macOS (`.dmg`/`.zip`), Windows (`.exe` NSIS/portable), and Linux (`.AppImage`/`.deb`) packages from `v*.*.*` tags, paired with custom cartographic app icons (`build/icon.icns`, `build/icon.ico`, `build/icon.png`) and automatic `⌘` / `Ctrl+` shortcut labels.
 
 ### Changed
 - **Quiet Library Chrome**: Removed technical metadata (`v1.0`, local path / IndexedDB colophon), consolidated sidebar utilities into a single quiet bottom icon strip (`Import`, desktop `Open Folder`, and a single `☀ / ☾` theme toggle), moved inspector `Export JSON` / `Export CSV` / `Delete` into a header `⋯` overflow menu, and increased macOS `hiddenInset` traffic-light clearance (`94–96px`).

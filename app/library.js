@@ -593,6 +593,15 @@
     });
   });
 
+  const isMacPlatform = window.tabulaDesktop
+    ? window.tabulaDesktop.platform === 'darwin'
+    : /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  if (!isMacPlatform) {
+    document.querySelectorAll('[data-mod-key]').forEach((elKbd) => {
+      elKbd.textContent = `Ctrl+${elKbd.dataset.modKey}`;
+    });
+  }
+
   const shortcutsModal = document.getElementById('lib-shortcuts-modal');
   document.getElementById('btn-lib-shortcuts').addEventListener('click', () => shortcutsModal.classList.remove('hidden'));
   document.getElementById('lib-shortcuts-close').addEventListener('click', () => shortcutsModal.classList.add('hidden'));

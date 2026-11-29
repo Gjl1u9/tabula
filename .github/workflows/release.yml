@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,9 +20,30 @@ jobs:
       - run: npm ci
       - run: ./scripts/run_unit_tests.sh
 
-  release-macos:
+  build:
     needs: verify
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos
+            cmd: npm run desktop:dist:mac
+            patterns: |
+              dist/*.dmg
+              dist/*.zip
+          - os: windows-latest
+            name: windows
+            cmd: npm run desktop:dist:win
+            patterns: |
+              dist/*.exe
+          - os: ubuntu-latest
+            name: linux
+            cmd: npm run desktop:dist:linux
+            patterns: |
+              dist/*.AppImage
+              dist/*.deb
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,16 +51,28 @@ jobs:
           node-version: "22"
           cache: "npm"
       - run: npm ci
+      - name: Build ${{ matrix.name }} packages
+        run: ${{ matrix.cmd }}
+      - name: Upload ${{ matrix.name }} artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabula-${{ matrix.name }}
+          path: ${{ matrix.patterns }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all platform packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
       - name: Extract Release Notes from CHANGELOG.md
-        id: notes
-        run: |
-          python3 scripts/extract_changelog.py "${GITHUB_REF_NAME}" > release-notes.md
-      - name: Build macOS Desktop Bundle
-        run: npm run desktop:dist
-      - name: Create GitHub Release
+        run: python3 scripts/extract_changelog.py "${GITHUB_REF_NAME}" > release-notes.md
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           body_path: release-notes.md
-          files: |
-            dist/*.dmg
-            dist/*.zip
+          files: release-assets/*

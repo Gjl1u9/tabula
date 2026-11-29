@@ -156,6 +156,20 @@
     qsIdx: 0,
   };
 
+  const isMacPlatform = window.tabulaDesktop
+    ? window.tabulaDesktop.platform === 'darwin'
+    : /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+  function syncPlatformShortcutLabels() {
+    if (isMacPlatform) return;
+    document.querySelectorAll('[data-mod-key]').forEach((elKbd) => {
+      elKbd.textContent = `Ctrl+${elKbd.dataset.modKey}`;
+    });
+    const searchBtn = document.getElementById('btn-search');
+    if (searchBtn) searchBtn.title = 'Quick Search (Ctrl+K or /)';
+  }
+  syncPlatformShortcutLabels();
+
   const svg = document.getElementById('atlas-svg');
   const cameraGroup = document.getElementById('camera-group');
   const backdropLayer = document.getElementById('backdrop-layer');
