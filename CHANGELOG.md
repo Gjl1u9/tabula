@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-30
+
 ### Fixed
 - **macOS: the downloaded app no longer reports itself as damaged**: the app bundle is now ad-hoc signed as a whole (`mac.identity: "-"`, hardened runtime off, which only notarization needs). 0.2.0 shipped with only the Electron binary's partial linker signature, so a downloaded copy was judged damaged and macOS offered no Open Anyway; a signed but unnotarized app gets the usual Privacy & Security › Open Anyway.
 
