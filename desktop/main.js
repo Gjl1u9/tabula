@@ -397,7 +397,10 @@ async function runSmokeTest() {
     const rows = document.querySelectorAll('.c-plate-row').length;
     const macClass = document.documentElement.classList.contains('is-desktop-mac');
     const folderVisible = !document.getElementById('btn-open-folder').classList.contains('hidden');
-    const colophon = document.getElementById('ws-colophon-storage').textContent;
+    const singleThemeBtn = Boolean(document.getElementById('btn-theme-toggle'));
+    const searchIconOnly = Boolean(document.getElementById('ws-search-open')) && !document.getElementById('ws-search-overlay').classList.contains('open');
+    const noTechMeta = !document.querySelector('.ws-ver') && !document.querySelector('.list-colophon');
+    const hasOverflowMenu = Boolean(document.getElementById('ins-more-btn'));
     // Test saving + deleting a local atlas file through IPC
     const sample = await (await fetch('/api/atlas?id=economics')).json();
     const copy = JSON.parse(JSON.stringify(sample));
@@ -409,7 +412,7 @@ async function runSmokeTest() {
     await bridge.deleteAtlasFile('smoke-test-copy');
     const afterDel = await (await fetch('/api/atlases')).json();
     const deletedClean = !afterDel.atlases.some((a) => a.id === 'smoke-test-copy');
-    return { isDesktop: Boolean(bridge && bridge.isDesktop), rows, macClass, folderVisible, colophon, savedFound, deletedClean };
+    return { isDesktop: Boolean(bridge && bridge.isDesktop), rows, macClass, folderVisible, singleThemeBtn, searchIconOnly, noTechMeta, hasOverflowMenu, savedFound, deletedClean };
   })()`);
 
   const shotDir = process.env.TABULA_SMOKE_SHOT_DIR;
@@ -444,6 +447,10 @@ async function runSmokeTest() {
     libInfo.isDesktop &&
     libInfo.rows >= 3 &&
     libInfo.folderVisible &&
+    libInfo.singleThemeBtn &&
+    libInfo.searchIconOnly &&
+    libInfo.noTechMeta &&
+    libInfo.hasOverflowMenu &&
     libInfo.savedFound &&
     libInfo.deletedClean &&
     viewerInfo.nodes === 30 &&

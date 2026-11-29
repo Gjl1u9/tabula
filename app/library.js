@@ -3,10 +3,13 @@
   const CACHE_KEY = 'tabula_lib_cache_v1';
 
   const ICONS = {
+    sun: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>',
+    moon: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 9.9A5.2 5.2 0 0 1 6.1 3.2a5.3 5.3 0 1 0 6.7 6.7Z"/></svg>',
+    more: '<svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg>',
     download: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5.2 7.2 8 10l2.8-2.8M2.8 11.2v2h10.4v-2"/></svg>',
-    ext: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.2H3.2v9.6h9.6V9.5M9.5 3.2h3.3v3.3M8 8l4.8-4.8"/></svg>',
+    ext: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.2H3.2v9.6h9.6V9.5M9.5 3.2h3.3v3.3M8 8l4.8-4.8"/></svg>',
     arrow: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8h9.6M9 4.2 12.8 8 9 11.8"/></svg>',
-    unbookmark: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/><path d="M6.2 6.5h3.6"/></svg>',
+    unbookmark: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.5h7.6v11l-3.8-2.6-3.8 2.6v-11Z"/><path d="M6.2 6.5h3.6"/></svg>',
     trash: '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.4h10.4M6 4.4V3h4v1.4M4.3 4.4l.6 8.6h6.2l.6-8.6"/></svg>',
   };
 
@@ -60,12 +63,16 @@
   }
 
   function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    document.body.dataset.theme = theme;
-    document.querySelectorAll('[data-theme-set]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.themeSet === theme);
-    });
-    S.setLibraryTheme(theme);
+    const isDark = theme === 'dark';
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.body.dataset.theme = isDark ? 'dark' : 'light';
+    const btn = document.getElementById('btn-theme-toggle');
+    if (btn) {
+      btn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+      btn.title = isDark ? 'Switch to Light mode' : 'Switch to Dark mode';
+      btn.setAttribute('aria-label', btn.title);
+    }
+    S.setLibraryTheme(isDark ? 'dark' : 'light');
   }
 
   function recordsFingerprint(recs) {
@@ -193,7 +200,6 @@
     document.getElementById('cnt-atlases-domain').textContent = String(state.records.filter((r) => r.data.meta.mode === 'domain').length);
     document.getElementById('cnt-shelf').textContent = String(shelfItems.length);
 
-    // Only expand per-atlas sub-tree when saved references span 2+ distinct domain atlases
     const representedAtlases = state.records.filter(
       (rec) => rec.data.meta.mode === 'domain' && shelfItems.some((r) => r.atlasId === rec.id)
     );
@@ -247,7 +253,11 @@
     `;
   }
 
-  function renderInspector(saved) {
+  function closeOverflowMenus() {
+    document.querySelectorAll('.ins-menu-pop').forEach((m) => m.classList.add('hidden'));
+  }
+
+  function renderInspector() {
     const kickerEl = document.getElementById('ws-ins-kicker');
     const toolsEl = document.getElementById('ws-ins-tools');
     const bodyEl = document.getElementById('ws-ins-body');
@@ -256,7 +266,7 @@
     if (!state.selected) {
       kickerEl.textContent = 'Inspector';
       toolsEl.innerHTML = '';
-      bodyEl.innerHTML = '<div class="ws-empty" style="padding:24px 0;"><strong>Nothing selected</strong>Select an atlas or bookmarked work to inspect its topology and conceptual links.</div>';
+      bodyEl.innerHTML = '<div class="ws-empty" style="padding:24px 0;"><strong>Nothing selected</strong>Select an atlas or saved reference to inspect its structure and conceptual links.</div>';
       footEl.innerHTML = '';
       return;
     }
@@ -269,9 +279,14 @@
       const idxStr = isDomain ? `${(a.readings || []).length} readings` : `${(a.chapters || []).length} chapters`;
 
       kickerEl.textContent = isDomain ? 'Domain Atlas' : `Source · ${a.meta.source_type}`;
-      toolsEl.innerHTML = rec.origin === 'imported'
-        ? `<button type="button" class="icon-btn is-danger" id="ins-del-atlas" title="Delete imported atlas">${ICONS.trash}</button>`
-        : '';
+      toolsEl.innerHTML = `
+        <button type="button" class="quiet-btn" id="ins-more-btn" title="More actions" aria-label="More actions">${ICONS.more}</button>
+        <div id="ins-more-menu" class="ins-menu-pop hidden" role="menu">
+          <button type="button" class="ins-menu-item" id="ins-exp-json" role="menuitem">${ICONS.download}<span>Export JSON</span></button>
+          <button type="button" class="ins-menu-item" id="ins-exp-csv" role="menuitem">${ICONS.download}<span>Export CSV</span></button>
+          ${rec.origin === 'imported' ? `<div class="ins-menu-sep"></div><button type="button" class="ins-menu-item is-danger" id="ins-del-atlas" role="menuitem">${ICONS.trash}<span>Delete Atlas</span></button>` : ''}
+        </div>
+      `;
 
       bodyEl.innerHTML = `
         <div>
@@ -290,17 +305,22 @@
 
       footEl.innerHTML = `
         <a class="btn-primary" href="${atlasHref(a.meta.id)}"><span>Open Atlas</span>${ICONS.arrow}</a>
-        <div class="ws-ins-subacts">
-          <button type="button" class="btn-outline" id="ins-exp-json">${ICONS.download}<span>Export JSON</span></button>
-          <button type="button" class="btn-outline" id="ins-exp-csv">${ICONS.download}<span>Export CSV</span></button>
-        </div>
       `;
 
+      const moreBtn = document.getElementById('ins-more-btn');
+      const moreMenu = document.getElementById('ins-more-menu');
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreMenu.classList.toggle('hidden');
+      });
+
       document.getElementById('ins-exp-json').addEventListener('click', () => {
+        closeOverflowMenus();
         const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
         downloadText(`${latest.meta.id}-atlas.json`, JSON.stringify(latest, null, 2), 'application/json');
       });
       document.getElementById('ins-exp-csv').addEventListener('click', () => {
+        closeOverflowMenus();
         const latest = (state.records.find((r) => r.id === rec.id) || rec).data;
         downloadText(`${latest.meta.id}-nodes.csv`, S.atlasToCsv(latest, readSet), 'text/csv;charset=utf-8');
       });
@@ -308,12 +328,13 @@
       const delBtn = document.getElementById('ins-del-atlas');
       if (delBtn) {
         delBtn.addEventListener('click', async () => {
+          closeOverflowMenus();
           await S.deleteStoredAtlas(rec.id);
           state.records = state.records.filter((r) => r.id !== rec.id);
           saveRecordsCache(state.records);
           buildReadingsIndex();
           state.selected = null;
-          showToast(`Removed “${a.meta.title}” from local archive.`);
+          showToast(`Removed “${a.meta.title}” from library.`);
           render();
         });
       }
@@ -323,8 +344,8 @@
     const r = state.selected.data;
     kickerEl.textContent = `Reference · ${r.kind}`;
     toolsEl.innerHTML = `
-      ${r.url ? `<a class="icon-btn" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="Open external source">${ICONS.ext}</a>` : ''}
-      <button type="button" class="icon-btn is-danger" id="ins-hdr-remove" title="Remove from Reference Shelf">${ICONS.unbookmark}</button>
+      ${r.url ? `<a class="quiet-btn" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="Open external source" aria-label="Open external source">${ICONS.ext}</a>` : ''}
+      <button type="button" class="quiet-btn is-danger" id="ins-remove-saved" title="Remove from Reference Shelf" aria-label="Remove from Reference Shelf">${ICONS.unbookmark}</button>
     `;
 
     bodyEl.innerHTML = `
@@ -344,15 +365,11 @@
 
     footEl.innerHTML = `
       <a class="btn-primary" href="${r.atlasHref}"><span>Open in ${esc(r.atlasTitle)}</span>${ICONS.arrow}</a>
-      <div class="ws-ins-subacts">
-        ${r.url ? `<a class="btn-outline" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${ICONS.ext}<span>External Source</span></a>` : ''}
-        <button type="button" class="btn-outline is-danger" id="ins-remove-saved">${ICONS.unbookmark}<span>Remove</span></button>
-      </div>
     `;
 
-    const onRemove = () => removeSavedReference(r.atlasId, r.id, r.title);
-    document.getElementById('ins-hdr-remove').addEventListener('click', onRemove);
-    document.getElementById('ins-remove-saved').addEventListener('click', onRemove);
+    document.getElementById('ins-remove-saved').addEventListener('click', () => {
+      removeSavedReference(r.atlasId, r.id, r.title);
+    });
   }
 
   function render() {
@@ -378,7 +395,7 @@
     document.getElementById('ws-kind-seg').classList.toggle('hidden', section !== 'shelf');
     const searchInput = document.getElementById('ws-search');
     searchInput.placeholder = section === 'shelf' ? 'Filter shelf…' : 'Filter atlases…';
-    document.getElementById('ws-search-box').classList.toggle('has-val', Boolean(state.query));
+    document.getElementById('ws-search-open').classList.toggle('is-active', Boolean(state.query));
 
     let items = [];
     if (section === 'atlases') {
@@ -407,8 +424,8 @@
 
     if (!items.length) {
       const msg = section === 'shelf'
-        ? '<strong>Reference Shelf is empty</strong>在任一圖譜的 Readings 面板點擊「+ Save」，即可將書目、論文或權威文章收錄至此，並保留其所屬圖譜與核心概念定位。'
-        : '<strong>No matching atlases</strong>調整篩選關鍵字，或將 .atlas.json 檔案拖曳至視窗匯入新圖譜。';
+        ? '<strong>Reference Shelf is empty</strong>Click “+ Save” inside any domain atlas Readings panel to keep books, papers, and authoritative articles anchored to their concepts here.'
+        : '<strong>No matching atlases</strong>Adjust your filter query or drop an .atlas.json file anywhere in the window to import.';
       listEl.innerHTML = `<div class="ws-empty">${msg}</div>`;
     } else {
       for (const item of items) {
@@ -465,8 +482,8 @@
               </div>
             </div>
             <div class="c-ref-acts">
-              ${r.url ? `<a class="icon-btn hover-only" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="Open external source">${ICONS.ext}</a>` : ''}
-              <button type="button" class="icon-btn is-danger hover-only" data-row-remove title="Remove from Reference Shelf">${ICONS.unbookmark}</button>
+              ${r.url ? `<a class="quiet-btn hover-only" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="Open external source">${ICONS.ext}</a>` : ''}
+              <button type="button" class="quiet-btn is-danger hover-only" data-row-remove title="Remove from Reference Shelf">${ICONS.unbookmark}</button>
             </div>
           `;
           row.addEventListener('click', (e) => {
@@ -486,7 +503,7 @@
       }
     }
 
-    renderInspector(saved);
+    renderInspector();
   }
 
   async function importAtlasFile(file) {
@@ -508,12 +525,47 @@
       state.nav = 'atlases:all';
       state.shelfAtlas = 'all';
       state.selected = { kind: 'atlas', id: rec.id, rec };
-      showToast(`Imported “${parsed.meta.title}” (${parsed.nodes.length} concepts) into local archive.`);
+      showToast(`Imported “${parsed.meta.title}” (${parsed.nodes.length} concepts).`);
       render();
     } catch (err) {
       showToast(`Import failed: ${err.message}`, true);
     }
   }
+
+  // F3 Header Crossfade Search Overlay Controls
+  const searchOverlay = document.getElementById('ws-search-overlay');
+  const searchInput = document.getElementById('ws-search');
+  function openSearchOverlay() {
+    searchOverlay.classList.add('open');
+    searchOverlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => searchInput.focus(), 35);
+  }
+  function closeSearchOverlay(clearQuery = false) {
+    if (clearQuery) {
+      state.query = '';
+      searchInput.value = '';
+      render();
+    }
+    searchOverlay.classList.remove('open');
+    searchOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('ws-search-open').addEventListener('click', openSearchOverlay);
+  document.getElementById('ws-search-close').addEventListener('click', () => closeSearchOverlay(true));
+  searchInput.addEventListener('input', (e) => {
+    state.query = e.target.value;
+    render();
+  });
+  searchInput.addEventListener('blur', () => {
+    if (!state.query.trim()) closeSearchOverlay(false);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      searchInput.blur();
+      closeSearchOverlay(true);
+    }
+  });
 
   // Navigation & Controls
   document.querySelectorAll('.ws-nav-btn').forEach((btn) => {
@@ -524,8 +576,9 @@
     });
   });
 
-  document.querySelectorAll('[data-theme-set]').forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
+  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
   });
 
   document.querySelectorAll('#ws-kind-seg .seg-btn').forEach((btn) => {
@@ -538,30 +591,16 @@
     });
   });
 
-  const searchInput = document.getElementById('ws-search');
-  searchInput.addEventListener('input', (e) => {
-    state.query = e.target.value;
-    render();
-  });
-  searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.query) {
-      state.query = '';
-      searchInput.value = '';
-      render();
-    }
-  });
-  document.getElementById('ws-search-clr').addEventListener('click', () => {
-    state.query = '';
-    searchInput.value = '';
-    searchInput.focus();
-    render();
-  });
+  window.addEventListener('click', closeOverflowMenus);
 
   window.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
-    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) && !typing) {
       e.preventDefault();
-      searchInput.focus();
+      openSearchOverlay();
+    } else if (e.key === 'Escape') {
+      closeOverflowMenus();
     }
   });
 
@@ -613,12 +652,6 @@
     if (folderBtn) {
       folderBtn.classList.remove('hidden');
       folderBtn.addEventListener('click', () => desk.openArchiveFolder());
-    }
-    const storageLbl = document.getElementById('ws-colophon-storage');
-    if (storageLbl) {
-      desk.getArchiveDir().then((dir) => {
-        if (dir) storageLbl.textContent = `Local folder · ${dir.replace(/^\/Users\/[^/]+/, '~')}`;
-      }).catch(() => {});
     }
     desk.onArchiveChanged(() => {
       syncArchive(true);

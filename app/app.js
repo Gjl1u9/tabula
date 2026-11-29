@@ -2020,8 +2020,8 @@
     }
     if (e.key === '/' && !typing) { e.preventDefault(); openQuickSearch(); return; }
     if (e.key === '?' && !typing) { e.preventDefault(); shortcutsModal.classList.toggle('hidden'); return; }
-    if ((e.altKey && e.key === 'ArrowLeft') || (e.key === '[' && !typing)) { e.preventDefault(); navigateTrail(-1); return; }
-    if ((e.altKey && e.key === 'ArrowRight') || (e.key === ']' && !typing)) { e.preventDefault(); navigateTrail(1); return; }
+    if (e.key === '[' && !typing) { e.preventDefault(); navigateTrail(-1); return; }
+    if (e.key === ']' && !typing) { e.preventDefault(); navigateTrail(1); return; }
     if (e.key.toLowerCase() === 'm' && !typing && state.mode.type === 'concept') { e.preventDefault(); toggleCurrentRead(); return; }
     if (e.key === '0' && !typing) { resetCamera(true); return; }
     if (e.key === 'Escape') {

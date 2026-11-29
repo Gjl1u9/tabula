@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,7 +27,7 @@
   </script>
 
   <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
-    <div class="drop-box">Drop <code>.atlas.json</code> to import into Tabula Library</div>
+    <div class="drop-box">Drop <code>.atlas.json</code> to import into Tabula</div>
   </div>
 
   <div class="ws-app">
@@ -41,7 +41,6 @@
           </svg>
           <span class="ws-brand">Tabula</span>
         </a>
-        <span class="ws-ver">v1.0</span>
       </div>
 
       <nav class="ws-nav" aria-label="Archive views">
@@ -79,31 +78,21 @@
           <span class="ws-cnt" id="cnt-shelf">0</span>
         </button>
 
-        <div id="ws-shelf-tree" class="ws-subnav" aria-label="Reference Shelf by atlas"></div>
+        <div id="ws-shelf-tree" class="ws-subnav hidden" aria-label="Reference Shelf by atlas"></div>
       </nav>
 
+      <!-- Quiet Single-Row Utility Strip -->
       <div class="ws-side-foot">
         <input id="file-import" type="file" accept=".json,application/json" hidden />
-        <div class="ws-foot-row">
-          <button id="btn-import" class="btn-outline ws-import-btn" type="button">
-            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M5 5.8 8 2.8l3 3M2.8 11.2v2h10.4v-2"/></svg>
-            <span>Import .atlas.json</span>
+        <div class="ws-foot-left">
+          <button id="btn-import" class="quiet-btn" type="button" title="Import .atlas.json" aria-label="Import atlas JSON">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M5 5.8 8 2.8l3 3M2.8 11.2v2h10.4v-2"/></svg>
           </button>
-          <button id="btn-open-folder" class="icon-btn hidden" type="button" title="Open Local Atlas Folder">
-            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 4.2h4.2l1.4 1.6h6v6.8H2.2V4.2Z"/></svg>
-          </button>
-        </div>
-
-        <div class="seg ws-theme-seg" role="group" aria-label="Theme">
-          <button type="button" class="seg-btn active" data-theme-set="light">
-            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
-            <span>Light</span>
-          </button>
-          <button type="button" class="seg-btn" data-theme-set="dark">
-            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 9.9A5.2 5.2 0 0 1 6.1 3.2a5.3 5.3 0 1 0 6.7 6.7Z"/></svg>
-            <span>Dark</span>
+          <button id="btn-open-folder" class="quiet-btn hidden" type="button" title="Open Local Atlas Folder" aria-label="Open local atlas folder">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 4.2h4.2l1.4 1.6h6v6.8H2.2V4.2Z"/></svg>
           </button>
         </div>
+        <button id="btn-theme-toggle" class="quiet-btn" type="button" title="Switch to Dark mode" aria-label="Toggle theme"></button>
       </div>
     </aside>
 
@@ -118,12 +107,17 @@
             <button type="button" class="seg-btn" data-kind="paper">Papers</button>
             <button type="button" class="seg-btn" data-kind="article">Articles</button>
           </div>
-          <label id="ws-search-box" class="search-box">
-            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-            <input id="ws-search" type="text" placeholder="Filter atlases…" autocomplete="off" />
-            <span class="search-kbd">/</span>
-            <button type="button" class="search-clr" id="ws-search-clr" aria-label="Clear filter">×</button>
-          </label>
+          <button id="ws-search-open" class="quiet-btn" type="button" title="Filter (/)" aria-label="Filter list">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+          </button>
+        </div>
+
+        <!-- F3 Header Crossfade Search Overlay -->
+        <div id="ws-search-overlay" class="ws-search-overlay" aria-hidden="true">
+          <svg class="ico search-ov-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+          <input id="ws-search" type="text" placeholder="Filter atlases…" autocomplete="off" />
+          <kbd class="kbd-cap">Esc</kbd>
+          <button id="ws-search-close" class="quiet-btn" type="button" title="Close filter" aria-label="Close filter">×</button>
         </div>
       </header>
 
@@ -131,10 +125,6 @@
 
       <div class="ws-list-wrap">
         <div id="ws-list" class="ws-list"></div>
-        <footer class="list-colophon">
-          <span id="ws-colophon-storage">Local-first archive · IndexedDB</span>
-          <span>Drop .atlas.json anywhere to import</span>
-        </footer>
       </div>
     </main>
 
