@@ -18,8 +18,14 @@ class TestChangelogExtractor(unittest.TestCase):
         self.assertIn("Six Math Essentials", r1.stdout)
 
     def test_extracts_unreleased_section(self):
-        res = subprocess.run([sys.executable, str(SCRIPT), "Unreleased"], capture_output=True, text=True, check=True)
-        self.assertIn("Electron desktop shell", res.stdout)
+        # A fixture, not the live CHANGELOG: right after a release its Unreleased section is empty.
+        sys.path.insert(0, str(SCRIPT.parent))
+        from extract_changelog import extract_version
+        text = "# Changelog\n\n## [Unreleased]\n\n### Added\n- Next thing\n\n## [0.2.0] - 2026-11-29\n\n### Added\n- Shipped thing\n"
+        self.assertEqual(extract_version("Unreleased", text), "### Added\n- Next thing")
+        self.assertEqual(extract_version("v0.2.0", text), "### Added\n- Shipped thing")
+        # An empty section yields nothing, so the release job stops instead of publishing blank notes.
+        self.assertFalse(extract_version("Unreleased", "## [Unreleased]\n\n## [0.2.0] - 2026-11-29\n- x\n"))
 
     def test_missing_version_returns_nonzero(self):
         res = subprocess.run([sys.executable, str(SCRIPT), "99.99.99"], capture_output=True, text=True)

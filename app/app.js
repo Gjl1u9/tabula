@@ -1149,9 +1149,9 @@
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
         'pointer-events': 'none',
-        style: 'display:none;',
+        class: 'node-mark', opacity: 0,
       });
-      const pin = el('circle', { r: 2.0, 'pointer-events': 'none', style: 'display:none;' });
+      const pin = el('circle', { class: 'node-mark', r: 2.0, 'pointer-events': 'none', opacity: 0 });
       const label = el('text', { class: 'city-label', y: 22 }, n.title);
       const tag = el('text', { class: 'city-chap', y: 34 }, n.location_tag || '');
 
@@ -1281,18 +1281,14 @@
       core.setAttribute('stroke', dotStroke);
       core.setAttribute('stroke-width', isSelected || isChapPrimary ? '1.8' : '1.4');
 
-      if (isRead && !isChapReferenced) {
-        check.setAttribute('stroke', pal.checkInk);
-        check.style.display = '';
-        pin.style.display = 'none';
-      } else if (isNeutral) {
-        check.style.display = 'none';
-        pin.setAttribute('fill', pal.dotStroke);
-        pin.style.display = '';
-      } else {
-        check.style.display = 'none';
-        pin.style.display = 'none';
-      }
+      // Fade the centre marks with the dot's own colour and size change; an instant display toggle
+      // left a hole that refilled 0.2 s later, which read as a flicker (PITFALLS #19).
+      const showCheck = isRead && !isChapReferenced;
+      const showPin = !showCheck && isNeutral;
+      if (showCheck) check.setAttribute('stroke', pal.checkInk);
+      if (showPin) pin.setAttribute('fill', pal.dotStroke);
+      check.setAttribute('opacity', showCheck ? '1' : '0');
+      pin.setAttribute('opacity', showPin ? '1' : '0');
 
       const baseTag = n.location_tag || '';
       const nextTag = isRead ? `✓ ${baseTag}`.trim() : baseTag;

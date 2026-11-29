@@ -483,6 +483,7 @@ body[data-edition="folio"] .paper-grain-overlay { opacity: 0; }
 .city-node .node-halo {
   transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.city-node .node-mark { transition: opacity 0.22s ease; }
 .city-node.dim { opacity: 0.15; }
 .city-node.lib-referenced { opacity: 0.84; }
 

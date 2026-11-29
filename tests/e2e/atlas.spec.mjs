@@ -67,7 +67,7 @@ test.describe('Tabula v1.0 Reference Viewer E2E', () => {
 
     // Open node WITHOUT excerpt via quick search
     await page.locator('#btn-search').click();
-    await page.locator('#quick-search-input').fill('導航波');
+    await page.locator('#quick-search-input').fill('原始導航波'); // only de-broglie-1927, which has no excerpt
     await page.locator('.qs-item').first().click();
     await expect(page.locator('#ev-quote-wrap')).not.toBeVisible();
     await expect(page.locator('#ev-verified')).not.toBeVisible();
@@ -104,7 +104,7 @@ test.describe('Tabula v1.0 Reference Viewer E2E', () => {
   test('Figure profile collapses Associated Concepts and Connected Figures by default and expands on click', async ({ page }) => {
     await page.goto('/');
     await page.locator('#btn-people').click();
-    await page.locator('#people-grid .p-card', { hasText: 'John Bell' }).click();
+    await page.locator('#people-grid .p-card', { hasText: 'John Stewart Bell' }).click();
 
     await expect(page.locator('#p-events')).not.toBeVisible();
     await expect(page.locator('#p-peers')).not.toBeVisible();

@@ -99,3 +99,8 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Symptom**: *In Search of an Understandable Consensus Algorithm* printed past both edges of the title cartouche.
 - **Root Cause**: Each edition drew the title as one SVG `<text>` at a fixed size in a fixed-width frame; SVG text never wraps or shrinks on its own.
 - **Rule**: Mark cartouche text with `data-fit` and `data-max` (the usable width) and run `fitCartouche` after every edition render: shrink a title to 78% at most, then break it at the space nearest the middle into two `<tspan>` lines, grow the frame and move the group up so its bottom edge stays put. Measure again after `document.fonts.ready`, since widths taken with a fallback font are wrong.
+
+## 19. Direct / Full Toggle Flickered
+- **Symptom**: Switching the lineage depth between Direct and Full made a dozen node dots blink.
+- **Root Cause**: `renderNodes` hid a node's centre dot (and read tick) with an instant `display: none` as the node left the neutral state, while the dot's own colour and radius, and the node's dim opacity, faded over 0.22–0.24 s. The centre emptied at once and refilled a moment later.
+- **Rule**: Marks inside a node fade with `opacity` and a transition matching the dot's (`.node-mark`), never `display` toggles. To find this kind of flash, record attribute mutations during the change and look for `display` or `style` flips next to transitioned properties.
