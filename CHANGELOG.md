@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `validate_atlas.py` reported `VALID` when the source text directory was missing or empty, silently skipping excerpt verification; this is now an error.
 - Hovering a node right after opening an atlas showed no lineage highlight until a node had been opened and closed once: `init()` overwrote the highlight mode with the atlas kind. The desktop smoke test now checks first-load hover.
 - `server.py` now sends `Cache-Control: no-store` for static files, so edited scripts are never served stale during local preview.
+- Camera zoom animations (`0` fit to frame, node fly-to, wheel zoom) dropped frames because every scale change re-laid out all SVG labels. The camera now moves an HTML wrapper (`#camera-layer`) on the compositor: Layout per fit animation fell from 225 ms to 0.2 ms, and keypress-to-first-frame latency from 221 ms to 30 ms. As a side effect, viewport metrics are no longer measured mid-intro, which had offset folio-open framing and wheel-zoom anchoring by about 2%.
 
 ## [0.1.0] - 2026-11-29
 

@@ -64,3 +64,8 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Root Cause**: `server.py` served static files through `SimpleHTTPRequestHandler` with `Last-Modified` and no `Cache-Control`, so the browser reused cached scripts.
 - **Rule**: The preview server sends `Cache-Control: no-store` on every response (`end_headers` override).
 
+## 12. Zoom Animations Re-Laid Out Every SVG Label
+- **Symptom**: `0` (fit to frame), node fly-to, and wheel zoom felt slightly stuck: about 25 ms per frame and 221 ms from keypress to first visible frame (INP), while plain panning stayed smooth.
+- **Root Cause**: The camera was a CSS `transform` on the SVG `<g id="camera-group">`. Chromium sizes SVG `<text>` from the cumulative on-screen scale, so every frame that changed the scale re-ran Layout for the whole SVG subtree (24 Layouts, 225 ms in one fit animation). Hiding the text, or animating translation only, removed the cost, which isolated the cause. `will-change` on an SVG child does not help, because SVG children are not composited.
+- **Rule**: Apply the camera to the HTML wrapper `#camera-layer` around `<svg>` (`setCameraTransform` converts SVG-unit camera state to screen pixels). Add `will-change: transform` only while moving (`.is-moving`, removed 160 ms after the last change) so text re-rasters crisply at rest. Keep `<svg overflow: visible>` so content beyond the root box still paints. Measure the viewport from `#viewport`, never from the transformed `<svg>`. When judging smoothness, record a trace and compare Layout counts per animation: frame-gap timing in a hidden tab is throttled and misleading.
+

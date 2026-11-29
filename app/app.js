@@ -171,7 +171,7 @@
   syncPlatformShortcutLabels();
 
   const svg = document.getElementById('atlas-svg');
-  const cameraGroup = document.getElementById('camera-group');
+  const cameraLayer = document.getElementById('camera-layer');
   const backdropLayer = document.getElementById('backdrop-layer');
   const regionsLayer = document.getElementById('regions-layer');
   const ornamentsLayer = document.getElementById('ornaments-layer');
@@ -272,7 +272,8 @@
   const edgeGeoCache = new Map();
 
   function refreshViewportRect() {
-    cachedRect = svg.getBoundingClientRect();
+    // Measure the untransformed viewport: the SVG's own rect includes the camera transform.
+    cachedRect = viewport.getBoundingClientRect();
   }
 
   function initPaperGrain() {
@@ -341,8 +342,21 @@
     return { x, y, scale };
   }
 
+  // Camera state stays in SVG user units ({x, y, scale} as before). It is applied to the HTML
+  // #camera-layer in screen pixels: with viewBox fit factor k and letterbox offset o, an SVG point
+  // p lands at k * (scale * p + t) + o, which equals scale * (k * p + o) + (k * t + (1 - scale) * o).
+  let cameraSettleTimer = null;
   function setCameraTransform(x, y, scale) {
-    cameraGroup.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+    const m = getViewportMetrics();
+    const ox = (m.rect.width - 2200 * m.k) / 2;
+    const oy = (m.rect.height - 1180 * m.k) / 2;
+    const tx = m.k * x + (1 - scale) * ox;
+    const ty = m.k * y + (1 - scale) * oy;
+    // Promote the layer only while moving; dropping it at rest re-rasters text crisply at the final scale.
+    cameraLayer.classList.add('is-moving');
+    clearTimeout(cameraSettleTimer);
+    cameraSettleTimer = setTimeout(() => cameraLayer.classList.remove('is-moving'), 160);
+    cameraLayer.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
   }
 
   function applyCamera() {
