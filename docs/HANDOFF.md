@@ -90,6 +90,7 @@ python3 server.py --port 8768
 # Electron desktop app
 npm run desktop        # Interactive desktop launch (watches ~/Documents/Tabula/atlases)
 npm run desktop:smoke  # Headless-safe automated Electron smoke check
+TABULA_SMOKE_ATLAS=<id> TABULA_SMOKE_SHOT_DIR=<dir> npm run desktop:smoke  # Open a given atlas (example or archive folder) and save screenshots
 npm run desktop:pack   # Unpacked macOS .app verification in dist/
 npm run desktop:dist   # Full installer build for current OS
 

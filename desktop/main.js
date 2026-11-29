@@ -322,6 +322,8 @@ function buildAppMenu() {
 }
 
 const IS_SMOKE = process.argv.includes('--smoke-test');
+// Atlas opened in the viewer step of the smoke test; any id from the examples or the archive folder.
+const SMOKE_ATLAS = process.env.TABULA_SMOKE_ATLAS || 'six-math-essentials';
 
 function createWindow() {
   const isMac = process.platform === 'darwin';
@@ -426,16 +428,22 @@ async function runSmokeTest() {
     fs.writeFileSync(path.join(shotDir, 'desktop-library.png'), img1.toPNG());
   }
 
-  await loadAndWait('tabula://app/?atlas=six-math-essentials');
+  await loadAndWait(`tabula://app/?atlas=${encodeURIComponent(SMOKE_ATLAS)}`);
 
-  const viewerInfo = await mainWindow.webContents.executeJavaScript(`(() => ({
-    title: document.getElementById('atlas-title').textContent,
-    nodes: document.querySelectorAll('.city-node').length,
-    regions: document.querySelectorAll('.realm-group').length,
-    edges: document.querySelectorAll('.route-line').length,
-    macClass: document.documentElement.classList.contains('is-desktop-mac'),
-    ready: document.getElementById('viewport').classList.contains('is-ready'),
-  }))()`);
+  const viewerInfo = await mainWindow.webContents.executeJavaScript(`(async () => {
+    const res = await fetch('/api/atlas?id=' + encodeURIComponent(${JSON.stringify(SMOKE_ATLAS)}));
+    const data = res.ok ? await res.json() : null;
+    return {
+      atlas: ${JSON.stringify(SMOKE_ATLAS)},
+      title: document.getElementById('atlas-title').textContent,
+      nodes: document.querySelectorAll('.city-node').length,
+      regions: document.querySelectorAll('.realm-group').length,
+      edges: document.querySelectorAll('.route-line').length,
+      expected: data && { title: data.meta.title, nodes: data.nodes.length, regions: data.regions.length, edges: data.edges.length },
+      macClass: document.documentElement.classList.contains('is-desktop-mac'),
+      ready: document.getElementById('viewport').classList.contains('is-ready'),
+    };
+  })()`);
 
   if (shotDir) {
     await new Promise((r) => setTimeout(r, 200));
@@ -455,8 +463,11 @@ async function runSmokeTest() {
     libInfo.hasOverflowMenu &&
     libInfo.savedFound &&
     libInfo.deletedClean &&
-    viewerInfo.nodes === 30 &&
-    viewerInfo.regions === 6 &&
+    Boolean(viewerInfo.expected) &&
+    viewerInfo.title === viewerInfo.expected.title &&
+    viewerInfo.nodes === viewerInfo.expected.nodes &&
+    viewerInfo.regions === viewerInfo.expected.regions &&
+    viewerInfo.edges === viewerInfo.expected.edges &&
     viewerInfo.ready;
 
   console.log(JSON.stringify({ ok, libInfo, viewerInfo, errors }, null, 2));
