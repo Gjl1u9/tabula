@@ -8,14 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Tabula Atlas Skill (`skills/tabula-atlas/`)**: Agent-agnostic Skill that generates validated atlases straight into the desktop archive folder. It covers source mode (EPUB/PDF extraction, full reading, verbatim excerpt verification) and domain mode (drafting plus a mandatory second-layer fact-check). It bundles `extract_source.py` (standard-library EPUB extractor with TOC-aware section titles and footnote-marker cleanup, plus `pypdf` / `pdftotext` PDF support), `layout_atlas.py` (deterministic coordinates that clear the compass rose and cartouche), and standalone copies of the validator and schema.
 - Electron desktop shell (`desktop/main.js`, `desktop/preload.js`) serving Tabula over the privileged `tabula://app/` protocol with macOS inset titlebar alignment and external link delegation to the system browser.
 - Local-folder archive (`~/Documents/Tabula/atlases/`) with live `fs.watch` auto-reload, Finder folder shortcut, and direct `.atlas.json` file persistence in desktop mode.
 - Zero-dependency `scripts/extract_changelog.py` helper and cross-platform `.github/workflows/release.yml` CD pipeline building macOS (`.dmg`/`.zip`), Windows (`.exe` NSIS/portable), and Linux (`.AppImage`/`.deb`) packages from `v*.*.*` tags, paired with custom cartographic app icons (`build/icon.icns`, `build/icon.ico`, `build/icon.png`) and automatic `⌘` / `Ctrl+` shortcut labels.
 
 ### Changed
+- **Stricter Validator (`scripts/validate_atlas.py`)**: Now enforces `atlas.schema.json` (required and unknown keys, types, enums), canvas layout (bounds, compass and cartouche clearance, minimum node spacing), edge hygiene (no isolated nodes, self-loops, or duplicate edges), and `Primary` chapter coverage in source mode. It also reports how many verified excerpts were matched.
 - **Quiet Library Chrome**: Removed technical metadata (`v1.0`, local path / IndexedDB colophon), consolidated sidebar utilities into a single quiet bottom icon strip (`Import`, desktop `Open Folder`, and a single `☀ / ☾` theme toggle), moved inspector `Export JSON` / `Export CSV` / `Delete` into a header `⋯` overflow menu, and increased macOS `hiddenInset` traffic-light clearance (`94–96px`).
 - **Collapsible Header-Crossfade Filter (`F3`)**: Replaced the static Library search box with a quiet `🔍` icon that smoothly crossfades the topbar into a full-width filter bar on click or `/` press.
 - **Keyboard Shortcuts (`K1`) & Navigation**: Upgraded keycaps to tactile engraved `Inter` chips, separated pointer gestures into borderless italic labels, added 2D spatial arrow-key (`↑ ↓ ← →`) concept navigation and `⌘L` return-to-Library shortcut in Atlas, added a Library `?` shortcuts modal with `↑ ↓` / `Enter` / `[ ]` navigation, removed redundant `Esc` chip from the F3 filter bar, and standardized all system UI chrome and empty states to English.
+
+### Fixed
+- `validate_atlas.py` reported `VALID` when the source text directory was missing or empty, silently skipping excerpt verification; this is now an error.
 
 ## [0.1.0] - 2026-11-29
 

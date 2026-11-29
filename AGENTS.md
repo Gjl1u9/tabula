@@ -47,8 +47,9 @@ Read only the document relevant to the current task before making edits:
 | Pure graph traversal, state resolver, and region geometry | `app/graph.js` |
 | UI rendering, camera, and DOM event wiring | `app/app.js`, `app/styles.css`, `app/index.html` |
 | Electron desktop shell, `tabula://` protocol, and local folder watcher | `desktop/main.js`, `desktop/preload.js` |
+| Atlas generation Skill (source extraction, layout, verification, domain fact-check) | `skills/tabula-atlas/SKILL.md` |
 
-*Future Skills*: When source ingestion (`epub` / `pdf` parsing + excerpt verification) or domain-exploration 2-layer verification skills are added under `skills/`, register them in this router rather than expanding `AGENTS.md`.
+*Skills*: Register new skills under `skills/` in this router rather than expanding `AGENTS.md`. `skills/tabula-atlas/scripts/validate_atlas.py` and `skills/tabula-atlas/schema/atlas.schema.json` are byte-identical copies of `scripts/validate_atlas.py` and `schema/atlas.schema.json` so the skill installs standalone: edit the repo files, then copy them over (`tests/test_skill.py` enforces this).
 
 ---
 

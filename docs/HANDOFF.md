@@ -51,7 +51,9 @@ Tabula is a local-first visual reading atlas for structured guided orientation a
 
 ## 3. Recommended Next Work (In Priority Order)
 
-### Priority 1 — Build & Verify Official Skill / Plugin (`skills/tabula-atlas/`)
+### Priority 1 — Build & Verify Official Skill / Plugin (`skills/tabula-atlas/`) — Done (2026-11-29)
+> Built and verified end to end: the extractor reproduces 30/30 and 22/22 verified excerpts for the two source examples, and a new *Gödel's Proof* atlas (33 nodes, 33/33 verified excerpts) was generated into `~/Documents/Tabula/atlases/` and loaded by the desktop app. The PDF path has not been run here (no `pypdf` / `pdftotext` installed), and domain mode has not had a live end-to-end run. The plan below is kept for reference.
+
 Package our proven generation methodology into a reusable, agent-agnostic Skill so any Claude Code / Codex / Antigravity user can generate verified atlases directly into Tabula:
 - `skills/tabula-atlas/SKILL.md`:
   - **Mode A (`source` — Books / Papers)**: Extract text via bundled script → parallel chapter reading → author Spec v1.0 JSON (2..6 regions, non-overlapping coords avoiding bottom-left compass rose `cx=252,cy=735` & cartouche `x=64..444,y=886..1056`) → verify 100% verbatim quotes with `scripts/validate_atlas.py <out> <extracted_txt_dir>` → save directly to `~/Documents/Tabula/atlases/<id>.atlas.json`.

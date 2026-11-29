@@ -23,8 +23,10 @@ tabula/
 │   └── PITFALLS.md              # Known architectural & performance traps
 ├── schema/
 │   └── atlas.schema.json        # Canonical JSON Schema (Draft 2020-12)
+├── skills/
+│   └── tabula-atlas/            # Agent Skill: generate verified atlases into the desktop archive
 ├── scripts/
-│   ├── validate_atlas.py        # Schema, referential integrity & excerpt validator
+│   ├── validate_atlas.py        # Schema, referential integrity, layout & excerpt validator
 │   ├── migrate_example.py       # Converter from markdown prototype to canonical JSON
 │   └── run_unit_tests.sh        # Fast zero-dependency unit & schema test runner
 ├── app/                         # Zero-dependency Spec-v1 reference viewer
@@ -64,6 +66,17 @@ python3 server.py
 # Source Example:    http://localhost:8768/
 # Domain Example:    http://localhost:8768/?atlas=economics
 ```
+
+### Generate an Atlas with the Skill
+
+`skills/tabula-atlas/` is a self-contained Agent Skill that runs inside your own agent CLI. It extracts an EPUB or PDF, builds the atlas, lays out the map, verifies every excerpt verbatim against the extracted text, and saves the result to `~/Documents/Tabula/atlases/<id>.atlas.json`, where the desktop app loads it automatically. Domain atlases go through a separate fact-check pass before saving.
+
+```bash
+# Claude Code: link the skill into your personal skills folder
+ln -s "$(pwd)/skills/tabula-atlas" ~/.claude/skills/tabula-atlas
+```
+
+Then ask the agent, for example: *Make a Tabula atlas of ~/Books/godels-proof.epub*. Agents without skill support can be pointed at `skills/tabula-atlas/SKILL.md` directly. The scripts need Python 3.9+ and only the standard library; PDF input also needs `pypdf` or `pdftotext`.
 
 ### On-Demand Browser E2E Tests (Manual / Future CI)
 

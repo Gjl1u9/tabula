@@ -48,3 +48,9 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Symptom**: Routing consumer CLI OAuth tokens (e.g., Gemini CLI / Code Assist or Claude Pro/Max OAuth) through third-party apps triggers automated `403 ToS` account restrictions and violates vendor consumer terms.
 - **Root Cause**: Consumer subscription OAuth tokens are restricted to official first-party clients; developer/third-party apps must use billed developer API keys.
 - **Rule**: Built-in `Make Atlas` must authenticate strictly via standard **BYOK API Keys** (or local Ollama). Never harvest, proxy, or implement consumer OAuth logins; serve subscription users via standalone Skills executed inside official CLIs.
+
+## 9. Silent Pass When Excerpt Verification Has No Corpus
+- **Symptom**: `validate_atlas.py atlas.json <wrong-path>` printed `VALID` even though no excerpt had been checked.
+- **Root Cause**: Verification ran only `if source_dir.exists()`, so a mistyped or empty directory skipped the check without any message.
+- **Rule**: A requested verification that cannot run is an error, never a skip. The validator now fails on a missing or empty corpus directory and prints the count of verified excerpts it matched, so the generation Skill can check that count equals the excerpts it marked `verified`.
+
