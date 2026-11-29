@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://tabula-atlas.pages.dev">Website &amp; Downloads</a> ·
   <a href="#get-started">Get Started</a> ·
   <a href="#generate-an-atlas">Agent Skill</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
