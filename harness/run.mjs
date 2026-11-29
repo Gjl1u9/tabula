@@ -5,7 +5,7 @@
 // Domain atlases (lib/domain.mjs): draft -> write -> fact-check (databases + web search) -> revise.
 // Usage:
 //   node harness/run.mjs --source <book.epub> --id <atlas-id> [--label exp1] [--mock]
-//   node harness/run.mjs --domain "Behavioral economics" [--focus "..."] [--years 1950-2020] --id <atlas-id> [...]
+//   node harness/run.mjs --domain "Behavioral economics" [--focus "..."] [--axis auto|history|concepts] [--years 1950-2020] --id <atlas-id> [...]
 //        [--readings no] [--reading-kinds book,article] [--reading-years 1990-2025]
 //        [--model claude-opus-5-5 | gpt-6.1-terra] [--read-model M] [--design-model M] [--write-model M]
 //        [--effort medium] [--max-sections N] [--no-cache] [--no-portraits] [--max-cost 1.00] [--install]
@@ -28,6 +28,7 @@ function parseArgs(argv) {
     if (k === '--source') a.source = v();
     else if (k === '--domain') a.domain = v();
     else if (k === '--focus') a.focus = v();
+    else if (k === '--axis') a.axis = v();
     else if (k === '--readings') a.readings = v();
     else if (k === '--reading-kinds') a.readingKinds = v().split(',');
     else if (k === '--reading-years') a.readingYears = v().split(/[-–]/).map(Number);
@@ -85,7 +86,7 @@ async function main() {
     },
   };
   const { atlas, valid, validateOut, metrics } = args.domain
-    ? await makeDomainAtlas({ ...common, prefs: { ...prefs, ...(args.readings ? { readings: args.readings } : {}), ...(args.readingKinds ? { reading_kinds: args.readingKinds } : {}) }, scope: { field: args.domain, focus: args.focus, years: args.years, reading_years: args.readingYears || null }, models: { draft: args.designModel, write: args.writeModel, check: args.readModel } })
+    ? await makeDomainAtlas({ ...common, prefs: { ...prefs, ...(args.readings ? { readings: args.readings } : {}), ...(args.readingKinds ? { reading_kinds: args.readingKinds } : {}) }, scope: { field: args.domain, focus: args.focus, axis: args.axis || 'auto', years: args.years, reading_years: args.readingYears || null }, models: { draft: args.designModel, write: args.writeModel, check: args.readModel } })
     : await makeAtlas({ ...common, source: args.source, maxSections: args.maxSections, models: { read: args.readModel, design: args.designModel, write: args.writeModel } });
   if (args.domain) {
     const fc = metrics.factcheck;

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Product page in the repository**: `site/index.html`, deployed to Cloudflare Pages; download buttons follow the latest GitHub release.
+
+### Changed
+- **New app icon**: drawn on the macOS icon grid (rounded square with its margin, so it matches other Dock icons in size) with a shaded compass star.
+- **Field page asks for the map's shape**: Angle is now Focus (what to emphasize), and a Map choice (Auto, Timeline, Concepts) replaces typing "without history"; Years appear only for a timeline. On the review sheet, Published is now Reading years, so the two year settings no longer look alike. The harness takes `--axis auto|history|concepts`.
+
 ## [0.2.1] - 2026-11-30
 
 ### Fixed

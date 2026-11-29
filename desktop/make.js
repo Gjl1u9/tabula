@@ -270,7 +270,8 @@ function startJob(opts, getArchiveDir) {
     const years = Array.isArray(opts.scope.years) && opts.scope.years.length === 2 && opts.scope.years.every(Number.isInteger) && opts.scope.years[0] < opts.scope.years[1] ? opts.scope.years : null;
     const ry = opts.scope.reading_years;
     const readingYears = Array.isArray(ry) && ry.length === 2 && ry.every(Number.isInteger) && ry[0] <= ry[1] ? ry : null;
-    scope = { field, focus: String(opts.scope.focus || '').trim().slice(0, 300), years, reading_years: readingYears };
+    const axis = ['history', 'concepts'].includes(opts.scope.axis) ? opts.scope.axis : 'auto';
+    scope = { field, focus: String(opts.scope.focus || '').trim().slice(0, 300), axis, years: axis === 'concepts' ? null : years, reading_years: readingYears };
   }
   const job = {
     id: `job-${Date.now().toString(36)}`, kind: domain ? 'domain' : 'source', scope,

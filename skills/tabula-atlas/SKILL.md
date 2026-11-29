@@ -23,7 +23,7 @@ Settle the mode, then the preferences, before reading anything.
 | The user gave | Mode | Next |
 | :--- | :--- | :--- |
 | An EPUB or PDF file | source | No domain questions |
-| A field or topic, no file | domain | Ask the scope: field, angle, span of years, and the years of the readings to recommend (any, or a range) |
+| A field or topic, no file | domain | Ask the scope: field, focus (what to emphasize), map shape (timeline, concepts, or your choice), the span of years for a timeline, and the years of the readings to recommend (any, or a range) |
 | A specific book or paper, no file | none yet | Source mode needs the text for verbatim verification: ask for the file, or offer a domain atlas of the book's field |
 | A file and a wish to map the wider field | unclear | Ask which mode |
 

@@ -3,6 +3,8 @@
   "version": "0.2.1",
   "private": true,
   "author": "Tabula Contributors <tabula@users.noreply.github.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/Gjl1u9/tabula",
   "main": "desktop/main.js",
   "description": "Local-first visual reading atlas for structured guided exploration of books, papers, and domains.",
   "scripts": {

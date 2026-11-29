@@ -4,12 +4,12 @@ The map is drafted from knowledge, so a second, independent fact-check pass is p
 
 ## 1. Scope
 
-Use the field, angle (for example "core theories and their lineage"), and span of years settled in onboarding.
+Use the field, focus (for example "core theories and their lineage"), map shape, and span of years settled in onboarding.
 
-Choose the map's axis:
+The map's axis follows the shape the user chose; when they left it to you, choose:
 
 - **History** (a timeline): how the field developed. Use it when a span of years is given, or when the field is best understood through its development (a science, a school of thought, a technology).
-- **Concepts** (no timeline): how the field's ideas depend on one another, from foundations to advanced topics. Use it when the user asks to leave history out, or when the field is a body of knowledge learned by prerequisites (the branches of mathematics, a programming discipline). Leave out `timeline` and every node's `year`; set `location_tag` to the region's short label, and `meta.author` to `Domain Exploration`. The layout places each node by the longest chain of prerequisites leading to it.
+- **Concepts** (no timeline): how the field's ideas depend on one another, from foundations to advanced topics. Use it when the user leaves history out, or when the field is a body of knowledge learned by prerequisites (the branches of mathematics, a programming discipline). Leave out `timeline` and every node's `year`; set `location_tag` to the region's short label, and `meta.author` to `Domain Exploration`. The layout places each node by the longest chain of prerequisites leading to it.
 
 ## 2. Draft
 

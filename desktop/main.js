@@ -552,6 +552,15 @@ async function runMakeSmoke() {
   steps.domainSource = await waitFor(`!!document.querySelector('[data-seg="kind"][data-val="field"]')`);
   await js(`document.querySelector('[data-seg="kind"][data-val="field"]').click()`);
   await js(`(() => { const el = document.querySelector('#mk-topic'); el.value = 'Behavioral economics'; el.dispatchEvent(new Event('input')); })()`);
+  // Years belong to a timeline only: hidden for Auto and Concepts, shown for Timeline.
+  steps.yearsOnlyForTimeline = await js(`(() => {
+    const pick = (v) => document.querySelector('[data-seg="axis"][data-val="' + v + '"]').click();
+    const hiddenAuto = !document.querySelector('#mk-from');
+    pick('history'); const shownTimeline = Boolean(document.querySelector('#mk-from'));
+    pick('concepts'); const hiddenConcepts = !document.querySelector('#mk-from');
+    pick('history');
+    return hiddenAuto && shownTimeline && hiddenConcepts && document.querySelector('#mk-topic').value === 'Behavioral economics';
+  })()`);
   await shot('make-7-field');
   await js(`document.querySelector('#mk-next').click()`);
   steps.domainReview = await waitFor(`!!document.querySelector('.mk-steps') && !!document.querySelector('#mk-est .mk-group')`);

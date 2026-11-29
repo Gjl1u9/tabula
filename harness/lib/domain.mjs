@@ -60,8 +60,10 @@ export function draftPrompt({ scope, prefs, rules, domainRules }) {
     'Draft from established scholarship only: every year, attribution and reading must be one you are confident a fact-checker will confirm. A separate pass checks everything against authoritative sources and removes what it cannot confirm.\n\n' +
     `<format_reference>\n${rules}\n</format_reference>\n\n<domain_rules>\n${domainRules}\n</domain_rules>`;
   const span = scope.years ? `${scope.years[0]}–${scope.years[1]}` : 'not given';
+  const shape = scope.axis === 'history' ? 'The reader chose a timeline: axis must be `history`.\n'
+    : scope.axis === 'concepts' ? 'The reader chose a map of concepts: axis must be `concepts`, with no eras and no node years.\n' : '';
   const user =
-    `Field: ${scope.field}\nAngle: ${scope.focus || 'its core ideas and how they lead to one another'}\nSpan of years: ${span}\n${prefsText(prefs)}\n\n` +
+    `Field: ${scope.field}\nFocus: ${scope.focus || 'its core ideas and how they lead to one another'}\nSpan of years: ${span}\n${shape}${prefsText(prefs)}\n\n` +
     'Draft the atlas structure, without node prose:\n' +
     '- meta: title (the field, in the content language), subtitle (the angle, in the content language), axis, span_label.\n' +
     '  axis `history` maps how the field developed over time: choose it when a span of years is given, or when the field is best understood through its development (a science, a school of thought, a technology). ' +
@@ -275,7 +277,9 @@ export function prerequisiteDepth(nodes, edges) {
 export function assembleDomain({ id, prefs, draft, written, bios, repairs, scope = null }) {
   const bump = (k, n = 1) => { repairs[k] = (repairs[k] || 0) + n; };
   // `concepts`: no timeline; landmarks are ordered by prerequisites and tagged with their region.
-  const history = draft.meta.axis !== 'concepts' && draft.eras.length >= 2;
+  // The reader's choice wins over the draft's; a timeline needs at least two eras to draw.
+  const axis = scope?.axis === 'history' || scope?.axis === 'concepts' ? scope.axis : draft.meta.axis;
+  const history = axis !== 'concepts' && draft.eras.length >= 2;
   const eras = [...(history ? draft.eras : [])].sort((a, b) => a.start_year - b.start_year)
     .map((e, i) => ({ id: e.id || `era-${i + 1}`, label: e.label, start_year: e.start_year, end_year: e.end_year }));
   for (let i = 1; i < eras.length; i++) if (eras[i].start_year < eras[i - 1].end_year) { eras[i].start_year = eras[i - 1].end_year; bump('era_overlap_fixed'); }

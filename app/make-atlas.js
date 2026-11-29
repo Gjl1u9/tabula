@@ -261,7 +261,7 @@
     <div class="mk-row"><span class="mk-row-k">Readings<small>Canonical works linked to the landmarks</small></span>${segHtml('readings', [['yes', 'Recommend'], ['no', 'None']], st.readings)}</div>
     <div class="mk-row ${st.readings === 'no' ? 'hidden' : ''}" data-reading-row><span class="mk-row-k">Kinds</span>
       <span class="mk-seg is-multi" role="group" aria-label="Reading kinds">${READING_KINDS.map(([k, label]) => `<button type="button" class="${st.reading_kinds.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${st.reading_kinds.includes(k)}">${label}</button>`).join('')}</span></div>
-    ${years ? `<div class="mk-row ${st.readings === 'no' ? 'hidden' : ''}" data-reading-row><span class="mk-row-k">Published<small id="mk-ry-why">Optional; any year when empty</small></span>
+    ${years ? `<div class="mk-row ${st.readings === 'no' ? 'hidden' : ''}" data-reading-row><span class="mk-row-k">Reading years<small id="mk-ry-why">Only readings published in these years</small></span>
       <span style="display:flex;align-items:center;gap:6px"><span class="mk-field-group" style="width:72px"><input id="mk-ry-from" type="text" inputmode="numeric" maxlength="5" placeholder="1990" aria-label="Readings published from"></span><span class="mk-muted">to</span><span class="mk-field-group" style="width:72px"><input id="mk-ry-to" type="text" inputmode="numeric" maxlength="5" placeholder="2025" aria-label="Readings published until"></span></span></div>` : ''}`;
   /** Wire the readings rows; `onChange(patch)` gets { readings } or { reading_kinds } or { reading_years }. */
   function wireReadingChoices(root, st, onChange) {
@@ -281,7 +281,7 @@
         const b = to.value.trim();
         const bad = (a || b) && !(yearOk(a) && yearOk(b) && Number(a) <= Number(b));
         const why = root.querySelector('#mk-ry-why');
-        why.textContent = bad ? 'Two years, the first not later' : 'Optional; any year when empty';
+        why.textContent = bad ? 'Two years, the first not later' : 'Only readings published in these years';
         why.classList.toggle('is-alert', Boolean(bad));
         onChange({ reading_years: bad ? 'bad' : a || b ? [Number(a), Number(b)] : null });
       };
@@ -536,13 +536,14 @@
     const field = st.field.trim();
     const from = st.from.trim();
     const to = st.to.trim();
-    const years = from || to ? (yearOk(from) && yearOk(to) && Number(from) < Number(to) ? [Number(from), Number(to)] : 'bad') : null;
-    return { field, focus: st.focus.trim(), years };
+    const timeline = st.axis === 'history';
+    const years = timeline && (from || to) ? (yearOk(from) && yearOk(to) && Number(from) < Number(to) ? [Number(from), Number(to)] : 'bad') : null;
+    return { field, focus: st.focus.trim(), axis: st.axis, years };
   }
 
   function openSource(presetPath, presetScope) {
-    const st = { kind: presetScope ? 'field' : 'file', busy: false, info: null, error: '', field: '', focus: '', from: '', to: '' };
-    if (presetScope) Object.assign(st, { field: presetScope.field, focus: presetScope.focus || '', from: presetScope.years ? String(presetScope.years[0]) : '', to: presetScope.years ? String(presetScope.years[1]) : '' });
+    const st = { kind: presetScope ? 'field' : 'file', busy: false, info: null, error: '', field: '', focus: '', axis: 'auto', from: '', to: '' };
+    if (presetScope) Object.assign(st, { field: presetScope.field, focus: presetScope.focus || '', axis: presetScope.axis || 'auto', from: presetScope.years ? String(presetScope.years[0]) : '', to: presetScope.years ? String(presetScope.years[1]) : '' });
     const s = openSheet({ title: 'Make Atlas', left: { text: '1 of 2' } });
 
     async function load(p) {
@@ -593,11 +594,12 @@
             <div class="mk-field-group"><input id="mk-topic" type="text" maxlength="200" placeholder="Behavioral economics" value="${esc(st.field)}" autocomplete="off"></div>
           </div>
           <div class="mk-group">
-            <div class="mk-row"><label class="mk-row-k" for="mk-focus">Angle<small>Optional</small></label><span class="mk-field-group" style="width:60%"><input id="mk-focus" type="text" maxlength="300" placeholder="Core theories and how they lead to one another" value="${esc(st.focus)}" autocomplete="off"></span></div>
-            <div class="mk-row"><span class="mk-row-k">Years<small id="mk-years-why">Optional; sets a timeline</small></span>
-              <span style="display:flex;align-items:center;gap:6px"><span class="mk-field-group" style="width:76px"><input id="mk-from" type="text" inputmode="numeric" maxlength="5" placeholder="1950" aria-label="From year" value="${esc(st.from)}"></span><span class="mk-muted">to</span><span class="mk-field-group" style="width:76px"><input id="mk-to" type="text" inputmode="numeric" maxlength="5" placeholder="2020" aria-label="To year" value="${esc(st.to)}"></span></span></div>
+            <div class="mk-row"><label class="mk-row-k" for="mk-focus">Focus<small>Optional; what to emphasize</small></label><span class="mk-field-group" style="width:60%"><input id="mk-focus" type="text" maxlength="300" placeholder="Core theories, policy applications…" value="${esc(st.focus)}" autocomplete="off"></span></div>
+            <div class="mk-row"><span class="mk-row-k">Map<small>${{ auto: 'The model chooses', history: 'Landmarks placed by year', concepts: 'From foundations to advanced, no dates' }[st.axis]}</small></span>${segHtml('axis', [['auto', 'Auto'], ['history', 'Timeline'], ['concepts', 'Concepts']], st.axis)}</div>
+            ${st.axis === 'history' ? `<div class="mk-row"><span class="mk-row-k">Years<small id="mk-years-why">Optional; the span the timeline covers</small></span>
+              <span style="display:flex;align-items:center;gap:6px"><span class="mk-field-group" style="width:76px"><input id="mk-from" type="text" inputmode="numeric" maxlength="5" placeholder="1950" aria-label="Timeline from year" value="${esc(st.from)}"></span><span class="mk-muted">to</span><span class="mk-field-group" style="width:76px"><input id="mk-to" type="text" inputmode="numeric" maxlength="5" placeholder="2020" aria-label="Timeline to year" value="${esc(st.to)}"></span></span></div>` : ''}
           </div>
-          <p class="mk-note">The map follows the field’s history, or, for a body of knowledge such as the branches of mathematics, how its ideas build on one another; say “without history” in the angle to ask for the second. The model drafts it from what it knows. A second pass then checks every landmark, reading and person against authoritative sources (library and journal databases, and the provider’s web search) and removes what it cannot confirm.</p>` : ''}`;
+          <p class="mk-note">The model drafts the map from what it knows. A second pass then checks every landmark, reading and person against authoritative sources (library and journal databases, and the provider’s web search) and removes what it cannot confirm.</p>` : ''}`;
       s.foot.innerHTML = `<button type="button" class="mk-btn quiet" id="mk-cancel">Cancel</button><button type="button" class="mk-btn primary" id="mk-next" disabled>Review</button>`;
       const next = s.foot.querySelector('#mk-next');
       const sync = () => {
@@ -605,7 +607,7 @@
         const sc = scopeOf(st);
         next.disabled = !sc.field || sc.years === 'bad';
         const why = s.body.querySelector('#mk-years-why');
-        if (why) { why.textContent = sc.years === 'bad' ? 'Two years, the first earlier' : 'Optional; sets a timeline'; why.classList.toggle('is-alert', sc.years === 'bad'); }
+        if (why) { why.textContent = sc.years === 'bad' ? 'Two years, the first earlier' : 'Optional; the span the timeline covers'; why.classList.toggle('is-alert', sc.years === 'bad'); }
       };
       for (const [sel, k] of [['#mk-topic', 'field'], ['#mk-focus', 'focus'], ['#mk-from', 'from'], ['#mk-to', 'to']]) {
         const el = s.body.querySelector(sel);
@@ -616,7 +618,7 @@
       sync();
       if (st.kind === 'field') s.body.querySelector('#mk-topic').focus();
 
-      wireSegs(s.body, (_n, v) => { st.kind = v; paint(); });
+      wireSegs(s.body, (name, v) => { st[name] = v; paint(); }); // kind (book or field) and axis (map shape)
       const choose = s.body.querySelector('#mk-choose');
       if (choose) choose.addEventListener('click', async () => load(await desk.chooseSource()));
       const replace = s.body.querySelector('#mk-replace');
@@ -778,7 +780,8 @@
       s.foot.querySelector('#mk-start').disabled = !st.model || st.reading_years === 'bad';
     }
 
-    const years = scope.years ? `${scope.years[0]}–${scope.years[1]}` : 'Timeline or map of concepts, chosen by the model';
+    const years = scope.axis === 'concepts' ? 'Map of concepts' : scope.axis === 'history'
+      ? (scope.years ? `Timeline, ${scope.years[0]}–${scope.years[1]}` : 'Timeline') : 'Timeline or map of concepts, chosen by the model';
     s.body.innerHTML = `
       <div class="mk-col">
         <div>

@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tabula — Visual Reading Atlas</title>
+  <meta name="description" content="A local-first visual reading atlas for books, papers, and knowledge domains. Pair your AI agent skill with an offline desktop reader." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2317191f'/%3E%3Cpath d='M12 3.2L20.8 12L12 20.8L3.2 12Z' fill='none' stroke='%23d96d5b' stroke-width='1.4'/%3E%3Cpath d='M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z' fill='%23ece6d8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #fafaf7;
+      --bg-glass: rgba(250, 250, 247, 0.86);
+      --bg-subtle: #f3f1eb;
+      --bg-hover: rgba(28, 25, 21, 0.042);
+      --fg: #1b1916;
+      --fg-mid: #4e4a43;
+      --fg-muted: #78736a;
+      --fg-faint: #9c968b;
+      --line: rgba(28, 25, 21, 0.11);
+      --line-strong: rgba(28, 25, 21, 0.24);
+      --accent: #9e2a2b;
+      --accent-soft: rgba(158, 42, 43, 0.085);
+      --prussian: #225870;
+      --brass: #a87724;
+      --read: #2a5d4f;
+      --stage-shadow: 0 22px 60px rgba(28, 24, 18, 0.085), 0 2px 10px rgba(28, 24, 18, 0.04);
+      --dot-base: 28, 25, 21;
+      --dot-accent: 158, 42, 43;
+      --dot-secondary: 34, 88, 112;
+      --font-display: "Cinzel", Georgia, serif;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-code: "SF Mono", ui-monospace, Menlo, monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #131518;
+      --bg-glass: rgba(19, 21, 24, 0.86);
+      --bg-subtle: #181a1f;
+      --bg-hover: rgba(236, 230, 216, 0.055);
+      --fg: #ece6d8;
+      --fg-mid: #bcb4a3;
+      --fg-muted: #8a8375;
+      --fg-faint: #635e54;
+      --line: rgba(236, 230, 216, 0.1);
+      --line-strong: rgba(236, 230, 216, 0.23);
+      --accent: #d96d5b;
+      --accent-soft: rgba(217, 109, 91, 0.14);
+      --prussian: #7da9c9;
+      --brass: #d4b06a;
+      --read: #72b899;
+      --stage-shadow: 0 26px 70px rgba(0, 0, 0, 0.48), 0 2px 12px rgba(0, 0, 0, 0.28);
+      --dot-base: 236, 230, 216;
+      --dot-accent: 217, 109, 91;
+      --dot-secondary: 125, 169, 201;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+
+    /* ============================================================
+       FULL-PAGE CALM STIPPLE RIPPLE CANVAS (Locked)
+       ============================================================ */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       MASTHEAD (Sticky Translucent Archival Bar)
+       ============================================================ */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-glass);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1.7px;
+      color: var(--fg);
+    }
+    .brand svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 12.5px;
+      color: var(--fg-mid);
+    }
+    .nav a {
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.16s ease;
+    }
+    .nav a:hover { color: var(--fg); }
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
+    .nav a:hover::after { transform: scaleX(1); }
+
+    .theme-btn {
+      width: 26px;
+      height: 26px;
+      margin-left: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fg-muted);
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+    .theme-btn:hover { color: var(--fg); background: var(--bg-hover); }
+    .theme-btn svg { width: 14px; height: 14px; }
+
+    /* ============================================================
+       HERO HEADER + AUTO-PLAYING INTERACTIVE DEMO STAGE
+       ============================================================ */
+    .hero-wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 44px 36px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-copy {
+      text-align: center;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      letter-spacing: 2.3px;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      margin-bottom: 14px;
+    }
+    .kicker::before,
+    .kicker::after {
+      content: "";
+      width: 16px;
+      height: 1px;
+      background: var(--line-strong);
+    }
+
+    .title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(38px, 4.6vw, 54px);
+      line-height: 1.07;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+      color: var(--fg);
+    }
+    .title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .lead {
+      font-family: var(--font-serif);
+      font-size: 18.5px;
+      line-height: 1.56;
+      color: var(--fg-mid);
+      margin: 0 0 24px;
+      max-width: 530px;
+    }
+
+    /* Flush Architectural Entry Strip: Desktop / Agent Skill / GitHub */
+    .entries {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+    }
+
+    .entry {
+      padding: 9.5px 21px;
+      font-size: 12.5px;
+      letter-spacing: 0.015em;
+      color: var(--fg-mid);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-right: 1px solid var(--line);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .entry:last-child { border-right: none; }
+    .entry:hover { background: var(--bg-hover); color: var(--fg); }
+    .entry.primary {
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: 500;
+    }
+    .entry.primary:hover {
+      background: var(--accent);
+      color: #fafaf7;
+    }
+    .entry svg { width: 13px; height: 13px; opacity: 0.8; flex-shrink: 0; }
+
+    .footnote {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--fg-faint);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .footnote a {
+      color: var(--fg-muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .footnote a:hover { color: var(--fg); border-color: var(--fg); }
+
+    /* ============================================================
+       LIVE INTERACTIVE SHOWCASE STAGE (Product-Page Tailored)
+       ============================================================ */
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      margin-top: 34px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--stage-shadow);
+    }
+
+    /* Copperplate corner registration brackets */
+    .reg-tick {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .reg-tick.tl { top: -5px; left: -5px; border-top: 1.5px solid var(--accent); border-left: 1.5px solid var(--accent); }
+    .reg-tick.tr { top: -5px; right: -5px; border-top: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+    .reg-tick.bl { bottom: -5px; left: -5px; border-bottom: 1.5px solid var(--accent); border-left: 1.5px solid var(--accent); }
+    .reg-tick.br { bottom: -5px; right: -5px; border-bottom: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+
+    /* Stage Top Chrome (Plate Switcher + Edition + Auto-Play Control) */
+    .stage-bar {
+      position: relative;
+      height: 40px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-subtle);
+      overflow-x: auto;
+    }
+
+    .stage-plates {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .stage-tab {
+      padding: 0 16px;
+      font-size: 12px;
+      color: var(--fg-muted);
+      border-right: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .stage-tab:hover { background: var(--bg-hover); color: var(--fg); }
+    .stage-tab.active {
+      background: var(--bg);
+      color: var(--fg);
+      font-weight: 500;
+      box-shadow: inset 0 -1.5px 0 var(--accent);
+    }
+    .stage-tab .tab-roman {
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      color: var(--fg-faint);
+    }
+    .stage-tab.active .tab-roman { color: var(--accent); }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      padding-right: 12px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .edition-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      height: 24px;
+    }
+    .edition-btn {
+      height: 100%;
+      padding: 0 9px;
+      font-family: var(--font-display);
+      font-size: 9px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      border-right: 1px solid var(--line);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .edition-btn:last-child { border-right: none; }
+    .edition-btn:hover { background: var(--bg-hover); color: var(--fg); }
+    .edition-btn.active {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .tour-btn {
+      height: 24px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 11px;
+      color: var(--fg-mid);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .tour-btn:hover { border-color: var(--line-strong); color: var(--fg); }
+    .tour-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .tour-btn.paused .tour-dot {
+      background: var(--fg-faint);
+      opacity: 0.6;
+    }
+
+    /* Hairline auto-tour progress rail right beneath top bar */
+    .tour-rail {
+      position: relative;
+      height: 2px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+    .tour-progress {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      opacity: 0.65;
+      transform-origin: left;
+    }
+
+    /* Stage Split: Map Canvas (left) + Reading Folio (right) */
+    .stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(300px, 0.88fr);
+      height: 452px;
+    }
+
+    /* ---- Edition Tokens Scoped Inside the Stage Map Canvas ---- */
+    .stage-canvas-pane {
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.3s ease;
+    }
+
+    /* Edition: Atlas (Warm Rag Parchment) */
+    .stage-canvas-pane[data-stage-edition="atlas"] {
+      --st-bg: #f3ead5;
+      --st-region-0: rgba(168, 128, 66, 0.085);
+      --st-region-1: rgba(34, 88, 112, 0.075);
+      --st-region-2: rgba(42, 93, 79, 0.08);
+      --st-region-stroke: rgba(127, 107, 83, 0.24);
+      --st-ink: #241b13;
+      --st-ink-mid: #534231;
+      --st-ink-dim: #7f6b53;
+      --st-node-fill: #faf5e8;
+      --st-accent: #9e2a2b;
+      --st-up: #225870;
+      --st-read: #2a5d4f;
+      --st-grid: rgba(127, 107, 83, 0.08);
+      background: var(--st-bg);
+    }
+
+    /* Edition: Plate (19th-Century Natural History Engraving) */
+    .stage-canvas-pane[data-stage-edition="plate"] {
+      --st-bg: #ebe8dd;
+      --st-region-0: rgba(29, 29, 27, 0.035);
+      --st-region-1: rgba(33, 73, 91, 0.045);
+      --st-region-2: rgba(42, 86, 73, 0.045);
+      --st-region-stroke: rgba(29, 29, 27, 0.24);
+      --st-ink: #1d1d1b;
+      --st-ink-mid: #474642;
+      --st-ink-dim: #737069;
+      --st-node-fill: #f4f2ea;
+      --st-accent: #8f2822;
+      --st-up: #21495b;
+      --st-read: #2a5649;
+      --st-grid: rgba(29, 29, 27, 0.06);
+      background: var(--st-bg);
+    }
+
+    /* Edition: Chart (17th-Century Obsidian Nocturne) */
+    .stage-canvas-pane[data-stage-edition="chart"] {
+      --st-bg: #15171c;
+      --st-region-0: rgba(212, 176, 106, 0.055);
+      --st-region-1: rgba(125, 169, 201, 0.06);
+      --st-region-2: rgba(114, 184, 153, 0.055);
+      --st-region-stroke: rgba(212, 176, 106, 0.22);
+      --st-ink: #ece6d8;
+      --st-ink-mid: #bcb4a3;
+      --st-ink-dim: #857e70;
+      --st-node-fill: #1d2027;
+      --st-accent: #d96d5b;
+      --st-up: #7da9c9;
+      --st-read: #72b899;
+      --st-grid: rgba(212, 176, 106, 0.075);
+      background: var(--st-bg);
+    }
+
+    .stage-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #stage-camera {
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 310px 215px;
+    }
+
+    .st-region-label {
+      font-family: var(--font-display);
+      font-size: 9px;
+      letter-spacing: 2px;
+      fill: var(--st-ink-dim);
+      opacity: 0.78;
+      user-select: none;
+    }
+
+    .st-edge {
+      fill: none;
+      stroke: var(--st-ink-dim);
+      stroke-width: 1.15;
+      opacity: 0.34;
+      transition: stroke 0.32s ease, opacity 0.32s ease, stroke-width 0.32s ease;
+    }
+    .st-edge.weak { stroke-dasharray: 4 3.5; }
+    .st-edge.upstream {
+      stroke: var(--st-up);
+      stroke-width: 1.85;
+      opacity: 0.94;
+    }
+    .st-edge.downstream {
+      stroke: var(--st-accent);
+      stroke-width: 1.85;
+      opacity: 0.94;
+    }
+    .st-edge.dimmed { opacity: 0.14; }
+
+    .st-node { cursor: pointer; }
+    .st-node .halo {
+      fill: none;
+      stroke: var(--st-accent);
+      stroke-width: 1.15;
+      opacity: 0;
+      transition: opacity 0.35s ease, r 0.35s ease;
+    }
+    .st-node.active .halo {
+      opacity: 0.65;
+    }
+    .st-node .ring-pulse {
+      fill: none;
+      stroke: var(--st-accent);
+      stroke-width: 1;
+      opacity: 0;
+    }
+    .st-node.active .ring-pulse {
+      animation: nodePulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    @keyframes nodePulse {
+      0% { r: 10px; opacity: 0.55; }
+      100% { r: 22px; opacity: 0; }
+    }
+
+    .st-node .dot {
+      fill: var(--st-node-fill);
+      stroke: var(--st-ink-mid);
+      stroke-width: 1.45;
+      transition: fill 0.25s ease, stroke 0.25s ease, r 0.25s ease;
+    }
+    .st-node .pin {
+      fill: var(--st-ink-dim);
+      transition: opacity 0.2s ease;
+    }
+    .st-node.active .dot {
+      fill: var(--st-accent);
+      stroke: var(--st-accent);
+    }
+    .st-node.active .pin { opacity: 0; }
+    .st-node.upstream .dot {
+      stroke: var(--st-up);
+      stroke-width: 2;
+    }
+    .st-node.downstream .dot {
+      stroke: var(--st-accent);
+      stroke-width: 2;
+    }
+    .st-node.is-read:not(.active) .dot {
+      fill: var(--st-read);
+      stroke: var(--st-read);
+    }
+    .st-node.is-read:not(.active) .pin { opacity: 0; }
+    .st-node .read-check {
+      fill: none;
+      stroke: #fafaf7;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+    }
+    .st-node.is-read:not(.active) .read-check { opacity: 1; }
+
+    .st-node .lbl {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 500;
+      fill: var(--st-ink-mid);
+      paint-order: stroke;
+      stroke: var(--st-bg);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+      user-select: none;
+      transition: fill 0.25s ease, opacity 0.25s ease;
+    }
+    .st-node.active .lbl {
+      fill: var(--st-ink);
+      font-weight: 600;
+    }
+    .st-node.dimmed .lbl { opacity: 0.45; }
+    .st-node.dimmed .dot { opacity: 0.55; }
+
+    /* Bottom-left on-canvas subtle legend */
+    .stage-canvas-foot {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      font-size: 10.5px;
+      color: var(--st-ink-dim);
+    }
+    .stage-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .key-sw {
+      width: 12px;
+      height: 1.5px;
+      display: inline-block;
+    }
+    .key-sw.up { background: var(--st-up); }
+    .key-sw.down { background: var(--st-accent); }
+
+    /* ---- Right Reading Folio Pane ---- */
+    .stage-folio {
+      background: var(--bg);
+      padding: 22px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .folio-content {
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+    .folio-content.fading {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    .folio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .folio-kicker {
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+    .read-toggle {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fg-faint);
+      border: 1px solid var(--line);
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .read-toggle:hover { color: var(--fg); border-color: var(--line-strong); }
+    .read-toggle.active {
+      color: var(--read);
+      border-color: var(--read);
+      background: rgba(42, 93, 79, 0.08);
+    }
+    .read-toggle svg { width: 13px; height: 13px; }
+
+    .folio-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--fg);
+      margin: 0 0 11px;
+    }
+
+    .folio-summary {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.62;
+      color: var(--fg-mid);
+      margin: 0 0 15px;
+    }
+
+    .folio-quote {
+      margin: 0 0 15px;
+      padding: 11px 13px;
+      border-left: 2px solid var(--accent);
+      background: var(--bg-subtle);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14.5px;
+      line-height: 1.54;
+      color: var(--fg);
+    }
+    .folio-cite {
+      margin-top: 6px;
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 10.5px;
+      color: var(--fg-muted);
+    }
+
+    .folio-lineage {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+    }
+    .lineage-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lineage-tag {
+      font-family: var(--font-display);
+      font-size: 8.5px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      min-width: 66px;
+    }
+    .lineage-tag.up { color: var(--prussian); }
+    .lineage-tag.down { color: var(--accent); }
+    .lineage-jump {
+      font-size: 11.5px;
+      color: var(--fg-mid);
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 1px;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .lineage-jump:hover { color: var(--fg); border-color: var(--fg); }
+
+    .folio-nav {
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-faint);
+    }
+    .folio-step-btns {
+      display: inline-flex;
+      border: 1px solid var(--line);
+    }
+    .folio-step-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--fg-mid);
+      border-right: 1px solid var(--line);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .folio-step-btn:last-child { border-right: none; }
+    .folio-step-btn:hover { background: var(--bg-hover); color: var(--fg); }
+
+    /* ============================================================
+       ARCHIVAL DOUBLE-RULE SECTION SHELLS (Desktop & Agent Skill)
+       ============================================================ */
+    .band-wrap {
+      max-width: 1008px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    .double-rule {
+      height: 5px;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section {
+      padding: 68px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 60px;
+      align-items: start;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-display);
+      font-size: 10px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      margin-bottom: 14px;
+    }
+
+    .sec-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(30px, 3.2vw, 38px);
+      line-height: 1.12;
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .sec-body {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--fg-mid);
+      margin: 0 0 24px;
+    }
+
+    .sec-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .spec-item-k {
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--fg);
+      margin-bottom: 5px;
+    }
+    .spec-item-v {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--fg-muted);
+    }
+
+    /* Ruled Sheet (Desktop Builds & Agent Skill) */
+    .sheet {
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+    }
+
+    .sheet-head {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-subtle);
+    }
+    .sheet-head-title {
+      font-family: var(--font-display);
+      font-size: 10px;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      color: var(--fg-mid);
+    }
+    .sheet-head-meta {
+      font-size: 11px;
+      color: var(--fg-faint);
+    }
+
+    .dl-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.15s ease;
+    }
+    .dl-row:last-child { border-bottom: none; }
+    .dl-row:hover { background: var(--bg-hover); }
+
+    .dl-os {
+      font-family: var(--font-serif);
+      font-size: 18.5px;
+      font-weight: 500;
+      color: var(--fg);
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .dl-os-rec {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 1px 6px;
+      font-weight: 400;
+    }
+    .dl-sub {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      margin-top: 2px;
+    }
+    .dl-action {
+      font-size: 12px;
+      color: var(--fg-mid);
+      padding: 6px 12px;
+      border: 1px solid var(--line-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .dl-row:hover .dl-action {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+    .dl-row.recommended .dl-action {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+    .dl-row.recommended:hover .dl-action {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fafaf7;
+    }
+
+    /* Agent Skill Sheet */
+    .skill-steps { border-bottom: 1px solid var(--line); }
+    .skill-step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .skill-step:last-child { border-bottom: none; }
+    .step-num {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      padding-top: 3px;
+    }
+    .step-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--fg);
+      margin-bottom: 3px;
+    }
+    .step-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--fg-muted);
+    }
+
+    .cmd-box {
+      padding: 13px 16px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cmd-text {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--fg);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      font-size: 11.5px;
+      padding: 5px 11px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--fg-mid);
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--fg); color: var(--fg); }
+    .copy-btn.copied { border-color: var(--read); color: var(--read); }
+
+    .skill-agents {
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--fg-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skill-agents a {
+      color: var(--fg-mid);
+      border-bottom: 1px solid var(--line);
+    }
+    .skill-agents a:hover { color: var(--fg); border-color: var(--fg); }
+
+    /* Downloads: a row the latest release does not have stays hidden; extra formats in the footer */
+    .dl-row[hidden] { display: none; }
+    .dl-foot .dl-more { display: inline-flex; flex-wrap: wrap; gap: 12px; }
+    .inline-link { color: inherit; border-bottom: 1px solid var(--line-strong); }
+    .inline-link:hover { color: var(--fg); border-color: var(--fg); }
+    .step-os { display: grid; grid-template-columns: 64px 1fr; gap: 8px; margin-top: 4px; }
+    .step-os:first-child { margin-top: 0; }
+    .step-os b { font-weight: 500; color: var(--fg-mid); }
+    .step-code { font-family: var(--font-code); font-size: 11px; background: var(--bg-subtle); padding: 1px 4px; word-break: break-all; }
+
+    /* ============================================================
+       MINIMAL ARCHIVAL FOOTER (COLOPHON & COPYRIGHT)
+       ============================================================ */
+    .footer {
+      margin-top: 28px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-glass);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .footer-inner {
+      max-width: 1008px;
+      margin: 0 auto;
+      padding: 28px 36px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .footer-links a:hover { color: var(--fg); }
+
+    .footer-legal {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-size: 11px;
+      color: var(--fg-faint);
+      line-height: 1.55;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 9px 16px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .masthead { padding: 0 20px; }
+      .nav { gap: 16px; }
+      .hero-wrap { padding: 32px 20px 44px; }
+      .stage-body { grid-template-columns: 1fr; height: auto; }
+      .stage-canvas-pane { height: 340px; border-right: none; border-bottom: 1px solid var(--line); }
+      .stage-folio { min-height: 300px; }
+      .band-wrap { padding: 0 20px; }
+      .section { grid-template-columns: 1fr; gap: 32px; padding: 48px 0; }
+      .footer-inner { padding: 24px 20px; }
+      .entries { flex-direction: column; width: 100%; }
+      .entry { border-right: none; border-bottom: 1px solid var(--line); justify-content: center; }
+      .entry:last-child { border-bottom: none; }
+    }
+    @media (max-width: 560px) {
+      .nav { gap: 14px; }
+      .nav a { white-space: nowrap; }
+      .nav .nav-wide { display: none; } /* GitHub stays in the hero buttons and the footer */
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport Calm stipple ripple canvas -->
+  <canvas class="bg-canvas" id="water-canvas" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <!-- Top Masthead: Desktop / Agent Skill / GitHub -->
+    <header class="masthead">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.4L21.6 12L12 21.6L2.4 12Z" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <path d="M12 6.2L13.7 10.3L17.8 12L13.7 13.7L12 17.8L10.3 13.7L6.2 12L10.3 10.3Z" fill="currentColor"/>
+        </svg>
+        TABULA
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#desktop">Desktop</a>
+        <a href="#skill">Agent Skill</a>
+        <a href="#start">First Steps</a>
+        <a class="nav-wide" href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">
+          <svg id="theme-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M13.2 9.9A5.6 5.6 0 0 1 6.1 2.8a5.7 5.7 0 1 0 7.1 7.1Z"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Hero + Auto-Playing Interactive Showcase Stage -->
+    <main class="hero-wrap" id="top">
+      <div class="hero-copy">
+        <div class="kicker">Visual Reading Atlas</div>
+        <h1 class="title">Read with a <em>map</em> in front of you.</h1>
+        <p class="lead">
+          Tabula turns dense books, papers, and whole disciplines into quiet, navigable atlases—so you can trace how ideas descend, branch, and return while you read.
+        </p>
+
+        <div class="entries" role="group" aria-label="Primary entry points">
+          <a class="entry primary" href="#desktop" id="hero-download">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M8 2.2v7.8M5 7.4L8 10.4l3-3M2.5 13.2h11"/>
+            </svg>
+            <span id="hero-download-label">Download Desktop</span>
+          </a>
+          <a class="entry" href="#skill">Agent Skill</a>
+          <a class="entry" href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">GitHub</a>
+        </div>
+
+        <div class="footnote">
+          <span>macOS, Windows &amp; Linux</span>
+          <span>·</span>
+          <span>Offline &amp; local-first</span>
+          <span>·</span>
+          <a href="https://github.com/Gjl1u9/tabula/blob/main/LICENSE" target="_blank" rel="noopener">MIT Open Source</a>
+        </div>
+      </div>
+
+      <!-- Choreographed Auto-Playing + Interactive Product Showcase -->
+      <section class="stage-shell" id="demo-stage" aria-label="Interactive Tabula atlas preview">
+        <span class="reg-tick tl" aria-hidden="true"></span>
+        <span class="reg-tick tr" aria-hidden="true"></span>
+        <span class="reg-tick bl" aria-hidden="true"></span>
+        <span class="reg-tick br" aria-hidden="true"></span>
+
+        <div class="stage-bar">
+          <div class="stage-plates" role="tablist" aria-label="Atlas plates">
+            <button class="stage-tab active" type="button" role="tab" aria-selected="true" data-atlas="darwin">
+              <span class="tab-roman">I</span> On the Origin of Species
+            </button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" data-atlas="einstein">
+              <span class="tab-roman">II</span> Relativity
+            </button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" data-atlas="economics">
+              <span class="tab-roman">III</span> Modern Economics
+            </button>
+          </div>
+
+          <div class="stage-controls">
+            <div class="edition-group" role="group" aria-label="Print edition">
+              <button class="edition-btn active" type="button" data-ed="atlas">Atlas</button>
+              <button class="edition-btn" type="button" data-ed="plate">Plate</button>
+              <button class="edition-btn" type="button" data-ed="chart">Chart</button>
+            </div>
+            <button class="tour-btn" type="button" id="tour-toggle" title="Pause or resume auto-tour">
+              <span class="tour-dot" aria-hidden="true"></span>
+              <span id="tour-label">Auto</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tour-rail" aria-hidden="true">
+          <div class="tour-progress" id="tour-progress"></div>
+        </div>
+
+        <div class="stage-body">
+          <!-- Left: Interactive SVG Map Canvas -->
+          <div class="stage-canvas-pane" id="stage-canvas-pane" data-stage-edition="atlas">
+            <svg class="stage-svg" id="stage-svg" viewBox="0 0 620 430" preserveAspectRatio="xMidYMid meet" aria-label="Interactive concept map">
+              <defs>
+                <pattern id="plate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="0.6" opacity="0.16" />
+                </pattern>
+                <marker id="arr-base" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 1 2 L 8 5 L 1 8 z" fill="var(--st-ink-dim)" opacity="0.45"/>
+                </marker>
+                <marker id="arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.8 L 8.5 5 L 1 8.2 z" fill="var(--st-up)"/>
+                </marker>
+                <marker id="arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.8 L 8.5 5 L 1 8.2 z" fill="var(--st-accent)"/>
+                </marker>
+              </defs>
+              <g id="stage-camera">
+                <g id="stage-backdrop"></g>
+                <g id="stage-edges"></g>
+                <g id="stage-nodes"></g>
+              </g>
+            </svg>
+
+            <div class="stage-canvas-foot">
+              <div class="stage-key">
+                <span class="key-item"><span class="key-sw up"></span>Upstream</span>
+                <span class="key-item"><span class="key-sw down"></span>Downstream</span>
+              </div>
+              <span id="stage-meta">Charles Darwin (1859) · Public Domain</span>
+            </div>
+          </div>
+
+          <!-- Right: Reading Folio -->
+          <aside class="stage-folio" aria-label="Concept reading folio">
+            <div class="folio-content" id="folio-content">
+              <div class="folio-top">
+                <div class="folio-kicker" id="folio-kicker">Ch. IV · Core Mechanism</div>
+                <button class="read-toggle" type="button" id="read-toggle" title="Mark concept as read" aria-label="Mark concept as read">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3.2 8.4l3.1 3.1 6.5-6.7"/>
+                  </svg>
+                </button>
+              </div>
+              <h2 class="folio-title" id="folio-title">Natural Selection</h2>
+              <p class="folio-summary" id="folio-summary"></p>
+              <blockquote class="folio-quote">
+                <div id="folio-quote-text"></div>
+                <div class="folio-cite" id="folio-cite"></div>
+              </blockquote>
+              <div class="folio-lineage" id="folio-lineage"></div>
+            </div>
+
+            <div class="folio-nav">
+              <span id="folio-counter">03 / 07 · Click any node to explore</span>
+              <div class="folio-step-btns">
+                <button class="folio-step-btn" type="button" id="step-prev" aria-label="Previous concept">←</button>
+                <button class="folio-step-btn" type="button" id="step-next" aria-label="Next concept">→</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Section I: Desktop Reader & Downloads -->
+    <div class="band-wrap" id="desktop">
+      <div class="double-rule" aria-hidden="true"></div>
+      <section class="section" aria-labelledby="desktop-heading">
+        <div>
+          <div class="sec-kicker">01 · Desktop Reader</div>
+          <h2 class="sec-title" id="desktop-heading">A quiet instrument on your desk.</h2>
+          <p class="sec-body">
+            Tabula runs completely offline as a native desktop application. Every atlas lives as a plain JSON file inside your local folder—add or edit one, and your library updates live.
+          </p>
+          <div class="sec-specs">
+            <div>
+              <div class="spec-item-k">Five Print Editions</div>
+              <div class="spec-item-v">Switch freely between Atlas, Plate, Blueprint, Chart, and Folio.</div>
+            </div>
+            <div>
+              <div class="spec-item-k">Keyboard Native</div>
+              <div class="spec-item-v">Traverse concepts spatially with arrow keys, trails, and quick search.</div>
+            </div>
+            <div>
+              <div class="spec-item-k">Books &amp; Domains</div>
+              <div class="spec-item-v">Map one source with chapters and quotes, or survey a discipline with readings.</div>
+            </div>
+            <div>
+              <div class="spec-item-k">Zero Lock-In</div>
+              <div class="spec-item-v">Plain files, local reading marks, zero accounts, and zero telemetry.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" aria-label="Desktop downloads">
+          <div class="sheet-head">
+            <span class="sheet-head-title">Desktop Builds</span>
+            <span class="sheet-head-meta" id="dl-version">v0.2.1 · GitHub Releases</span>
+          </div>
+          <a class="dl-row" data-os="mac-arm64" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/Tabula-0.2.1-arm64.dmg">
+            <div>
+              <div class="dl-os">macOS · Apple silicon <span class="dl-os-rec" hidden>Detected</span></div>
+              <div class="dl-sub">M-series Macs · Disk image (.dmg) · <span data-size>145 MB</span></div>
+            </div>
+            <span class="dl-action">Download</span>
+          </a>
+          <a class="dl-row" data-os="mac-x64" href="https://github.com/Gjl1u9/tabula/releases/latest" hidden>
+            <div>
+              <div class="dl-os">macOS · Intel</div>
+              <div class="dl-sub">x86_64 · Disk image (.dmg) · <span data-size></span></div>
+            </div>
+            <span class="dl-action">Download</span>
+          </a>
+          <a class="dl-row" data-os="win" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/Tabula.Setup.0.2.1.exe">
+            <div>
+              <div class="dl-os">Windows <span class="dl-os-rec" hidden>Detected</span></div>
+              <div class="dl-sub">Windows 10 / 11 · Installer (.exe) · <span data-size>138 MB</span></div>
+            </div>
+            <span class="dl-action">Download</span>
+          </a>
+          <a class="dl-row" data-os="linux" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/Tabula-0.2.1.AppImage">
+            <div>
+              <div class="dl-os">Linux <span class="dl-os-rec" hidden>Detected</span></div>
+              <div class="dl-sub">x86_64 · AppImage · <span data-size>151 MB</span></div>
+            </div>
+            <span class="dl-action">Download</span>
+          </a>
+          <div class="skill-agents dl-foot">
+            <span>Not yet signed by Apple or Microsoft, so the first launch takes <a href="#start">one extra step</a>.</span>
+            <span class="dl-more">
+              <a data-extra="win-portable" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/Tabula.0.2.1.exe">Windows portable</a>
+              <a data-extra="linux-deb" href="https://github.com/Gjl1u9/tabula/releases/download/v0.2.1/tabula_0.2.1_amd64.deb">Linux .deb</a>
+              <a href="https://github.com/Gjl1u9/tabula/releases" target="_blank" rel="noopener">All releases →</a>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section II: Agent Skill -->
+    <div class="band-wrap" id="skill">
+      <div class="double-rule" aria-hidden="true"></div>
+      <section class="section" aria-labelledby="skill-heading">
+        <div>
+          <div class="sec-kicker">02 · Agent Skill</div>
+          <h2 class="sec-title" id="skill-heading">Generate atlases with your own agent.</h2>
+          <p class="sec-body">
+            Tabula stays free and key-less by pairing directly with the coding and reading agents you already use. Give your agent a book, paper, or syllabus—the skill handles structure, layout, and schema validation automatically.
+          </p>
+          <div class="sec-specs">
+            <div>
+              <div class="spec-item-k">No API Key Required</div>
+              <div class="spec-item-v">Runs inside your existing agent session with zero separate billing.</div>
+            </div>
+            <div>
+              <div class="spec-item-k">Verified Output</div>
+              <div class="spec-item-v">Checks Spec v1 compliance, link topology, and source fidelity before saving.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" aria-label="Agent skill workflow">
+          <div class="sheet-head">
+            <span class="sheet-head-title">Two-Step Workflow</span>
+            <span class="sheet-head-meta">Spec v1</span>
+          </div>
+
+          <div class="skill-steps">
+            <div class="skill-step">
+              <span class="step-num">01</span>
+              <div>
+                <div class="step-title">Add the Tabula skill to your agent</div>
+                <div class="step-desc">Install the open skill bundle so your agent knows Tabula’s schema, cartographic layout rules, and validator.</div>
+              </div>
+            </div>
+            <div class="skill-step">
+              <span class="step-num">02</span>
+              <div>
+                <div class="step-title">Build an atlas into your local folder</div>
+                <div class="step-desc">Ask your agent to map an EPUB, PDF, or discipline. It writes directly to your Tabula folder and appears immediately in the Desktop Reader.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-box">
+            <code class="cmd-text" id="skill-cmd">npx skills add Gjl1u9/tabula</code>
+            <button class="copy-btn" type="button" id="copy-skill">Copy</button>
+          </div>
+
+          <div class="skill-agents">
+            <span>Works with Claude Code · Codex · Antigravity</span>
+            <a href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">Read skill docs →</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section III: First steps -->
+    <div class="band-wrap" id="start">
+      <div class="double-rule" aria-hidden="true"></div>
+      <section class="section" aria-labelledby="start-heading">
+        <div>
+          <div class="sec-kicker">03 · First Steps</div>
+          <h2 class="sec-title" id="start-heading">From download to your first map.</h2>
+          <p class="sec-body">
+            Install the reader, make an atlas from a book, a paper, or a whole field, and start reading. Making atlases is optional: Tabula opens any atlas file you already have.
+          </p>
+          <div class="sec-specs">
+            <div>
+              <div class="spec-item-k">Your Own Key</div>
+              <div class="spec-item-v">Make Atlas uses an OpenAI, Anthropic, or Google key. You pay the provider directly, about $0.30–0.60 per atlas.</div>
+            </div>
+            <div>
+              <div class="spec-item-k">Or Your Agent</div>
+              <div class="spec-item-v">With Claude Code, Codex, or Antigravity, the <a class="inline-link" href="#skill">Agent Skill</a> makes atlases on your existing plan.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" aria-label="First steps">
+          <div class="sheet-head">
+            <span class="sheet-head-title">Four Steps</span>
+            <span class="sheet-head-meta">About ten minutes</span>
+          </div>
+          <div class="skill-steps">
+            <div class="skill-step">
+              <span class="step-num">01</span>
+              <div>
+                <div class="step-title">Download the reader</div>
+                <div class="step-desc">Pick your system in <a class="inline-link" href="#desktop">Desktop Builds</a>. Everything stays on your computer; there is no account.</div>
+              </div>
+            </div>
+            <div class="skill-step">
+              <span class="step-num">02</span>
+              <div>
+                <div class="step-title">Open it the first time</div>
+                <div class="step-desc">
+                  <div class="step-os"><b>macOS</b><span>Open the .dmg and drag Tabula to Applications. When macOS stops it, open System Settings › Privacy &amp; Security and choose Open Anyway. If it says the app is damaged instead, run <code class="step-code">xattr -dr com.apple.quarantine /Applications/Tabula.app</code> in Terminal.</span></div>
+                  <div class="step-os"><b>Windows</b><span>If SmartScreen appears, choose More info › Run anyway.</span></div>
+                  <div class="step-os"><b>Linux</b><span>Make the AppImage executable and run it, or install the .deb.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="skill-step">
+              <span class="step-num">03</span>
+              <div>
+                <div class="step-title">Make your first atlas</div>
+                <div class="step-desc">In the Library, choose Make Atlas (⌘N). Paste your API key once; it stays in your system keychain. Then drop an EPUB or PDF, or name a field to map. Tabula shows the cost before it starts and works in the background.</div>
+              </div>
+            </div>
+            <div class="skill-step">
+              <span class="step-num">04</span>
+              <div>
+                <div class="step-title">Read</div>
+                <div class="step-desc">Follow regions and links across the map, open a landmark for its guide, mark what you have read, and switch among the five print editions.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Minimal Archival Colophon Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <a class="brand" href="#top">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.4L21.6 12L12 21.6L2.4 12Z" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+              <path d="M12 6.2L13.7 10.3L17.8 12L13.7 13.7L12 17.8L10.3 13.7L6.2 12L10.3 10.3Z" fill="currentColor"/>
+            </svg>
+            TABULA
+          </a>
+
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#desktop">Desktop</a>
+            <a href="#skill">Agent Skill</a>
+            <a href="#start">First Steps</a>
+            <a href="https://github.com/Gjl1u9/tabula/blob/main/spec/ATLAS_SPEC_V1.md" target="_blank" rel="noopener">Atlas Spec v1</a>
+            <a href="https://github.com/Gjl1u9/tabula/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+            <a href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">GitHub</a>
+          </nav>
+        </div>
+
+        <div class="footer-legal">
+          <span>© 2026 Tabula Contributors · Released under the MIT License.</span>
+          <span>Selected passages from Darwin (1859) and Einstein (1920) are in the Public Domain.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const canvas = document.getElementById('water-canvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const stageShell = document.getElementById('demo-stage');
+      const TAU = Math.PI * 2;
+
+      /* ============================================================
+         1. FULL-PAGE CALM STIPPLE RIPPLE ENGINE (Locked)
+         ============================================================ */
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const SPACING = 14;
+      const BUCKETS = 24;
+      const RIPPLE_CFG = {
+        speed: 158,
+        clickSpeed: 172,
+        wavelength: 62,
+        sigmaRatio: 0.56,
+        life: 1.45,
+        clickLife: 1.75,
+        emitDist: 34,
+        emitMs: 90,
+        maxRipples: 7,
+        push: 2.3,
+        grow: 1.45,
+      };
+
+      let width = 0;
+      let height = 0;
+      let count = 0;
+      let gxArr = new Float32Array(0);
+      let gyArr = new Float32Array(0);
+      let quietArr = new Float32Array(0);
+
+      let lutBase = [];
+      let lutAccent = [];
+      let lutSecondary = [];
+      let restColor = '';
+      let restSoftColor = '';
+
+      function rebuildColors() {
+        const s = getComputedStyle(root);
+        const base = s.getPropertyValue('--dot-base').trim() || '28, 25, 21';
+        const accent = s.getPropertyValue('--dot-accent').trim() || '158, 42, 43';
+        const secondary = s.getPropertyValue('--dot-secondary').trim() || '34, 88, 112';
+        const isDark = root.getAttribute('data-theme') === 'dark';
+
+        restColor = `rgba(${base}, ${isDark ? 0.135 : 0.12})`;
+        restSoftColor = `rgba(${base}, ${isDark ? 0.05 : 0.045})`;
+
+        lutBase = [];
+        lutAccent = [];
+        lutSecondary = [];
+        for (let i = 0; i < BUCKETS; i++) {
+          const t = (i + 1) / BUCKETS;
+          lutBase.push(`rgba(${base}, ${(0.12 + t * (isDark ? 0.44 : 0.36)).toFixed(3)})`);
+          lutAccent.push(`rgba(${accent}, ${(0.16 + t * (isDark ? 0.68 : 0.62)).toFixed(3)})`);
+          lutSecondary.push(`rgba(${secondary}, ${(0.15 + t * (isDark ? 0.56 : 0.5)).toFixed(3)})`);
+        }
+      }
+
+      function buildGrid() {
+        const cols = Math.ceil(width / SPACING) + 1;
+        const rows = Math.ceil(height / SPACING) + 1;
+        const ox = (width - (cols - 1) * SPACING) * 0.5;
+        const oy = (height - (rows - 1) * SPACING) * 0.5;
+
+        count = cols * rows;
+        gxArr = new Float32Array(count);
+        gyArr = new Float32Array(count);
+        quietArr = new Float32Array(count);
+
+        const cx = width * 0.5;
+        const cy = height * 0.25;
+        const rx = Math.min(360, width * 0.36);
+        const ry = Math.min(180, height * 0.26);
+
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          const y = oy + r * SPACING;
+          const dy = (y - cy) / ry;
+          for (let c = 0; c < cols; c++) {
+            const x = ox + c * SPACING;
+            const dx = (x - cx) / rx;
+            const ell = dx * dx + dy * dy;
+            gxArr[idx] = x;
+            gyArr[idx] = y;
+            quietArr[idx] = ell < 1 ? 0.38 + 0.62 * ell : 1.0;
+            idx++;
+          }
+        }
+      }
+
+      let ripples = [];
+      let lastPos = null;
+      let lastEmit = 0;
+      let time = 0;
+      let rafId = null;
+      let prevTs = 0;
+
+      function wake() {
+        if (rafId !== null) return;
+        prevTs = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function emitRipple(x, y, strength, isClick) {
+        ripples.push({
+          x,
+          y,
+          born: time,
+          strength,
+          speed: isClick ? RIPPLE_CFG.clickSpeed : RIPPLE_CFG.speed,
+          wavelength: RIPPLE_CFG.wavelength,
+          sigmaRatio: RIPPLE_CFG.sigmaRatio,
+          life: isClick ? RIPPLE_CFG.clickLife : RIPPLE_CFG.life,
+        });
+        if (ripples.length > RIPPLE_CFG.maxRipples) ripples.shift();
+        wake();
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (e.target.closest('#demo-stage')) return;
+        const x = e.clientX;
+        const y = e.clientY;
+        const now = performance.now();
+        if (lastPos) {
+          const dist = Math.hypot(x - lastPos.x, y - lastPos.y);
+          if (dist >= RIPPLE_CFG.emitDist && now - lastEmit >= RIPPLE_CFG.emitMs) {
+            const strength = Math.min(0.86, 0.42 + dist / 140);
+            emitRipple(x, y, strength, false);
+            lastEmit = now;
+            lastPos = { x, y };
+          }
+        } else {
+          lastPos = { x, y };
+        }
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a, #demo-stage')) return;
+        emitRipple(e.clientX, e.clientY, 1.08, true);
+        lastPos = { x: e.clientX, y: e.clientY };
+        lastEmit = performance.now();
+      }, { passive: true });
+
+      window.addEventListener('pointerleave', () => { lastPos = null; }, { passive: true });
+
+      const activeBaseX = Array.from({ length: BUCKETS }, () => []);
+      const activeBaseY = Array.from({ length: BUCKETS }, () => []);
+      const activeBaseR = Array.from({ length: BUCKETS }, () => []);
+      const activeAccX = Array.from({ length: BUCKETS }, () => []);
+      const activeAccY = Array.from({ length: BUCKETS }, () => []);
+      const activeAccR = Array.from({ length: BUCKETS }, () => []);
+      const activeSecX = Array.from({ length: BUCKETS }, () => []);
+      const activeSecY = Array.from({ length: BUCKETS }, () => []);
+      const activeSecR = Array.from({ length: BUCKETS }, () => []);
+
+      function renderRipples() {
+        if (!width || !height) return;
+        ctx.clearRect(0, 0, width, height);
+
+        const active = [];
+        for (let i = 0; i < ripples.length; i++) {
+          const r = ripples[i];
+          const age = time - r.born;
+          if (age >= r.life) continue;
+          const progress = age / r.life;
+          const easedAge = r.life * (1 - Math.pow(1 - progress, 1.22));
+          const radius = easedAge * r.speed;
+          const sigma = r.wavelength * r.sigmaRatio;
+          const bandLimit = sigma * 2.55;
+          const attack = progress < 0.06 ? progress / 0.06 : 1;
+          const fade = attack * Math.pow(1 - progress, 1.65) * r.strength;
+          const maxR = radius + bandLimit;
+          const minR = radius > bandLimit ? radius - bandLimit : 0;
+          active.push({
+            x: r.x,
+            y: r.y,
+            radius,
+            maxR,
+            maxRSq: maxR * maxR,
+            minRSq: minR * minR,
+            fade,
+            invTwoSigmaSq: 1 / (2 * sigma * sigma),
+            waveScale: (TAU / r.wavelength) * 0.55,
+          });
+        }
+        if (active.length !== ripples.length) {
+          ripples = ripples.filter((r) => (time - r.born) < r.life);
+        }
+
+        const rCount = active.length;
+        for (let b = 0; b < BUCKETS; b++) {
+          activeBaseX[b].length = 0; activeBaseY[b].length = 0; activeBaseR[b].length = 0;
+          activeAccX[b].length = 0;  activeAccY[b].length = 0;  activeAccR[b].length = 0;
+          activeSecX[b].length = 0;  activeSecY[b].length = 0;  activeSecR[b].length = 0;
+        }
+
+        const restR = 0.88;
+        ctx.beginPath();
+        let hasSoft = false;
+        const softIdx = [];
+
+        for (let p = 0; p < count; p++) {
+          const gx = gxArr[p];
+          const gy = gyArr[p];
+
+          let waveSum = 0;
+          let dispX = 0;
+          let dispY = 0;
+          let touched = false;
+
+          for (let i = 0; i < rCount; i++) {
+            const ar = active[i];
+            const dx = gx - ar.x;
+            if (dx > ar.maxR || dx < -ar.maxR) continue;
+            const dy = gy - ar.y;
+            if (dy > ar.maxR || dy < -ar.maxR) continue;
+
+            const dSq = dx * dx + dy * dy;
+            if (dSq > ar.maxRSq || dSq < ar.minRSq) continue;
+
+            const dist = Math.sqrt(dSq);
+            const band = dist - ar.radius;
+            const env = Math.exp(-(band * band) * ar.invTwoSigmaSq);
+            const wv = Math.cos(band * ar.waveScale) * env * ar.fade;
+            waveSum += wv;
+            touched = true;
+
+            if (dist > 0.5) {
+              const push = (wv * RIPPLE_CFG.push) / dist;
+              dispX += dx * push;
+              dispY += dy * push;
+            }
+          }
+
+          if (!touched || (waveSum < 0.025 && waveSum > -0.025)) {
+            if (quietArr[p] < 0.85) {
+              hasSoft = true;
+              softIdx.push(p);
+            } else {
+              ctx.moveTo(gx + restR, gy);
+              ctx.arc(gx, gy, restR, 0, TAU);
+            }
+            continue;
+          }
+
+          const q = quietArr[p];
+          const posWave = waveSum > 0 ? waveSum : 0;
+          const absWave = waveSum >= 0 ? waveSum : -waveSum;
+          const rDot = restR + posWave * RIPPLE_CFG.grow * (0.65 + 0.35 * q);
+          const intensity = Math.min(1, absWave * (0.78 + 0.22 * q));
+          const bIdx = Math.min(BUCKETS - 1, (intensity * BUCKETS) | 0);
+          const px = gx + dispX;
+          const py = gy + dispY;
+
+          if (posWave > 0.14) {
+            activeAccX[bIdx].push(px); activeAccY[bIdx].push(py); activeAccR[bIdx].push(rDot);
+          } else if (waveSum < -0.18) {
+            activeSecX[bIdx].push(px); activeSecY[bIdx].push(py); activeSecR[bIdx].push(rDot);
+          } else {
+            activeBaseX[bIdx].push(px); activeBaseY[bIdx].push(py); activeBaseR[bIdx].push(rDot);
+          }
+        }
+
+        ctx.fillStyle = restColor;
+        ctx.fill();
+
+        if (hasSoft) {
+          ctx.beginPath();
+          for (let i = 0; i < softIdx.length; i++) {
+            const p = softIdx[i];
+            ctx.moveTo(gxArr[p] + restR, gyArr[p]);
+            ctx.arc(gxArr[p], gyArr[p], restR, 0, TAU);
+          }
+          ctx.fillStyle = restSoftColor;
+          ctx.fill();
+        }
+
+        function flushBuckets(xs, ys, rs, lut) {
+          for (let b = 0; b < BUCKETS; b++) {
+            const arrX = xs[b];
+            const len = arrX.length;
+            if (!len) continue;
+            const arrY = ys[b];
+            const arrR = rs[b];
+            ctx.beginPath();
+            for (let i = 0; i < len; i++) {
+              ctx.moveTo(arrX[i] + arrR[i], arrY[i]);
+              ctx.arc(arrX[i], arrY[i], arrR[i], 0, TAU);
+            }
+            ctx.fillStyle = lut[b];
+            ctx.fill();
+          }
+        }
+
+        flushBuckets(activeBaseX, activeBaseY, activeBaseR, lutBase);
+        flushBuckets(activeSecX, activeSecY, activeSecR, lutSecondary);
+        flushBuckets(activeAccX, activeAccY, activeAccR, lutAccent);
+      }
+
+      function loop(now) {
+        const dt = Math.min((now - prevTs) / 1000, 0.05);
+        prevTs = now;
+        time += dt;
+        renderRipples();
+        if (ripples.length > 0) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildGrid();
+        renderRipples();
+      }
+
+      /* ============================================================
+         2. THREE FAITHFUL PUBLIC DOMAIN / OPEN DOMAIN ATLASES
+         ============================================================ */
+      const ATLASES = {
+        darwin: {
+          meta: 'Charles Darwin (1859) · Public Domain',
+          regions: [
+            { label: 'I · ANALOGY & PRESSURE', x: 34, y: 38, w: 176, h: 334, tint: 0 },
+            { label: 'II · MECHANISM', x: 226, y: 38, w: 174, h: 334, tint: 1 },
+            { label: 'III · EVIDENCE & TREE', x: 416, y: 38, w: 172, h: 334, tint: 2 },
+          ],
+          tourOrder: ['dom-var', 'struggle', 'nat-sel', 'divergence', 'biogeo', 'fossil', 'descent'],
+          nodes: [
+            {
+              id: 'dom-var', label: 'Artificial Selection', x: 118, y: 122,
+              kicker: 'Ch. I · Variation under Domestication',
+              summary: 'Breeders accumulate minute heritable variations across generations to produce radically divergent domestic forms from a single wild stock.',
+              quote: '“The key is man’s power of accumulative selection: nature gives successive variations; man adds them up in certain directions useful to him.”',
+              cite: 'Chapter I · On the Origin of Species (1859, Public Domain)',
+            },
+            {
+              id: 'struggle', label: 'Struggle for Existence', x: 122, y: 292,
+              kicker: 'Ch. III · Ecological Pressure',
+              summary: 'Every organism reproduces at a geometrical ratio while food and habitat remain bounded, creating perpetual competition for survival.',
+              quote: '“As more individuals are produced than can possibly survive, there must in every case be a struggle for existence.”',
+              cite: 'Chapter III · On the Origin of Species (1859, Public Domain)',
+            },
+            {
+              id: 'nat-sel', label: 'Natural Selection', x: 308, y: 196,
+              kicker: 'Ch. IV · Core Mechanism',
+              summary: 'Heritable traits offering even slight survival or reproductive advantages are preserved over deep time without design or foresight.',
+              quote: '“I have called this principle, by which each slight variation, if useful, is preserved, by the term of Natural Selection.”',
+              cite: 'Chapter III–IV · On the Origin of Species (1859, Public Domain)',
+            },
+            {
+              id: 'divergence', label: 'Divergence of Character', x: 318, y: 102,
+              kicker: 'Ch. IV · Branching Topology',
+              summary: 'Ecological specialization rewards descendants that differ most from their ancestors, splitting one lineage into distinct varieties and species.',
+              quote: '“The more diversified the descendants from any one species become in structure, constitution, and habits, by so much will they be better enabled to seize on many and widely diversified places.”',
+              cite: 'Chapter IV · On the Origin of Species (1859, Public Domain)',
+            },
+            {
+              id: 'fossil', label: 'Geological Record', x: 316, y: 318,
+              kicker: 'Ch. IX · Addressing Objections',
+              summary: 'Apparent gaps in transitional fossils reflect intermittent sedimentation and erosion rather than sudden creation; geology preserves sparse chapters.',
+              quote: '“I look at the natural geological record, as a history of the world imperfectly kept, and written in a changing dialect.”',
+              cite: 'Chapter IX · On the Origin of Species (1859, Public Domain)',
+            },
+            {
+              id: 'biogeo', label: 'Island Biogeography', x: 500, y: 118,
+              kicker: 'Ch. XI–XII · Geographic Distribution',
+              summary: 'Oceanic islands harbor endemic species closely allied to the nearest mainland rather than to distant islands of identical climate.',
+              quote: '“The inhabitants of the Cape de Verde Islands are related to those of Africa, like those of the Galapagos to America.”',
+              cite: 'Chapter XII · On the Origin of Species (1859, Public Domain)',
+            },
+            {
+              id: 'descent', label: 'Common Descent', x: 504, y: 266,
+              kicker: 'Ch. XIII–XIV · Grand Synthesis',
+              summary: 'Morphology, embryology, rudimentary organs, and biogeography converge on a single branching tree descended with modification.',
+              quote: '“From so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.”',
+              cite: 'Chapter XIV · On the Origin of Species (1859, Public Domain)',
+            },
+          ],
+          edges: [
+            { from: 'dom-var', to: 'nat-sel', kind: 'strong' },
+            { from: 'struggle', to: 'nat-sel', kind: 'strong' },
+            { from: 'nat-sel', to: 'divergence', kind: 'strong' },
+            { from: 'nat-sel', to: 'fossil', kind: 'weak' },
+            { from: 'divergence', to: 'biogeo', kind: 'strong' },
+            { from: 'divergence', to: 'descent', kind: 'strong' },
+            { from: 'biogeo', to: 'descent', kind: 'strong' },
+            { from: 'fossil', to: 'descent', kind: 'weak' },
+          ],
+        },
+
+        einstein: {
+          meta: 'Albert Einstein (1920) · Public Domain',
+          regions: [
+            { label: 'I · POSTULATES', x: 34, y: 38, w: 176, h: 334, tint: 0 },
+            { label: 'II · SPECIAL RELATIVITY', x: 226, y: 38, w: 174, h: 334, tint: 1 },
+            { label: 'III · GENERAL RELATIVITY', x: 416, y: 38, w: 172, h: 334, tint: 2 },
+          ],
+          tourOrder: ['galileo', 'light', 'simultaneity', 'lorentz', 'minkowski', 'equiv', 'curvature'],
+          nodes: [
+            {
+              id: 'galileo', label: 'Galilean Relativity', x: 118, y: 120,
+              kicker: 'Part I · Sec. V · Classical Principle',
+              summary: 'Mechanical laws retain identical form across all uniformly moving inertial frames; no experiment inside a smooth carriage reveals uniform motion.',
+              quote: '“If, relative to K, K’ is a uniformly moving co-ordinate system devoid of rotation, then natural phenomena run their course according to the same general laws.”',
+              cite: 'Section V · Relativity (1920 Lawson trans., Public Domain)',
+            },
+            {
+              id: 'light', label: 'Constancy of Light', x: 122, y: 294,
+              kicker: 'Part I · Sec. VII · Electrodynamics',
+              summary: 'Light propagates in vacuum at an invariant speed c regardless of the state of motion of its source or observer, clashing with Galilean addition.',
+              quote: '“Light is always propagated in empty space with a definite velocity c which is independent of the state of motion of the emitting body.”',
+              cite: 'Section VII · Relativity (1920 Lawson trans., Public Domain)',
+            },
+            {
+              id: 'simultaneity', label: 'Relativity of Simultaneity', x: 308, y: 204,
+              kicker: 'Part I · Sec. IX · Conceptual Break',
+              summary: 'Reconciling both postulates forces abandoning universal time: two lightning flashes simultaneous on an embankment occur at different times on a train.',
+              quote: '“Events which are simultaneous with reference to the embankment are not simultaneous with respect to the train, and vice versa.”',
+              cite: 'Section IX · Relativity (1920 Lawson trans., Public Domain)',
+            },
+            {
+              id: 'lorentz', label: 'Lorentz Transformation', x: 314, y: 102,
+              kicker: 'Part I · Sec. XI · Coordinate Mixing',
+              summary: 'Space and time transform jointly between inertial frames, yielding length contraction, time dilation, and mass-energy equivalence.',
+              quote: '“Every reference-body has its own particular time; unless we are told the reference-body to which the statement of time refers, there is no meaning in a statement of the time of an event.”',
+              cite: 'Section IX–XI · Relativity (1920 Lawson trans., Public Domain)',
+            },
+            {
+              id: 'minkowski', label: 'Minkowski Spacetime', x: 318, y: 316,
+              kicker: 'Part I · Sec. XVII · Four-Dimensional World',
+              summary: 'Time joins the three spatial axes as a fourth coordinate in a unified four-dimensional geometric continuum.',
+              quote: '“The four-dimensional continuum described by the ‘co-ordinates’ x₁, x₂, x₃, x₄, was called ‘world’ by Minkowski.”',
+              cite: 'Section XVII · Relativity (1920 Lawson trans., Public Domain)',
+            },
+            {
+              id: 'equiv', label: 'Equivalence Principle', x: 498, y: 120,
+              kicker: 'Part II · Sec. XX · Gravity & Inertia',
+              summary: 'Inside an enclosed chest, uniform upward acceleration is locally indistinguishable from a uniform gravitational field.',
+              quote: '“A gravitational field exists for the man in the chest, despite the fact that there was no such field for the co-ordinate system first chosen.”',
+              cite: 'Section XX · Relativity (1920 Lawson trans., Public Domain)',
+            },
+            {
+              id: 'curvature', label: 'Curved Spacetime', x: 504, y: 270,
+              kicker: 'Part II · Sec. XXVIII · Field Geometry',
+              summary: 'Gravity ceases to be an instantaneous Newtonian pull and emerges as non-Euclidean spacetime geometry shaped by matter and energy.',
+              quote: '“The behaviour of measuring-rods and clocks is influenced by gravitational fields, i.e. by the distribution of matter.”',
+              cite: 'Section XXVIII · Relativity (1920 Lawson trans., Public Domain)',
+            },
+          ],
+          edges: [
+            { from: 'galileo', to: 'simultaneity', kind: 'strong' },
+            { from: 'light', to: 'simultaneity', kind: 'strong' },
+            { from: 'simultaneity', to: 'lorentz', kind: 'strong' },
+            { from: 'lorentz', to: 'minkowski', kind: 'strong' },
+            { from: 'galileo', to: 'equiv', kind: 'weak' },
+            { from: 'minkowski', to: 'curvature', kind: 'strong' },
+            { from: 'equiv', to: 'curvature', kind: 'strong' },
+          ],
+        },
+
+        economics: {
+          meta: 'Domain Atlas · 32 concepts · Open Survey',
+          regions: [
+            { label: 'I · EQUILIBRIUM CORE', x: 34, y: 38, w: 176, h: 334, tint: 0 },
+            { label: 'II · FRICTIONS & GAMES', x: 226, y: 38, w: 174, h: 334, tint: 1 },
+            { label: 'III · MACRO & EMPIRICS', x: 416, y: 38, w: 172, h: 334, tint: 2 },
+          ],
+          tourOrder: ['marginal', 'gen-eq', 'game', 'asym', 'mech', 'keynes', 'causal'],
+          nodes: [
+            {
+              id: 'marginal', label: 'Marginal Revolution', x: 118, y: 120,
+              kicker: 'Region I · Value Theory',
+              summary: 'Replaced classical labor-cost theories with incremental utility and productivity at the margin, anchoring modern microeconomic optimization.',
+              quote: 'Primary works: W. S. Jevons (1871), Carl Menger (1871), and Léon Walras (1874) independently formalize marginal analysis.',
+              cite: 'Reference Shelf · Neoclassical Foundations',
+            },
+            {
+              id: 'gen-eq', label: 'General Equilibrium', x: 122, y: 286,
+              kicker: 'Region I · Welfare Benchmark',
+              summary: 'Established formal conditions under which decentralized competitive prices clear all markets simultaneously and achieve Pareto efficiency.',
+              quote: 'Primary reading: Kenneth J. Arrow & Gérard Debreu, “Existence of an Equilibrium for a Competitive Economy,” Econometrica (1954).',
+              cite: 'Reference Shelf · Competitive Markets',
+            },
+            {
+              id: 'game', label: 'Game Theory', x: 312, y: 108,
+              kicker: 'Region II · Strategic Interaction',
+              summary: 'Analyzes strategic interdependence where each agent’s optimal choice depends on expectations about others’ actions.',
+              quote: 'Primary readings: John von Neumann & Oskar Morgenstern (1944); John Nash, “Equilibrium Points in N-Person Games” (1950).',
+              cite: 'Reference Shelf · Non-Cooperative Equilibrium',
+            },
+            {
+              id: 'asym', label: 'Asymmetric Information', x: 310, y: 212,
+              kicker: 'Region II · Market Failure',
+              summary: 'Demonstrated how hidden quality (adverse selection) and hidden action (moral hazard) break down competitive pricing benchmarks.',
+              quote: 'Primary reading: George A. Akerlof, “The Market for ‘Lemons’: Quality Uncertainty and the Market Mechanism,” QJE (1970).',
+              cite: 'Reference Shelf · Information Economics',
+            },
+            {
+              id: 'mech', label: 'Mechanism Design', x: 318, y: 316,
+              kicker: 'Region II · Market Engineering',
+              summary: 'Inverts game theory to design auctions, matching markets, and contracts so rational agents reveal private information truthfully.',
+              quote: 'Primary readings: William Vickrey (1961), Leonid Hurwicz (1972), and Alvin Roth (1984) on incentive-compatible design.',
+              cite: 'Reference Shelf · Institutional Design',
+            },
+            {
+              id: 'keynes', label: 'Aggregate Demand', x: 500, y: 126,
+              kicker: 'Region III · Macroeconomics',
+              summary: 'Showed that nominal rigidities and fragile expectations can leave economies trapped in persistent involuntary unemployment.',
+              quote: 'Primary reading: John Maynard Keynes, The General Theory of Employment, Interest and Money (1936).',
+              cite: 'Reference Shelf · Stabilization Policy',
+            },
+            {
+              id: 'causal', label: 'Credibility Revolution', x: 504, y: 274,
+              kicker: 'Region III · Empirical Identification',
+              summary: 'Shifted applied economics toward transparent causal inference using natural experiments, difference-in-differences, and IV.',
+              quote: 'Primary reading: Joshua D. Angrist & Jörn-Steffen Pischke, “The Credibility Revolution in Empirical Economics,” JEP (2010).',
+              cite: 'Reference Shelf · Causal Inference',
+            },
+          ],
+          edges: [
+            { from: 'marginal', to: 'gen-eq', kind: 'strong' },
+            { from: 'gen-eq', to: 'asym', kind: 'strong' },
+            { from: 'game', to: 'asym', kind: 'weak' },
+            { from: 'game', to: 'mech', kind: 'strong' },
+            { from: 'asym', to: 'mech', kind: 'strong' },
+            { from: 'gen-eq', to: 'keynes', kind: 'weak' },
+            { from: 'keynes', to: 'causal', kind: 'weak' },
+            { from: 'asym', to: 'causal', kind: 'weak' },
+          ],
+        },
+      };
+
+      /* ============================================================
+         3. INTERACTIVE AUTO-PLAYING SHOWCASE ENGINE
+         ============================================================ */
+      const stagePane = document.getElementById('stage-canvas-pane');
+      const cameraEl = document.getElementById('stage-camera');
+      const backdropEl = document.getElementById('stage-backdrop');
+      const edgesEl = document.getElementById('stage-edges');
+      const nodesEl = document.getElementById('stage-nodes');
+      const stageMetaEl = document.getElementById('stage-meta');
+
+      const folioContent = document.getElementById('folio-content');
+      const folioKicker = document.getElementById('folio-kicker');
+      const folioTitle = document.getElementById('folio-title');
+      const folioSummary = document.getElementById('folio-summary');
+      const folioQuoteText = document.getElementById('folio-quote-text');
+      const folioCite = document.getElementById('folio-cite');
+      const folioLineage = document.getElementById('folio-lineage');
+      const folioCounter = document.getElementById('folio-counter');
+      const readToggleBtn = document.getElementById('read-toggle');
+
+      const tourToggleBtn = document.getElementById('tour-toggle');
+      const tourLabel = document.getElementById('tour-label');
+      const tourProgress = document.getElementById('tour-progress');
+      const tabBtns = Array.from(document.querySelectorAll('.stage-tab'));
+      const edBtns = Array.from(document.querySelectorAll('.edition-btn'));
+
+      const STEP_DURATION_MS = 3800;
+      let activeAtlasKey = 'darwin';
+      let activeEdition = 'atlas';
+      let userChoseEdition = false;
+      let activeIndex = 2; // Start on Natural Selection (most recognizable centerpiece)
+      let isPlaying = true;
+      let isStageVisible = true;
+      let stepStartedAt = performance.now();
+      let tourRafId = null;
+      const readSet = new Set(['dom-var', 'galileo', 'marginal']);
+
+      function getAtlas() {
+        return ATLASES[activeAtlasKey];
+      }
+
+      function getActiveNode() {
+        const atlas = getAtlas();
+        const id = atlas.tourOrder[activeIndex];
+        return atlas.nodes.find((n) => n.id === id) || atlas.nodes[0];
+      }
+
+      function buildStageBackdrop() {
+        const atlas = getAtlas();
+        const ed = activeEdition;
+        const parts = [];
+
+        if (ed === 'chart') {
+          // Subtle concentric meridian arcs
+          parts.push('<circle cx="310" cy="215" r="120" fill="none" stroke="var(--st-grid)" stroke-width="1"/>');
+          parts.push('<circle cx="310" cy="215" r="220" fill="none" stroke="var(--st-grid)" stroke-width="1"/>');
+          parts.push('<circle cx="310" cy="215" r="320" fill="none" stroke="var(--st-grid)" stroke-width="1" stroke-dasharray="3 5"/>');
+        }
+
+        atlas.regions.forEach((reg, idx) => {
+          const fillVar = `var(--st-region-${idx % 3})`;
+          if (ed === 'plate') {
+            parts.push(
+              `<rect x="${reg.x}" y="${reg.y}" width="${reg.w}" height="${reg.h}" fill="${fillVar}" stroke="var(--st-region-stroke)" stroke-width="0.9"/>`,
+              `<rect x="${reg.x + 3.5}" y="${reg.y + 3.5}" width="${reg.w - 7}" height="${reg.h - 7}" fill="url(#plate-hatch)" stroke="var(--st-region-stroke)" stroke-width="0.5" opacity="0.7"/>`
+            );
+          } else {
+            parts.push(
+              `<rect x="${reg.x}" y="${reg.y}" width="${reg.w}" height="${reg.h}" fill="${fillVar}" stroke="var(--st-region-stroke)" stroke-width="0.8" stroke-dasharray="${ed === 'atlas' ? '2 3' : 'none'}"/>`
+            );
+          }
+          parts.push(
+            `<text class="st-region-label" x="${reg.x + 12}" y="${reg.y + 20}">${reg.label}</text>`
+          );
+        });
+
+        backdropEl.innerHTML = parts.join('');
+      }
+
+      function renderStageGraph() {
+        const atlas = getAtlas();
+        const current = getActiveNode();
+        const nodeMap = Object.fromEntries(atlas.nodes.map((n) => [n.id, n]));
+
+        const upstreamIds = new Set();
+        const downstreamIds = new Set();
+        atlas.edges.forEach((e) => {
+          if (e.to === current.id) upstreamIds.add(e.from);
+          if (e.from === current.id) downstreamIds.add(e.to);
+        });
+
+        // Subtle camera glide toward focused concept
+        const panX = (310 - current.x) * 0.14;
+        const panY = (215 - current.y) * 0.14;
+        cameraEl.style.transform = `translate(${panX.toFixed(1)}px, ${panY.toFixed(1)}px) scale(1.035)`;
+
+        // Render edges
+        const edgeHtml = atlas.edges.map((e) => {
+          const a = nodeMap[e.from];
+          const b = nodeMap[e.to];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const sx = a.x + (dx / dist) * 10;
+          const sy = a.y + (dy / dist) * 10;
+          const ex = b.x - (dx / dist) * 12;
+          const ey = b.y - (dy / dist) * 12;
+
+          let d;
+          if (activeEdition === 'plate') {
+            const midX = (sx + ex) * 0.5;
+            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} C${midX.toFixed(1)} ${sy.toFixed(1)}, ${midX.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+          } else {
+            const mx = (sx + ex) * 0.5;
+            const my = (sy + ey) * 0.5 - Math.min(22, Math.abs(dx) * 0.09);
+            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+          }
+
+          let cls = 'st-edge' + (e.kind === 'weak' ? ' weak' : '');
+          let marker = 'url(#arr-base)';
+          if (e.to === current.id) {
+            cls += ' upstream';
+            marker = 'url(#arr-up)';
+          } else if (e.from === current.id) {
+            cls += ' downstream';
+            marker = 'url(#arr-down)';
+          } else {
+            cls += ' dimmed';
+          }
+          return `<path class="${cls}" d="${d}" marker-end="${marker}"/>`;
+        }).join('');
+        edgesEl.innerHTML = edgeHtml;
+
+        // Render nodes
+        const nodeHtml = atlas.nodes.map((n) => {
+          const isAct = n.id === current.id;
+          const isUp = upstreamIds.has(n.id);
+          const isDown = downstreamIds.has(n.id);
+          const isRead = readSet.has(n.id);
+          let cls = 'st-node';
+          if (isAct) cls += ' active';
+          else if (isUp) cls += ' upstream';
+          else if (isDown) cls += ' downstream';
+          else cls += ' dimmed';
+          if (isRead) cls += ' is-read';
+
+          const r = isAct ? 7 : 6;
+          const isTopCenter = n.y < 130 && n.x > 220 && n.x < 400;
+          const lblY = isTopCenter ? n.y - 15 : n.y + 23;
+          return (
+            `<g class="${cls}" data-node-id="${n.id}" tabindex="0" role="button" aria-label="${n.label}">` +
+            `<circle class="ring-pulse" cx="${n.x}" cy="${n.y}" r="10"/>` +
+            `<circle class="halo" cx="${n.x}" cy="${n.y}" r="11.5"/>` +
+            `<circle class="dot" cx="${n.x}" cy="${n.y}" r="${r}"/>` +
+            `<circle class="pin" cx="${n.x}" cy="${n.y}" r="1.4"/>` +
+            `<path class="read-check" d="M${n.x - 2.6} ${n.y + 0.2} l1.8 1.8 3.6-3.8"/>` +
+            `<text class="lbl" x="${n.x}" y="${lblY}" text-anchor="middle">${n.label}</text>` +
+            `</g>`
+          );
+        }).join('');
+        nodesEl.innerHTML = nodeHtml;
+
+        nodesEl.querySelectorAll('.st-node').forEach((g) => {
+          g.addEventListener('click', () => {
+            const idx = atlas.tourOrder.indexOf(g.dataset.nodeId);
+            if (idx !== -1) {
+              pauseTour();
+              selectNodeIndex(idx, true);
+            }
+          });
+        });
+      }
+
+      function renderFolio(animate = false) {
+        const atlas = getAtlas();
+        const current = getActiveNode();
+        const nodeMap = Object.fromEntries(atlas.nodes.map((n) => [n.id, n]));
+
+        const applyText = () => {
+          folioKicker.textContent = current.kicker;
+          folioTitle.textContent = current.label;
+          folioSummary.textContent = current.summary;
+          folioQuoteText.textContent = current.quote;
+          folioCite.textContent = current.cite;
+          stageMetaEl.textContent = atlas.meta;
+          readToggleBtn.classList.toggle('active', readSet.has(current.id));
+
+          const up = [];
+          const down = [];
+          atlas.edges.forEach((e) => {
+            if (e.to === current.id) up.push(nodeMap[e.from]);
+            if (e.from === current.id) down.push(nodeMap[e.to]);
+          });
+
+          const rows = [];
+          if (up.length) {
+            rows.push(
+              `<div class="lineage-row"><span class="lineage-tag up">Upstream</span>` +
+              up.map((n) => `<button class="lineage-jump" type="button" data-jump="${n.id}">${n.label}</button>`).join('') +
+              `</div>`
+            );
+          }
+          if (down.length) {
+            rows.push(
+              `<div class="lineage-row"><span class="lineage-tag down">Downstream</span>` +
+              down.map((n) => `<button class="lineage-jump" type="button" data-jump="${n.id}">${n.label}</button>`).join('') +
+              `</div>`
+            );
+          }
+          folioLineage.innerHTML = rows.join('');
+          folioLineage.querySelectorAll('[data-jump]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = atlas.tourOrder.indexOf(btn.dataset.jump);
+              if (idx !== -1) {
+                pauseTour();
+                selectNodeIndex(idx, true);
+              }
+            });
+          });
+
+          const numStr = String(activeIndex + 1).padStart(2, '0');
+          const totStr = String(atlas.tourOrder.length).padStart(2, '0');
+          folioCounter.textContent = `${numStr} / ${totStr} · ${isPlaying ? 'Auto-touring' : 'Interactive'}`;
+        };
+
+        if (animate) {
+          folioContent.classList.add('fading');
+          setTimeout(() => {
+            applyText();
+            folioContent.classList.remove('fading');
+          }, 130);
+        } else {
+          applyText();
+        }
+      }
+
+      function selectNodeIndex(idx, animate = true) {
+        const atlas = getAtlas();
+        activeIndex = ((idx % atlas.tourOrder.length) + atlas.tourOrder.length) % atlas.tourOrder.length;
+        stepStartedAt = performance.now();
+        renderStageGraph();
+        renderFolio(animate);
+      }
+
+      function setStageEdition(ed, fromUser = false) {
+        activeEdition = ed;
+        if (fromUser) userChoseEdition = true;
+        stagePane.setAttribute('data-stage-edition', ed);
+        edBtns.forEach((b) => b.classList.toggle('active', b.dataset.ed === ed));
+        buildStageBackdrop();
+        renderStageGraph();
+      }
+
+      function switchAtlas(key, fromUser = false) {
+        activeAtlasKey = key;
+        activeIndex = 2;
+        stepStartedAt = performance.now();
+        tabBtns.forEach((t) => {
+          const on = t.dataset.atlas === key;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        if (fromUser) pauseTour();
+        buildStageBackdrop();
+        renderStageGraph();
+        renderFolio(true);
+      }
+
+      function pauseTour() {
+        isPlaying = false;
+        tourToggleBtn.classList.add('paused');
+        tourLabel.textContent = 'Resume';
+        tourProgress.style.width = '0%';
+        renderFolio(false);
+      }
+
+      function resumeTour() {
+        isPlaying = true;
+        stepStartedAt = performance.now();
+        tourToggleBtn.classList.remove('paused');
+        tourLabel.textContent = 'Auto';
+        renderFolio(false);
+        startTourLoop();
+      }
+
+      function tourTick(now) {
+        if (!isPlaying || !isStageVisible) {
+          tourRafId = null;
+          return;
+        }
+        const elapsed = now - stepStartedAt;
+        const pct = Math.min(100, (elapsed / STEP_DURATION_MS) * 100);
+        tourProgress.style.width = `${pct.toFixed(2)}%`;
+
+        if (elapsed >= STEP_DURATION_MS) {
+          stepStartedAt = now;
+          const atlas = getAtlas();
+          const nextIdx = (activeIndex + 1) % atlas.tourOrder.length;
+          // Gently showcase editions when wrapping around (if user hasn't locked an edition)
+          if (nextIdx === 0 && !userChoseEdition) {
+            const cycle = ['atlas', 'plate', 'chart'];
+            const nextEd = cycle[(cycle.indexOf(activeEdition) + 1) % cycle.length];
+            setStageEdition(nextEd, false);
+          }
+          selectNodeIndex(nextIdx, true);
+        }
+        tourRafId = requestAnimationFrame(tourTick);
+      }
+
+      function startTourLoop() {
+        if (tourRafId !== null || !isPlaying || !isStageVisible) return;
+        stepStartedAt = performance.now();
+        tourRafId = requestAnimationFrame(tourTick);
+      }
+
+      // Bind showcase controls
+      tabBtns.forEach((btn) => btn.addEventListener('click', () => switchAtlas(btn.dataset.atlas, true)));
+      edBtns.forEach((btn) => btn.addEventListener('click', () => {
+        pauseTour();
+        setStageEdition(btn.dataset.ed, true);
+      }));
+      tourToggleBtn.addEventListener('click', () => {
+        if (isPlaying) pauseTour();
+        else resumeTour();
+      });
+      document.getElementById('step-prev').addEventListener('click', () => {
+        pauseTour();
+        selectNodeIndex(activeIndex - 1, true);
+      });
+      document.getElementById('step-next').addEventListener('click', () => {
+        pauseTour();
+        selectNodeIndex(activeIndex + 1, true);
+      });
+      readToggleBtn.addEventListener('click', () => {
+        const cur = getActiveNode();
+        if (readSet.has(cur.id)) readSet.delete(cur.id);
+        else readSet.add(cur.id);
+        pauseTour();
+        renderStageGraph();
+        renderFolio(false);
+      });
+
+      // Pause auto-tour automatically when stage scrolls out of viewport
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          isStageVisible = entries[0].isIntersecting;
+          if (isStageVisible && isPlaying) startTourLoop();
+        }, { threshold: 0.15 });
+        io.observe(stageShell);
+      }
+
+      /* ============================================================
+         4. PLATFORM DETECTION, COPY SKILL, THEME TOGGLE
+         ============================================================ */
+      function detectPlatform() {
+        const ua = (navigator.userAgent || '').toLowerCase();
+        if (ua.includes('mac')) return 'mac-arm64';
+        if (ua.includes('win')) return 'win';
+        if (ua.includes('linux')) return 'linux';
+        return 'mac-arm64';
+      }
+
+      const detected = detectPlatform();
+      const recRow = document.querySelector(`.dl-row[data-os="${detected}"]`);
+      if (recRow) {
+        recRow.classList.add('recommended');
+        const badge = recRow.querySelector('.dl-os-rec');
+        if (badge) badge.hidden = false;
+      }
+      // Direct downloads from the latest GitHub release (the markup links a fixed release if this fails).
+      (function linkLatestRelease() {
+        const pick = {
+          'mac-arm64': /arm64\.dmg$/i,
+          'mac-x64': /(x64|intel)\.dmg$/i,
+          'win': /setup.*\.exe$/i,
+          'linux': /\.appimage$/i,
+          'win-portable': /^(?!.*setup).*\.exe$/i,
+          'linux-deb': /\.deb$/i,
+        };
+        const mb = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+        fetch('https://api.github.com/repos/Gjl1u9/tabula/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((rel) => {
+            if (!rel || !Array.isArray(rel.assets)) return;
+            const find = (key) => rel.assets.find((a) => pick[key].test(a.name));
+            document.querySelectorAll('.dl-row[data-os]').forEach((row) => {
+              const asset = find(row.dataset.os);
+              if (!asset) return;
+              row.href = asset.browser_download_url;
+              row.hidden = false;
+              const size = row.querySelector('[data-size]');
+              if (size) size.textContent = mb(asset.size);
+            });
+            document.querySelectorAll('[data-extra]').forEach((a) => {
+              const asset = find(a.dataset.extra);
+              if (asset) a.href = asset.browser_download_url;
+            });
+            if (rel.tag_name) document.getElementById('dl-version').textContent = `${rel.tag_name} · GitHub Releases`;
+          })
+          .catch(() => {});
+      })();
+
+      const heroLabel = document.getElementById('hero-download-label');
+      if (detected === 'mac-arm64') heroLabel.textContent = 'Download for macOS';
+      else if (detected === 'win') heroLabel.textContent = 'Download for Windows';
+      else if (detected === 'linux') heroLabel.textContent = 'Download for Linux';
+
+      const copyBtn = document.getElementById('copy-skill');
+      const cmdText = document.getElementById('skill-cmd').textContent;
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(cmdText); } catch (_) {}
+        copyBtn.textContent = 'Copied';
+        copyBtn.classList.add('copied');
+        showToast('Copied install command');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 1600);
+      });
+
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIco = document.getElementById('theme-ico');
+      function updateThemeIcon(theme) {
+        if (theme === 'dark') {
+          themeIco.innerHTML = '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>';
+        } else {
+          themeIco.innerHTML = '<path d="M13.2 9.9A5.6 5.6 0 0 1 6.1 2.8a5.7 5.7 0 1 0 7.1 7.1Z"/>';
+        }
+      }
+      themeBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        updateThemeIcon(next);
+        if (!userChoseEdition) {
+          setStageEdition(next === 'dark' ? 'chart' : 'atlas', false);
+        }
+        rebuildColors();
+        renderRipples();
+      });
+
+      // Boot everything
+      rebuildColors();
+      resize();
+      window.addEventListener('resize', resize);
+      buildStageBackdrop();
+      renderStageGraph();
+      renderFolio(false);
+      startTourLoop();
+
+      // Subtle welcome ripple in outer margin
+      setTimeout(() => {
+        emitRipple(width * 0.14, height * 0.24, 0.85, true);
+      }, 320);
+    })();
+  </script>
+</body>
+</html>
