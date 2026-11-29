@@ -14,10 +14,10 @@ export const READ_SCHEMA = obj({
   landmarks: arr(obj({ name: str, gist: str })),
   people: arr(obj({ name: str, role: str })),
   back_references: arr(str),
-  quotes: arr(obj({ text: str, why: str })),
+  quotes: arr(obj({ start: str, end: str, why: str })),
 });
 
-export function readPrompt({ book, section }) {
+export function readPrompt({ book, section, withQuotes = true }) {
   const system =
     `You read one section of "${book.title}" by ${book.author} to prepare a reading atlas: a map of the ideas a reader must hold to follow the work. ` +
     'Report only what the section says; add no outside knowledge. Write the notes in English.';
@@ -28,7 +28,9 @@ export function readPrompt({ book, section }) {
     '- landmarks: candidate landmark ideas introduced or developed here, each with a name and a one-sentence gist. Usually 1-4.\n' +
     '- people: people who matter to the argument, with their role in it.\n' +
     '- back_references: ideas from earlier sections this one explicitly builds on.\n' +
-    '- quotes: one to three representative passages (a thesis, a definition, a decisive remark), each one to three sentences copied character for character from the section text, in its original language, with a short note on why it matters. Skip passages broken by footnote markers or layout artifacts.';
+    (withQuotes
+      ? '- quotes: one to three representative passages (a thesis, a definition, a decisive remark) of one to three sentences each. Do not copy a passage out: give only its first 6-10 words (start) and its last 4-8 words (end), exactly as printed, so it can be located in the text; plus a short note on why it matters. Skip passages broken by footnote markers or layout artifacts.'
+      : '- quotes: return an empty list.');
   return { system, user };
 }
 
@@ -78,7 +80,7 @@ export function designPrompt({ book, sections, notes, prefs, rules }) {
 // ---------------------------------------------------------------- write
 
 export const WRITE_SCHEMA = obj({
-  nodes: arr(obj({ id: str, content_md: str, excerpt_text: str, excerpt_attribution: str })),
+  nodes: arr(obj({ id: str, content_md: str, excerpt_quote_id: str, excerpt_attribution: str })),
 });
 
 export function writeSystem({ rules, prefs, design }) {
@@ -95,7 +97,7 @@ export function writeSystem({ rules, prefs, design }) {
   ];
 }
 
-export function writeUser({ batch, sectionsById, design }) {
+export function writeUser({ batch, sectionsById, design, candidates }) {
   const titleOf = new Map(design.nodes.map((n) => [n.id, n.title]));
   const specs = batch.map((n) => {
     const up = design.edges.filter((e) => e.to === n.id).map((e) => `${titleOf.get(e.from)} (${e.relation})`);
@@ -104,11 +106,11 @@ export function writeUser({ batch, sectionsById, design }) {
   });
   const files = [...new Set(batch.map((n) => n.section_file))];
   const texts = files.map((f) => `<section file="${f}">\n${sectionsById.get(f)?.text ?? ''}\n</section>`).join('\n\n');
+  const cands = candidates.map((q) => `[${q.id}] (${q.file}) ${q.text}`).join('\n');
   return (
-    `${texts}\n\nWrite these nodes:\n${JSON.stringify(specs, null, 1)}\n\n` +
+    `${texts}\n\nCandidate excerpts (verbatim passages already located in the text):\n${cands || '(none)'}\n\nWrite these nodes:\n${JSON.stringify(specs, null, 1)}\n\n` +
     'For each node return content_md (2-3 paragraphs at the audience length: what the idea is, how the work argues it, what it sets up downstream), ' +
-    'excerpt_text (one to three sentences copied character for character from the section text above that best represent the node, or "" when no line does; ' +
-    'never choose a passage that contains a layout artifact such as a running header, a page number, a footnote marker, or a word split across a page break), ' +
+    'excerpt_quote_id (the id of the candidate that best represents the node, or "" when none fits; never one containing a layout artifact such as a running header, page number, or footnote marker; use each candidate at most once), ' +
     'and excerpt_attribution (the author or the speaker quoted; "" when there is no excerpt).'
   );
 }

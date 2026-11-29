@@ -35,7 +35,31 @@ export function slug(s, fallback = 'item') {
   return out || fallback;
 }
 
-const APPARATUS = /^(title page|copyright|contents|table of contents|index|notes?( \d+)?|bibliography|references|acknowledg|about the author|newsletter|dedication|epigraph|permissions|also by|praise for|cover)/i;
+// Characters that differ between the model's rendering and the printed text.
+const FLEX = { "'": "['’‘]", '’': "['’‘]", '‘': "['’‘]", '"': '["“”]', '“': '["“”]', '”': '["“”]', '-': '[-–—]', '–': '[-–—]', '—': '[-–—]' };
+const anchorRegex = (words) =>
+  words
+    .trim()
+    .split(/\s+/)
+    .map((w) => [...w].map((ch) => FLEX[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(''))
+    .join('\\s+');
+
+/**
+ * Locate a passage from its first and last words and return the exact text between them, so an
+ * excerpt is verbatim by construction and the model never has to reproduce the passage itself.
+ */
+export function resolveAnchor(text, start, end, maxChars = 900) {
+  if (!start?.trim() || !end?.trim()) return null;
+  const s = new RegExp(anchorRegex(start)).exec(text);
+  if (!s) return null;
+  const tail = text.slice(s.index, s.index + maxChars);
+  const e = new RegExp(anchorRegex(end)).exec(tail.slice(Math.max(0, s[0].length - end.length)));
+  if (!e) return null;
+  const stop = Math.max(0, s[0].length - end.length) + e.index + e[0].length;
+  return tail.slice(0, stop).replace(/\s+/g, ' ').trim();
+}
+
+const APPARATUS = /^(title page|title$|half title|copyright|contents|table of contents|index|notes?( \d+)?|bibliography|references|acknowledg|about the author|newsletter|dedication|epigraph|permissions|also by|praise for|reviews?$|photo credits|cover)/i;
 
 /** Body vs apparatus (see skills/tabula-atlas/references/source-mode.md step 1). */
 export function isBody(section) {

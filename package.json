@@ -74,6 +74,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
-    "openai": "^7.65.0"
+    "openai": "^7.65.0",
+    "pdfjs-dist": "^6.5.438"
   }
 }

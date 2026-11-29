@@ -14,7 +14,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { LLM, pool, StageError, providerOf, KEY_ENV } from './lib/llm.mjs';
-import { loadCorpus, quoteMatches, slug, isBody } from './lib/text.mjs';
+import { loadCorpus, quoteMatches, slug, isBody, resolveAnchor } from './lib/text.mjs';
+import { extractPdf } from './lib/extract.mjs';
 import {
   READ_SCHEMA, DESIGN_SCHEMA, WRITE_SCHEMA, FIGURES_SCHEMA,
   readPrompt, designPrompt, formatRules, writeSystem, writeUser, figuresUser,
@@ -67,13 +68,13 @@ const log = (...m) => console.log('[harness]', ...m);
 
 const SENTENCE = /[^.!?\n]{40,280}[.!?]/g;
 const mockRead = (s) => {
-  const sentences = (s.text.match(SENTENCE) || []).filter((t) => !/[一-鿿]/.test(t)).map((t) => t.trim());
+  const sentences = (s.text.match(SENTENCE) || []).filter((t) => !/[一-鿿]/.test(t)).map((t) => t.trim().split(/\s+/));
   return {
-    argument: sentences.slice(0, 3).join(' '),
-    landmarks: [{ name: s.title, gist: sentences[0] || s.title }],
+    argument: sentences.slice(0, 3).map((w) => w.join(' ')).join(' '),
+    landmarks: [{ name: s.title, gist: sentences[0]?.join(' ') || s.title }],
     people: [],
     back_references: [],
-    quotes: sentences.slice(0, 2).map((text) => ({ text, why: 'mock' })),
+    quotes: sentences.slice(0, 2).map((w) => ({ start: w.slice(0, 6).join(' '), end: w.slice(-4).join(' '), why: 'mock' })),
   };
 };
 const mockDesign = (book, notes) => {
@@ -202,8 +203,9 @@ async function main() {
   const t0 = Date.now();
   const save = (name, data) => fs.writeFileSync(path.join(runDir, name), typeof data === 'string' ? data : JSON.stringify(data, null, 2));
 
-  // 1. extract
-  py('extract_source.py', [args.source, sourceDir]);
+  // 1. extract (PDF in JS via pdf.js, as the desktop app will; EPUB still through the skill's Python script)
+  if (args.source.toLowerCase().endsWith('.pdf')) await extractPdf(args.source, sourceDir);
+  else py('extract_source.py', [args.source, sourceDir]);
   const index = JSON.parse(fs.readFileSync(path.join(sourceDir, 'index.json'), 'utf-8'));
   const book = { title: index.title || args.id, author: index.author || 'Unknown' };
   let body = index.sections.filter(isBody).map((s) => ({ ...s, text: fs.readFileSync(path.join(sourceDir, s.file), 'utf-8') }));
@@ -212,16 +214,40 @@ async function main() {
   const sectionsById = new Map(body.map((s) => [s.file, s]));
   log(`extract: ${index.sections.length} sections, ${body.length} body sections, prefs=${JSON.stringify(prefs)}`);
 
-  // 2. read (map)
+  // 2. read (map). Quotes come back as first/last-word anchors and are cut from the text locally.
+  // A content-filtered section is retried without quotes, then skipped, instead of failing the run.
+  const filtered = [];
+  let quoteSeq = 0;
   const notes = await pool(body, 4, async (s) => {
-    const { system, user } = readPrompt({ book, section: s });
-    const n = await llm.json({ stage: 'read', label: s.file, model: args.readModel, effort: args.effort, system, user, schema: READ_SCHEMA, maxTokens: 16000, mockFn: () => mockRead(s) });
-    n.quotes = n.quotes.map((q) => ({ ...q, verified: quoteMatches(q.text, corpus) }));
-    return { file: s.file, title: s.title, ...n };
+    const call = (withQuotes) => {
+      const { system, user } = readPrompt({ book, section: s, withQuotes });
+      return llm.json({ stage: 'read', label: `${s.file}${withQuotes ? '' : ' (no quotes)'}`, model: args.readModel, effort: args.effort, system, user, schema: READ_SCHEMA, maxTokens: 16000, mockFn: () => mockRead(s) });
+    };
+    let n;
+    try {
+      n = await call(true);
+    } catch (err) {
+      if (!(err instanceof StageError) || err.kind !== 'content_filter') throw err;
+      filtered.push(`${s.file}: filtered with quotes`);
+      try {
+        n = await call(false);
+      } catch (err2) {
+        if (!(err2 instanceof StageError) || err2.kind !== 'content_filter') throw err2;
+        filtered.push(`${s.file}: filtered without quotes, skipped`);
+        n = { argument: '', landmarks: [], people: [], back_references: [], quotes: [] };
+      }
+    }
+    const asked = n.quotes.length;
+    n.quotes = n.quotes
+      .map((q) => ({ why: q.why, text: resolveAnchor(s.text, q.start, q.end) }))
+      .filter((q) => q.text && quoteMatches(q.text, corpus))
+      .map((q) => ({ id: `q${++quoteSeq}`, ...q }));
+    return { file: s.file, title: s.title, quotes_asked: asked, ...n };
   });
   save('notes.json', notes);
-  const quotes = notes.flatMap((n) => n.quotes);
-  log(`read: ${notes.length} sections, ${quotes.filter((q) => q.verified).length}/${quotes.length} reader quotes verbatim`);
+  const asked = notes.reduce((a, n) => a + n.quotes_asked, 0);
+  const located = notes.reduce((a, n) => a + n.quotes.length, 0);
+  log(`read: ${notes.length} sections, ${located}/${asked} quote anchors located verbatim${filtered.length ? `, content filter: ${filtered.join('; ')}` : ''}`);
 
   // 3. design (reduce)
   const rules = formatRules(SKILL);
@@ -237,14 +263,24 @@ async function main() {
     if (last && last.length < 5) last.push(n); else batches.push([n]);
   }
   const system = writeSystem({ rules, prefs, design });
-  const verifiedBySection = new Map(notes.map((n) => [n.file, n.quotes.filter((q) => q.verified)]));
-  const writtenBatches = await pool(batches, 3, (batch, i) =>
-    llm.json({
+  const quotesBySection = new Map(notes.map((n) => [n.file, n.quotes]));
+  const quoteById = new Map(notes.flatMap((n) => n.quotes.map((q) => [q.id, q.text])));
+  const writtenBatches = await pool(batches, 3, async (batch, i) => {
+    const candidates = [...new Set(batch.map((n) => n.section_file))].flatMap((f) => (quotesBySection.get(f) || []).map((q) => ({ ...q, file: f })));
+    const request = () => llm.json({
       stage: 'write', label: `batch-${i + 1}`, model: args.writeModel, effort: args.effort, system,
-      user: writeUser({ batch, sectionsById, design }), schema: WRITE_SCHEMA, maxTokens: 32000,
-      mockFn: () => ({ nodes: batch.map((n) => ({ id: n.id, content_md: n.gist, excerpt_text: verifiedBySection.get(n.section_file)?.[0]?.text || '', excerpt_attribution: book.author })) }),
-    }));
-  const written = new Map(writtenBatches.flatMap((b) => b.nodes).map((n) => [n.id, n]));
+      user: writeUser({ batch, sectionsById, design, candidates }), schema: WRITE_SCHEMA, maxTokens: 32000,
+      mockFn: () => ({ nodes: batch.map((n) => ({ id: n.id, content_md: n.gist, excerpt_quote_id: quotesBySection.get(n.section_file)?.[0]?.id || '', excerpt_attribution: book.author })) }),
+    });
+    try {
+      return await request();
+    } catch (err) {
+      if (!(err instanceof StageError) || err.kind !== 'content_filter') throw err;
+      filtered.push(`write batch-${i + 1}: filtered, nodes fall back to their gist`);
+      return { nodes: [] };
+    }
+  });
+  const written = new Map(writtenBatches.flatMap((b) => b.nodes).map((n) => [n.id, { ...n, excerpt_text: quoteById.get(n.excerpt_quote_id) || '' }]));
   let bios = new Map();
   if (design.figures.length) {
     const f = await llm.json({ stage: 'write', label: 'figures', model: args.writeModel, effort: args.effort, system, user: figuresUser({ design, notes }), schema: FIGURES_SCHEMA, maxTokens: 32000, mockFn: () => ({ figures: [] }) });
@@ -272,8 +308,8 @@ async function main() {
     run: path.basename(runDir), source: path.basename(args.source), mock: Boolean(args.mock), prefs,
     models: { read: args.readModel, design: args.designModel, write: args.writeModel }, effort: args.effort,
     wall_seconds: Math.round((Date.now() - t0) / 1000), cost_usd: Number(total.cost.toFixed(4)), tokens: total, stages,
-    result: { valid, nodes: final.nodes.length, edges: final.edges.length, regions: final.regions.length, chapters: final.chapters.length, figures: final.figures.length, excerpts, reader_quotes_verbatim: `${quotes.filter((q) => q.verified).length}/${quotes.length}` },
-    repairs, validator: validateOut.trim().split('\n').slice(0, 12),
+    result: { valid, nodes: final.nodes.length, edges: final.edges.length, regions: final.regions.length, chapters: final.chapters.length, figures: final.figures.length, excerpts, quote_anchors_located: `${located}/${asked}` },
+    content_filter: filtered, repairs, validator: validateOut.trim().split('\n').slice(0, 12),
   };
   save('metrics.json', metrics);
   log(`done in ${metrics.wall_seconds}s, $${metrics.cost_usd}, valid=${valid}, ${excerpts} excerpts, repairs=${JSON.stringify(repairs)}`);

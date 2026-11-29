@@ -33,13 +33,19 @@ export function costOf(model, usage) {
   );
 }
 
-export class StageError extends Error {}
+export class StageError extends Error {
+  constructor(message, kind = 'error') {
+    super(message);
+    this.kind = kind; // 'content_filter' | 'refusal' | 'truncated' | 'error'
+  }
+}
 
 export class LLM {
   constructor({ cacheDir, mock = false, useCache = true }) {
     this.cacheDir = cacheDir;
     this.mock = mock;
-    this.useCache = useCache;
+    // Mock responses depend on the harness code, not only on the request, so they are never cached.
+    this.useCache = useCache && !mock;
     this.clients = {};
     this.calls = [];
     fs.mkdirSync(cacheDir, { recursive: true });
@@ -99,7 +105,7 @@ export class LLM {
     }
 
     const ms = Date.now() - t0;
-    fs.writeFileSync(cacheFile, JSON.stringify({ stage, label, usage, stop_reason: stop, data }, null, 1));
+    if (!this.mock) fs.writeFileSync(cacheFile, JSON.stringify({ stage, label, usage, stop_reason: stop, data }, null, 1));
     this.calls.push({ stage, label, model, effort, usage, cost: costOf(model, usage), ms, cached: false, stop });
     return data;
   }
@@ -119,8 +125,8 @@ export class LLM {
       if (err instanceof Anthropic.APIError) throw new StageError(`${stage}/${label}: API ${err.status} ${err.message}`);
       throw err;
     }
-    if (message.stop_reason === 'refusal') throw new StageError(`${stage}/${label}: refused (${message.stop_details?.category ?? 'unknown'})`);
-    if (message.stop_reason === 'max_tokens') throw new StageError(`${stage}/${label}: output truncated at max_tokens=${maxTokens}`);
+    if (message.stop_reason === 'refusal') throw new StageError(`${stage}/${label}: refused (${message.stop_details?.category ?? 'unknown'})`, 'refusal');
+    if (message.stop_reason === 'max_tokens') throw new StageError(`${stage}/${label}: output truncated at max_tokens=${maxTokens}`, 'truncated');
     const text = message.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
     return { text, usage: message.usage, stop: message.stop_reason };
   }
@@ -134,8 +140,11 @@ export class LLM {
       throw err;
     }
     const refusal = response.output?.flatMap((o) => o.content || []).find((c) => c.type === 'refusal');
-    if (refusal) throw new StageError(`${stage}/${label}: refused (${refusal.refusal})`);
-    if (response.status === 'incomplete') throw new StageError(`${stage}/${label}: incomplete (${response.incomplete_details?.reason ?? 'unknown'}, max_output_tokens=${maxTokens})`);
+    if (refusal) throw new StageError(`${stage}/${label}: refused (${refusal.refusal})`, 'refusal');
+    if (response.status === 'incomplete') {
+      const reason = response.incomplete_details?.reason ?? 'unknown';
+      throw new StageError(`${stage}/${label}: incomplete (${reason}, max_output_tokens=${maxTokens})`, reason === 'content_filter' ? 'content_filter' : reason === 'max_output_tokens' ? 'truncated' : 'error');
+    }
     if (response.status !== 'completed') throw new StageError(`${stage}/${label}: status ${response.status} ${response.error?.message ?? ''}`);
     // Normalize to the Anthropic-style usage fields the metrics use. OpenAI's input_tokens includes
     // cached reads and cache writes; output_tokens includes reasoning tokens.
