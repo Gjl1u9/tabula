@@ -44,11 +44,15 @@ def make_handler(default_atlas_path: Path):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(APP_DIR), **kwargs)
 
+        def end_headers(self):
+            # Local preview server: never let the browser reuse a stale app.js / styles.css.
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
         def _send_bytes(self, data: bytes, content_type: str, status: int = 200):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
 

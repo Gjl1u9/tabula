@@ -54,3 +54,13 @@ A curated log of non-trivial performance, rendering, state, and CSS traps encoun
 - **Root Cause**: Verification ran only `if source_dir.exists()`, so a mistyped or empty directory skipped the check without any message.
 - **Rule**: A requested verification that cannot run is an error, never a skip. The validator now fails on a missing or empty corpus directory and prints the count of verified excerpts it matched, so the generation Skill can check that count equals the excerpts it marked `verified`.
 
+## 10. `Object.assign(state, index)` Clobbered the Highlight Mode
+- **Symptom**: On the first load of any atlas, hovering a node showed no lineage or highlight; it started working only after a node was opened and the folio closed.
+- **Root Cause**: `init()` copied `buildGraphIndex()` into `state` with `Object.assign`. The index's `mode` field (the atlas kind, `'source'` / `'domain'`) overwrote `state.mode` (the highlight state machine, `{ type: 'overview' }`), so the hover guard `state.mode.type === 'overview'` failed until the first `setMode()`.
+- **Rule**: Never spread a data object into `state` wholesale when names can collide. Destructure the colliding keys out first (`const { mode: atlasMode, ...idx } = …`). The desktop smoke test now asserts first-load hover highlighting.
+
+## 11. Stale `app.js` in the Local Preview Server
+- **Symptom**: Edits to `app/*.js` did not take effect in the browser even after navigating again.
+- **Root Cause**: `server.py` served static files through `SimpleHTTPRequestHandler` with `Last-Modified` and no `Cache-Control`, so the browser reused cached scripts.
+- **Rule**: The preview server sends `Cache-Control: no-store` on every response (`end_headers` override).
+

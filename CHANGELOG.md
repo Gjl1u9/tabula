@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `validate_atlas.py` reported `VALID` when the source text directory was missing or empty, silently skipping excerpt verification; this is now an error.
+- Hovering a node right after opening an atlas showed no lineage highlight until a node had been opened and closed once: `init()` overwrote the highlight mode with the atlas kind. The desktop smoke test now checks first-load hover.
+- `server.py` now sends `Cache-Control: no-store` for static files, so edited scripts are never served stale during local preview.
 
 ## [0.1.0] - 2026-11-29
 

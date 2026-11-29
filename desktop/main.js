@@ -442,6 +442,15 @@ async function runSmokeTest() {
       expected: data && { title: data.meta.title, nodes: data.nodes.length, regions: data.regions.length, edges: data.edges.length },
       macClass: document.documentElement.classList.contains('is-desktop-mac'),
       ready: document.getElementById('viewport').classList.contains('is-ready'),
+      // First-load hover must highlight lineage (regression: state.mode clobbered by the atlas kind).
+      hoverHighlights: (() => {
+        const node = document.querySelector('.city-node');
+        if (!node) return false;
+        node.dispatchEvent(new MouseEvent('mouseenter'));
+        const lit = [...document.querySelectorAll('.route-line')].some((p) => Number(p.getAttribute('stroke-opacity')) >= 0.8);
+        node.dispatchEvent(new MouseEvent('mouseleave'));
+        return lit;
+      })(),
     };
   })()`);
 
@@ -468,6 +477,7 @@ async function runSmokeTest() {
     viewerInfo.nodes === viewerInfo.expected.nodes &&
     viewerInfo.regions === viewerInfo.expected.regions &&
     viewerInfo.edges === viewerInfo.expected.edges &&
+    viewerInfo.hoverHighlights &&
     viewerInfo.ready;
 
   console.log(JSON.stringify({ ok, libInfo, viewerInfo, errors }, null, 2));

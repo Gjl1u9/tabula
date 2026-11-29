@@ -2127,9 +2127,11 @@
     }
     state.atlas = data;
     state.meta = data.meta;
-    const idx = G.buildGraphIndex(data);
+    // The index's `mode` is the atlas kind ('source' | 'domain'); keep it out of
+    // state.mode, which is the highlight state machine ({ type: 'overview' | ... }).
+    const { mode: atlasMode, ...idx } = G.buildGraphIndex(data);
     Object.assign(state, idx);
-    state.atlasMode = idx.mode;
+    state.atlasMode = atlasMode;
     state.timeline = idx.timeline;
 
     state.readStorageKey = `tabula_read_${state.meta.id}_v1`;
