@@ -1,18 +1,25 @@
-// Thin wrapper over the Anthropic Messages API for structured (JSON-schema) stage calls.
+// Thin provider wrapper for structured (JSON-schema) stage calls: Anthropic Messages API for
+// `claude-*` models, OpenAI Responses API for `gpt-*` models (BYOK, AGENTS.md Invariant #7).
 // Every response is cached on disk by request hash so later stages can be re-run without
 // paying for earlier ones; usage and cost are recorded per call for the experiment log.
 import Anthropic from '@anthropic-ai/sdk';
+import OpenAI from 'openai';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// USD per 1M tokens, from the claude-api skill's model table (cached 2026-11-03).
-// Cache writes are billed at 1.25x input. Haiku's cache-read rate is assumed at 0.1x input.
+// USD per 1M tokens. Claude: the claude-api skill's model table (cached 2026-11-03); cache writes
+// at 1.25x input; Haiku's cache-read rate assumed at 0.1x input. OpenAI: developers.openai.com
+// pricing page, read 2026-11-29 (standard tier, <=272K input; cache writes at the 30-minute rate).
 export const PRICES = {
-  'claude-opus-5-5': { input: 4.0, output: 20.0, cacheRead: 0.2 },
-  'claude-sonnet-5-5': { input: 2.0, output: 10.0, cacheRead: 0.1 },
-  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01 },
+  'claude-opus-5-5': { input: 4.0, output: 20.0, cacheRead: 0.2, cacheWrite: 5.0 },
+  'claude-sonnet-5-5': { input: 2.0, output: 10.0, cacheRead: 0.1, cacheWrite: 2.5 },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  'gpt-6.1-terra': { input: 1.0, output: 5.0, cacheRead: 0.05, cacheWrite: 1.25 },
 };
+
+export const providerOf = (model) => (model.startsWith('gpt-') ? 'openai' : 'anthropic');
+export const KEY_ENV = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY' };
 
 export function costOf(model, usage) {
   const p = PRICES[model];
@@ -20,7 +27,7 @@ export function costOf(model, usage) {
   const m = 1e-6;
   return (
     (usage.input_tokens || 0) * p.input * m +
-    (usage.cache_creation_input_tokens || 0) * p.input * 1.25 * m +
+    (usage.cache_creation_input_tokens || 0) * p.cacheWrite * m +
     (usage.cache_read_input_tokens || 0) * p.cacheRead * m +
     (usage.output_tokens || 0) * p.output * m
   );
@@ -33,7 +40,7 @@ export class LLM {
     this.cacheDir = cacheDir;
     this.mock = mock;
     this.useCache = useCache;
-    this.client = mock ? null : new Anthropic({ maxRetries: 4 });
+    this.clients = {};
     this.calls = [];
     fs.mkdirSync(cacheDir, { recursive: true });
   }
@@ -43,13 +50,25 @@ export class LLM {
    * shared prefix). Returns the parsed JSON object. `mockFn` builds a fake response in --mock mode.
    */
   async json({ stage, label, model, effort, system, user, schema, maxTokens = 32000, mockFn }) {
-    const params = {
-      model,
-      max_tokens: maxTokens,
-      system,
-      messages: [{ role: 'user', content: user }],
-      output_config: { effort, format: { type: 'json_schema', schema } },
-    };
+    const provider = providerOf(model);
+    const params = provider === 'openai'
+      ? {
+          model,
+          // OpenAI caches stable prefixes automatically; the cached system block simply comes first.
+          instructions: typeof system === 'string' ? system : system.map((b) => b.text).join('\n\n'),
+          input: user,
+          max_output_tokens: maxTokens,
+          reasoning: { effort },
+          text: { format: { type: 'json_schema', name: stage, schema, strict: true } },
+          store: false,
+        }
+      : {
+          model,
+          max_tokens: maxTokens,
+          system,
+          messages: [{ role: 'user', content: user }],
+          output_config: { effort, format: { type: 'json_schema', schema } },
+        };
     const key = crypto.createHash('sha256').update(JSON.stringify({ params, mock: this.mock })).digest('hex').slice(0, 24);
     const cacheFile = path.join(this.cacheDir, `${key}.json`);
     const t0 = Date.now();
@@ -66,18 +85,12 @@ export class LLM {
     if (this.mock) {
       data = mockFn ? mockFn() : {};
     } else {
-      let message;
-      try {
-        message = await this.client.messages.stream(params).finalMessage();
-      } catch (err) {
-        if (err instanceof Anthropic.APIError) throw new StageError(`${stage}/${label}: API ${err.status} ${err.message}`);
-        throw err;
-      }
-      usage = message.usage;
-      stop = message.stop_reason;
-      if (stop === 'refusal') throw new StageError(`${stage}/${label}: refused (${message.stop_details?.category ?? 'unknown'})`);
-      if (stop === 'max_tokens') throw new StageError(`${stage}/${label}: output truncated at max_tokens=${maxTokens}`);
-      const text = message.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+      const out = provider === 'openai'
+        ? await this.callOpenAI(params, stage, label, maxTokens)
+        : await this.callAnthropic(params, stage, label, maxTokens);
+      usage = out.usage;
+      stop = out.stop;
+      const text = out.text;
       try {
         data = JSON.parse(text);
       } catch (_) {
@@ -89,6 +102,54 @@ export class LLM {
     fs.writeFileSync(cacheFile, JSON.stringify({ stage, label, usage, stop_reason: stop, data }, null, 1));
     this.calls.push({ stage, label, model, effort, usage, cost: costOf(model, usage), ms, cached: false, stop });
     return data;
+  }
+
+  client(provider) {
+    if (!this.clients[provider]) {
+      this.clients[provider] = provider === 'openai' ? new OpenAI({ maxRetries: 4 }) : new Anthropic({ maxRetries: 4 });
+    }
+    return this.clients[provider];
+  }
+
+  async callAnthropic(params, stage, label, maxTokens) {
+    let message;
+    try {
+      message = await this.client('anthropic').messages.stream(params).finalMessage();
+    } catch (err) {
+      if (err instanceof Anthropic.APIError) throw new StageError(`${stage}/${label}: API ${err.status} ${err.message}`);
+      throw err;
+    }
+    if (message.stop_reason === 'refusal') throw new StageError(`${stage}/${label}: refused (${message.stop_details?.category ?? 'unknown'})`);
+    if (message.stop_reason === 'max_tokens') throw new StageError(`${stage}/${label}: output truncated at max_tokens=${maxTokens}`);
+    const text = message.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+    return { text, usage: message.usage, stop: message.stop_reason };
+  }
+
+  async callOpenAI(params, stage, label, maxTokens) {
+    let response;
+    try {
+      response = await this.client('openai').responses.stream(params).finalResponse();
+    } catch (err) {
+      if (err instanceof OpenAI.APIError) throw new StageError(`${stage}/${label}: API ${err.status} ${err.message}`);
+      throw err;
+    }
+    const refusal = response.output?.flatMap((o) => o.content || []).find((c) => c.type === 'refusal');
+    if (refusal) throw new StageError(`${stage}/${label}: refused (${refusal.refusal})`);
+    if (response.status === 'incomplete') throw new StageError(`${stage}/${label}: incomplete (${response.incomplete_details?.reason ?? 'unknown'}, max_output_tokens=${maxTokens})`);
+    if (response.status !== 'completed') throw new StageError(`${stage}/${label}: status ${response.status} ${response.error?.message ?? ''}`);
+    // Normalize to the Anthropic-style usage fields the metrics use. OpenAI's input_tokens includes
+    // cached reads and cache writes; output_tokens includes reasoning tokens.
+    const u = response.usage || {};
+    const cached = u.input_tokens_details?.cached_tokens || 0;
+    const written = u.input_tokens_details?.cache_write_tokens || 0;
+    const usage = {
+      input_tokens: Math.max(0, (u.input_tokens || 0) - cached - written),
+      cache_creation_input_tokens: written,
+      cache_read_input_tokens: cached,
+      output_tokens: u.output_tokens || 0,
+      reasoning_tokens: u.output_tokens_details?.reasoning_tokens || 0,
+    };
+    return { text: response.output_text, usage, stop: response.status };
   }
 
   summary() {

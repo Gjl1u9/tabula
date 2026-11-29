@@ -4,15 +4,16 @@
 //   extract -> read (map, per section) -> design (reduce) -> write (batched prose) -> assemble.
 // Usage:
 //   node harness/run.mjs --source <book.epub> --id <atlas-id> [--label exp1] [--mock]
-//        [--model claude-opus-5-5] [--read-model M] [--design-model M] [--write-model M]
+//        [--model claude-opus-5-5 | gpt-6.1-terra] [--read-model M] [--design-model M] [--write-model M]
 //        [--effort medium] [--max-sections N] [--no-cache] [--install]
-// API key: ANTHROPIC_API_KEY in the environment or in harness/.env.local (gitignored).
+// API keys: ANTHROPIC_API_KEY (claude-*) / OPENAI_API_KEY (gpt-*), in the environment or in
+// harness/.env.local (gitignored).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { LLM, pool, StageError } from './lib/llm.mjs';
+import { LLM, pool, StageError, providerOf, KEY_ENV } from './lib/llm.mjs';
 import { loadCorpus, quoteMatches, slug, isBody } from './lib/text.mjs';
 import {
   READ_SCHEMA, DESIGN_SCHEMA, WRITE_SCHEMA, FIGURES_SCHEMA,
@@ -186,7 +187,11 @@ async function main() {
   const args = parseArgs(process.argv);
   const envFile = path.join(HERE, '.env.local');
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
-  if (!args.mock && !process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set (environment or harness/.env.local). Use --mock to test the pipeline without it.');
+  if (!args.mock) {
+    for (const provider of new Set([args.readModel, args.designModel, args.writeModel].map(providerOf))) {
+      if (!process.env[KEY_ENV[provider]]) throw new Error(`${KEY_ENV[provider]} is not set (environment or harness/.env.local). Use --mock to test the pipeline without it.`);
+    }
+  }
 
   const prefs = loadPrefs();
   const runDir = path.join(HERE, 'runs', `${stamp()}-${args.id}-${args.label}${args.mock ? '-mock' : ''}`);
