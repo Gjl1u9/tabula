@@ -1112,7 +1112,7 @@
     }
     .demo-frame {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px;
-      opacity: 0; transform: translateY(6px); transition: opacity 0.45s ease, transform 0.45s ease; pointer-events: none;
+      opacity: 0; transform: translateY(4px); transition: opacity 0.28s cubic-bezier(.4, 0, .2, 1), transform 0.28s cubic-bezier(.4, 0, .2, 1); pointer-events: none;
     }
     .demo-frame.is-on { opacity: 1; transform: none; }
     .demo-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 11px 16px 13px; border-top: 1px solid var(--line); }
@@ -1183,10 +1183,10 @@
     .term .pr { color: #d96d5b; }
     .term .ok { color: #72b899; }
     .type { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; width: 0; }
-    .is-on .type { animation: demo-type 1.5s steps(36, end) 0.35s forwards; }
+    .is-on .type { animation: demo-type 0.9s steps(36, end) 0.15s forwards; }
     .caret { display: inline-block; width: 6px; height: 13px; margin-left: 2px; vertical-align: -2px; background: #ece6d8; animation: demo-blink 1s steps(1) infinite; }
     .tl { opacity: 0; }
-    .is-on .tl { animation: demo-in 0.35s ease var(--d, 0s) forwards; }
+    .is-on .tl { animation: demo-in 0.25s ease var(--d, 0s) forwards; }
 
     .lib { width: 380px; }
     .lib-clip { height: 141px; overflow: hidden; }
@@ -1200,16 +1200,16 @@
     .lib-t small { display: block; font-size: 9.5px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lib-row em { font-style: normal; font-size: 9px; letter-spacing: 0.04em; color: var(--accent); border: 1px solid var(--accent); padding: 1px 5px; }
     .lib-row.is-new { background: var(--accent-soft); }
-    .is-on .lib-list { animation: demo-push 0.55s cubic-bezier(.2, .7, .2, 1) 0.6s both; }
+    .is-on .lib-list { animation: demo-push 0.4s cubic-bezier(.2, .7, .2, 1) 0.25s both; }
 
     /* the click: a ring on the target, and a pointer that settles on it */
     .hit::after {
       content: ''; position: absolute; inset: -4px; border: 1.5px solid var(--accent); border-radius: 8px; opacity: 0; pointer-events: none;
     }
-    .is-on .hit::after { animation: demo-ring 1.7s ease-out 0.9s infinite; }
+    .is-on .hit::after { animation: demo-ring 1.3s ease-out 0.45s infinite; }
     .cur { position: absolute; right: -9px; bottom: -13px; width: 15px; height: 15px; fill: var(--fg); stroke: var(--bg); stroke-width: 1.1; opacity: 0; }
     .win .cur, .term .cur { fill: #fff; stroke: #1b1916; }
-    .is-on .cur { animation: demo-cur 0.6s cubic-bezier(.2, .7, .2, 1) 0.3s forwards; }
+    .is-on .cur { animation: demo-cur 0.4s cubic-bezier(.2, .7, .2, 1) 0.1s forwards; }
 
     @keyframes demo-ring { 0% { opacity: 0; transform: scale(0.94); } 22% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
     @keyframes demo-cur { from { opacity: 0; transform: translate(22px, 18px); } to { opacity: 1; transform: none; } }
@@ -1549,25 +1549,25 @@
 
           <figure class="demo" data-demo aria-label="Making an atlas with the Agent Skill">
             <div class="demo-stage">
-              <div class="demo-frame" data-ms="3400" data-cap="Ask your agent for an atlas of a book, a paper, or a whole field.">
+              <div class="demo-frame" data-ms="2400" data-cap="Ask your agent for an atlas of a book, a paper, or a whole field.">
                 <div class="mw term">
                   <div class="mw-bar"><i></i><i></i><i></i><span class="mw-name">Terminal</span></div>
                   <div class="term-body"><span class="pr">&gt;</span> <span class="type" style="--n:36">Make a Tabula atlas of origin.epub</span><span class="caret"></span></div>
                 </div>
               </div>
-              <div class="demo-frame" data-ms="4600" data-cap="The skill reads the source, lays out the map, and checks every quote against the text.">
+              <div class="demo-frame" data-ms="3000" data-cap="The skill reads the source, lays out the map, and checks every quote against the text.">
                 <div class="mw term">
                   <div class="mw-bar"><i></i><i></i><i></i><span class="mw-name">Terminal</span></div>
                   <div class="term-body">
                     <div><span class="pr">&gt;</span> Make a Tabula atlas of origin.epub</div>
-                    <div class="tl" style="--d:.3s"><span class="ok">✓</span> Read 14 chapters</div>
-                    <div class="tl" style="--d:1.1s"><span class="ok">✓</span> Laid out 4 regions · 28 landmarks</div>
-                    <div class="tl" style="--d:1.9s"><span class="ok">✓</span> Checked every quote against the text</div>
-                    <div class="tl" style="--d:2.7s"><span class="pr">→</span> Saved to your Tabula folder</div>
+                    <div class="tl" style="--d:.15s"><span class="ok">✓</span> Read 14 chapters</div>
+                    <div class="tl" style="--d:.55s"><span class="ok">✓</span> Laid out 4 regions · 28 landmarks</div>
+                    <div class="tl" style="--d:.95s"><span class="ok">✓</span> Checked every quote against the text</div>
+                    <div class="tl" style="--d:1.35s"><span class="pr">→</span> Saved to your Tabula folder</div>
                   </div>
                 </div>
               </div>
-              <div class="demo-frame" data-ms="4200" data-cap="It appears in your Tabula Library, with nothing to import. No desktop app? Drop the file into the <a class=&quot;inline-link&quot; href=&quot;/read/&quot;>web reader</a>.">
+              <div class="demo-frame" data-ms="2800" data-cap="It appears in your Tabula Library, with nothing to import. No desktop app? Drop the file into the <a class=&quot;inline-link&quot; href=&quot;/read/&quot;>web reader</a>.">
                 <div class="mw lib">
                   <div class="mw-bar"><i></i><i></i><i></i><span class="mw-name">Tabula</span></div>
                   <div class="lib-clip"><div class="lib-list">
@@ -2715,7 +2715,7 @@
       })();
 
       /* ============================================================
-         5. STEP DEMOS: loop each schematic while it is on screen; hover or focus holds a step
+         5. STEP DEMOS: loop each schematic while it is on screen; a dot jumps to its step
          ============================================================ */
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       function initDemo(fig) {
@@ -2723,7 +2723,7 @@
         const cap = fig.querySelector('.demo-cap');
         const dots = fig.querySelector('.demo-dots');
         dots.innerHTML = '';
-        let at = 0, timer = null, visible = false, held = false;
+        let at = 0, timer = null, visible = false;
         const btns = frames.map((_, k) => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -2741,14 +2741,9 @@
         }
         function schedule() {
           clearTimeout(timer);
-          if (reduceMotion || !visible || held) return;
-          timer = setTimeout(() => { show((at + 1) % frames.length); schedule(); }, Number(frames[at].dataset.ms || 3600));
+          if (reduceMotion || !visible) return;
+          timer = setTimeout(() => { show((at + 1) % frames.length); schedule(); }, Number(frames[at].dataset.ms || 2600));
         }
-        const hold = (on) => () => { held = on; schedule(); };
-        fig.addEventListener('mouseenter', hold(true));
-        fig.addEventListener('mouseleave', hold(false));
-        fig.addEventListener('focusin', hold(true));
-        fig.addEventListener('focusout', hold(false));
         new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(fig);
         show(0);
       }
