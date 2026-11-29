@@ -86,7 +86,7 @@ const mockDesign = (book, notes) => {
     meta: { title: book.title, subtitle: '', author: book.author },
     regions, figures: [], nodes,
     edges: nodes.slice(1).map((n, i) => ({ from: nodes[i].id, to: n.id, strength: 'strong', relation: 'mock' })),
-    chapters: nodes.map((n, i) => ({ section_file: n.section_file, label: `Ch. ${i + 1}`, title: notes[i].title, subtitle: '', group: '', summary: n.gist, primary_node_ids: [n.id], referenced_node_ids: [] })),
+    chapters: nodes.map((n, i) => ({ section_files: [n.section_file], label: `Ch. ${i + 1}`, title: notes[i].title, subtitle: '', group: '', summary: n.gist, primary_node_ids: [n.id], referenced_node_ids: [] })),
   };
 };
 
@@ -112,12 +112,12 @@ function assemble({ id, prefs, design, written, bios, notes, corpus, repairs }) 
   const chapters = design.chapters.map((c, i) => {
     const numbered = /^Ch\.\s/.test(c.label);
     if (numbered) seenNumbered = true;
-    const out = { id: `ch-${String(i + 1).padStart(2, '0')}`, order: numbered || seenNumbered ? i + 1 : 0, label: c.label, title: c.title, summary: c.summary, primary_node_ids: [...c.primary_node_ids], referenced_node_ids: [...c.referenced_node_ids], _file: c.section_file };
+    const out = { id: `ch-${String(i + 1).padStart(2, '0')}`, order: numbered || seenNumbered ? i + 1 : 0, label: c.label, title: c.title, summary: c.summary, primary_node_ids: [...c.primary_node_ids], referenced_node_ids: [...c.referenced_node_ids], _files: c.section_files };
     if (c.subtitle) out.subtitle = c.subtitle;
     if (c.group) out.group = c.group;
     return out;
   });
-  const chapterByFile = new Map(chapters.map((c) => [c._file, c]));
+  const chapterByFile = new Map(chapters.flatMap((c) => c._files.map((f) => [f, c])));
 
   const seen = new Set();
   const nodes = [];
@@ -137,7 +137,8 @@ function assemble({ id, prefs, design, written, bios, notes, corpus, repairs }) 
     if (ex) {
       if (quoteMatches(ex, corpus)) {
         const ch = chapterByFile.get(n.section_file);
-        node.excerpt = { text: ex, location: ch ? `${ch.label} · ${ch.title}` : n.location_tag, verified: true };
+        const location = !ch ? n.location_tag : ch.label === ch.title ? ch.label : `${ch.label} · ${ch.title}`;
+        node.excerpt = { text: ex, location, verified: true };
         if (w.excerpt_attribution) node.excerpt.attribution = w.excerpt_attribution;
       } else bump('excerpt_failed_verification_dropped');
     }
@@ -175,7 +176,7 @@ function assemble({ id, prefs, design, written, bios, notes, corpus, repairs }) 
   repairs.isolated_nodes_left = nodes.filter((n) => !linked.has(n.id)).length;
 
   for (const n of nodes) delete n._file;
-  for (const c of chapters) delete c._file;
+  for (const c of chapters) delete c._files;
   const meta = { id, mode: 'source', title: design.meta.title, author: design.meta.author, source_type: 'book', language: prefs.content_language };
   if (design.meta.subtitle) meta.subtitle = design.meta.subtitle;
   return { schema_version: '1.0', meta, regions, nodes, edges, chapters, figures };

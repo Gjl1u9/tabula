@@ -40,7 +40,7 @@ export const DESIGN_SCHEMA = obj({
   figures: arr(obj({ id: str, name: str, role: str, summary_role: str })),
   nodes: arr(obj({ id: str, title: str, region_id: str, section_file: str, location_tag: str, figure_ids: arr(str), gist: str })),
   edges: arr(obj({ from: str, to: str, strength: { type: 'string', enum: ['strong', 'weak'] }, relation: str })),
-  chapters: arr(obj({ section_file: str, label: str, title: str, subtitle: str, group: str, summary: str, primary_node_ids: arr(str), referenced_node_ids: arr(str) })),
+  chapters: arr(obj({ section_files: arr(str), label: str, title: str, subtitle: str, group: str, summary: str, primary_node_ids: arr(str), referenced_node_ids: arr(str) })),
 });
 
 export function formatRules(skillDir) {
@@ -66,9 +66,11 @@ export function designPrompt({ book, sections, notes, prefs, rules }) {
     'Design the atlas structure, without node prose:\n' +
     '- meta: the work\'s own title, subtitle (or ""), and author(s).\n' +
     '- regions (2-6): the work\'s thematic axes; parts become regions only when each part is a theme.\n' +
-    '- nodes: the landmarks, merged across sections, each with the section_file that introduces it, location_tag in the chapter label form, figure_ids, and a one-sentence gist in the content language.\n' +
+    '- nodes: the landmarks, merged across sections, each with the section_file that introduces it, location_tag equal to the label of the chapter containing that section, figure_ids, and a one-sentence gist in the content language.\n' +
     '- edges: from = what the target builds on. Every node has at least one edge; 1.5-2 edges per node.\n' +
-    '- chapters: one per body section, in reading order, with section_file, label (`Ch. N` with the work\'s numeral, or the work\'s own name for unnumbered sections), the untranslated title, a subtitle and summary in the content language, group ("" if none), primary_node_ids (landmarks introduced there) and referenced_node_ids (earlier landmarks it leans on). Every node is primary in at least one chapter.\n' +
+    '- chapters: one per chapter of the work, in reading order. section_files lists every body section the chapter spans; a section that only continues the previous chapter (a table or figure page, a layout spill-over, a page whose title is just "TABLE n") goes under that chapter, never into a chapter of its own. ' +
+    'label: `Ch. ` plus the work\'s own numeral (`Ch. VII`; a lettered subsection of chapter VII is `Ch. VII-A`), or the work\'s own short name for unnumbered sections (`Foreword`, `Preface`, `Epilogue`). ' +
+    'title: the work\'s chapter title, untranslated, without its numeral or letter. Then a subtitle and summary in the content language, group ("" if none; a lettered subsection\'s group is its parent chapter\'s title), primary_node_ids (landmarks introduced there) and referenced_node_ids (earlier landmarks it leans on). Every node is primary in at least one chapter.\n' +
     '- figures: by the figures preference; under auto, the people the argument turns on, or none.';
   return { system, user };
 }
@@ -105,7 +107,8 @@ export function writeUser({ batch, sectionsById, design }) {
   return (
     `${texts}\n\nWrite these nodes:\n${JSON.stringify(specs, null, 1)}\n\n` +
     'For each node return content_md (2-3 paragraphs at the audience length: what the idea is, how the work argues it, what it sets up downstream), ' +
-    'excerpt_text (one to three sentences copied character for character from the section text above that best represent the node, or "" when no line does), ' +
+    'excerpt_text (one to three sentences copied character for character from the section text above that best represent the node, or "" when no line does; ' +
+    'never choose a passage that contains a layout artifact such as a running header, a page number, a footnote marker, or a word split across a page break), ' +
     'and excerpt_attribution (the author or the speaker quoted; "" when there is no excerpt).'
   );
 }
