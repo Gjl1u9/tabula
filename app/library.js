@@ -607,6 +607,24 @@
     if (file) importAtlasFile(file);
   });
 
+  const desk = window.tabulaDesktop && window.tabulaDesktop.isDesktop ? window.tabulaDesktop : null;
+  if (desk) {
+    const folderBtn = document.getElementById('btn-open-folder');
+    if (folderBtn) {
+      folderBtn.classList.remove('hidden');
+      folderBtn.addEventListener('click', () => desk.openArchiveFolder());
+    }
+    const storageLbl = document.getElementById('ws-colophon-storage');
+    if (storageLbl) {
+      desk.getArchiveDir().then((dir) => {
+        if (dir) storageLbl.textContent = `Local folder · ${dir.replace(/^\/Users\/[^/]+/, '~')}`;
+      }).catch(() => {});
+    }
+    desk.onArchiveChanged(() => {
+      syncArchive(true);
+    });
+  }
+
   // Hydrate synchronously before first paint (zero empty-frame flash on back-navigation)
   applyTheme(S.getLibraryTheme());
   let lastFp = '';
@@ -618,31 +636,36 @@
     render();
   }
 
-  async function init() {
-    const localRows = await S.listStoredAtlases();
-    if (localRows.length) {
-      const sortedLocal = [...localRows].sort((a, b) => {
-        if (a.origin !== b.origin) return a.origin === 'imported' ? -1 : 1;
-        return (a.data.meta.title || '').localeCompare(b.data.meta.title || '');
-      });
-      state.records = sortedLocal;
-      const fp = recordsFingerprint(sortedLocal);
-      if (fp !== lastFp) {
-        lastFp = fp;
-        buildReadingsIndex();
-        render();
-      }
-    }
-
+  async function syncArchive(force = false) {
     const synced = await S.loadAllAtlasesWithBuiltinSync();
     state.records = synced;
     saveRecordsCache(synced);
     const syncedFp = recordsFingerprint(synced);
-    if (syncedFp !== lastFp) {
+    if (force || syncedFp !== lastFp) {
       lastFp = syncedFp;
       buildReadingsIndex();
       render();
     }
+  }
+
+  async function init() {
+    if (!desk) {
+      const localRows = await S.listStoredAtlases();
+      if (localRows.length) {
+        const sortedLocal = [...localRows].sort((a, b) => {
+          if (a.origin !== b.origin) return a.origin === 'imported' ? -1 : 1;
+          return (a.data.meta.title || '').localeCompare(b.data.meta.title || '');
+        });
+        state.records = sortedLocal;
+        const fp = recordsFingerprint(sortedLocal);
+        if (fp !== lastFp) {
+          lastFp = fp;
+          buildReadingsIndex();
+          render();
+        }
+      }
+    }
+    await syncArchive(false);
   }
 
   init();

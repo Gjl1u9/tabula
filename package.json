@@ -1,16 +1,49 @@
 {
   "name": "tabula",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
+  "main": "desktop/main.js",
   "description": "Local-first visual reading atlas for structured guided exploration of books, papers, and domains.",
   "scripts": {
     "validate": "python3 scripts/validate_atlas.py examples/what-is-real/atlas.json",
     "test:unit": "./scripts/run_unit_tests.sh",
     "test": "npm run test:unit",
     "test:e2e": "playwright test",
+    "desktop": "electron .",
+    "desktop:smoke": "electron . --smoke-test",
+    "desktop:pack": "electron-builder --dir",
+    "desktop:dist": "electron-builder --mac dmg zip",
+    "changelog:extract": "python3 scripts/extract_changelog.py",
     "hooks:install": "git config core.hooksPath .githooks"
   },
+  "build": {
+    "appId": "app.tabula.desktop",
+    "productName": "Tabula",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "app/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "examples",
+        "to": "examples"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  },
   "devDependencies": {
-    "@playwright/test": "^1.50.0"
+    "@playwright/test": "^1.50.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
   }
 }

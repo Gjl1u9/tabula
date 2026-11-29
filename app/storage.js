@@ -168,7 +168,14 @@
     } catch (_) {}
   }
 
-  // ---- IndexedDB Multi-Atlas Store ----
+  // ---- Desktop Bridge Detection (Electron local-folder archive) ----
+  function desktopBridge() {
+    return typeof window !== 'undefined' && window.tabulaDesktop && window.tabulaDesktop.isDesktop
+      ? window.tabulaDesktop
+      : null;
+  }
+
+  // ---- IndexedDB Multi-Atlas Store (Web) / Local Folder Archive (Desktop) ----
   function openDb() {
     return new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
@@ -188,6 +195,7 @@
   }
 
   async function listStoredAtlases() {
+    if (desktopBridge()) return [];
     const db = await openDb();
     if (!db) return [];
     return new Promise((resolve, reject) => {
@@ -202,6 +210,7 @@
   }
 
   async function getStoredAtlas(id) {
+    if (desktopBridge()) return null;
     const db = await openDb();
     if (!db) return null;
     return new Promise((resolve, reject) => {
@@ -215,6 +224,10 @@
   async function saveStoredAtlas(atlasData, origin = 'imported') {
     const errs = validateAtlasClient(atlasData);
     if (errs.length) throw new Error(errs.join('; '));
+    const bridge = desktopBridge();
+    if (bridge) {
+      return bridge.saveAtlasFile(atlasData);
+    }
     const db = await openDb();
     if (!db) return;
     const record = {
@@ -232,6 +245,11 @@
   }
 
   async function deleteStoredAtlas(id) {
+    const bridge = desktopBridge();
+    if (bridge) {
+      await bridge.deleteAtlasFile(id);
+      return;
+    }
     const db = await openDb();
     if (!db) return;
     return new Promise((resolve, reject) => {
@@ -243,6 +261,28 @@
   }
 
   async function loadAllAtlasesWithBuiltinSync() {
+    const bridge = desktopBridge();
+    if (bridge) {
+      const idxRes = await fetch('/api/atlases', { cache: 'no-store' });
+      if (!idxRes.ok) return [];
+      const { atlases } = await idxRes.json();
+      const loaded = await Promise.all((atlases || []).map(async (item) => {
+        const aRes = await fetch(`/api/atlas?id=${encodeURIComponent(item.id)}`, { cache: 'no-store' });
+        if (!aRes.ok) return null;
+        const data = await aRes.json();
+        return {
+          id: item.id,
+          origin: item.origin || 'builtin',
+          updatedAt: item.updatedAt || Date.now(),
+          data,
+        };
+      }));
+      return loaded.filter(Boolean).sort((a, b) => {
+        if (a.origin !== b.origin) return a.origin === 'imported' ? -1 : 1;
+        return (a.data.meta.title || '').localeCompare(b.data.meta.title || '');
+      });
+    }
+
     const storedRows = await listStoredAtlases();
     const byId = new Map(storedRows.map((r) => [r.id, r]));
 

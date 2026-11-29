@@ -171,6 +171,16 @@ body.is-resizing * { cursor: col-resize !important; user-select: none !important
   gap: 10px;
   z-index: 30;
 }
+html.is-desktop-mac .masthead {
+  padding-left: 82px;
+  -webkit-app-region: drag;
+}
+html.is-desktop-mac .masthead a,
+html.is-desktop-mac .masthead button,
+html.is-desktop-mac .masthead nav,
+html.is-desktop-mac .masthead .masthead-right {
+  -webkit-app-region: no-drag;
+}
 
 .brand { display: flex; align-items: center; gap: 7px; }
 .brand-home {

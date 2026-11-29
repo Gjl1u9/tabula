@@ -22,6 +22,9 @@
           ed = localStorage.getItem('tabula_library_theme_v1') === 'dark' ? 'chart' : 'antique';
         }
         document.documentElement.dataset.edition = ed;
+        if (window.tabulaDesktop && window.tabulaDesktop.platform === 'darwin') {
+          document.documentElement.classList.add('is-desktop-mac');
+        }
       } catch (_) {}
     })();
   </script>

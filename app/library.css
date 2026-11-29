@@ -94,6 +94,26 @@ a { color: inherit; text-decoration: none; }
   height: 100vh;
   overflow: hidden;
 }
+html.is-desktop-mac .ws-app {
+  grid-template-columns: 244px 1fr 372px;
+}
+html.is-desktop-mac .ws-brand-row {
+  padding-left: 78px;
+  -webkit-app-region: drag;
+}
+html.is-desktop-mac .ws-topbar,
+html.is-desktop-mac .ws-ins-hdr {
+  -webkit-app-region: drag;
+}
+html.is-desktop-mac .ws-brand-row a,
+html.is-desktop-mac .ws-topbar button,
+html.is-desktop-mac .ws-topbar input,
+html.is-desktop-mac .ws-topbar .seg,
+html.is-desktop-mac .ws-topbar .search-box,
+html.is-desktop-mac .ws-ins-hdr button,
+html.is-desktop-mac .ws-ins-hdr a {
+  -webkit-app-region: no-drag;
+}
 @media (max-width: 1040px) {
   .ws-app { grid-template-columns: 204px 1fr; }
   .ws-inspector { display: none; }
@@ -253,7 +273,9 @@ a { color: inherit; text-decoration: none; }
   display: flex; flex-direction: column; gap: 8px;
   flex-shrink: 0;
 }
-.ws-import-btn { width: 100%; justify-content: flex-start; }
+.ws-foot-row { display: flex; align-items: center; gap: 6px; }
+.ws-import-btn { flex: 1; justify-content: flex-start; }
+.ws-foot-row .icon-btn { width: 28px; height: 28px; border-color: var(--line-strong); }
 .ws-theme-seg { width: 100%; }
 .ws-theme-seg .seg-btn { flex: 1; }
 

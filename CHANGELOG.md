@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to Tabula will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Electron desktop shell (`desktop/main.js`, `desktop/preload.js`) serving Tabula over the privileged `tabula://app/` protocol with macOS inset titlebar alignment and external link delegation to the system browser.
+- Local-folder archive (`~/Documents/Tabula/atlases/`) with live `fs.watch` auto-reload, Finder folder shortcut, and direct `.atlas.json` file persistence in desktop mode.
+- Zero-dependency `scripts/extract_changelog.py` helper and `.github/workflows/release.yml` workflow for tag-driven desktop builds and GitHub Release notes.
+
+## [0.1.0] - 2026-11-29
+
+### Added
+- **Tabula Atlas Spec v1.0 & Validator**: Canonical JSON Schema (`schema/atlas.schema.json`), `scripts/validate_atlas.py` with verbatim source-excerpt verification, and pure graph/storage modules (`app/graph.js`, `app/storage.js`).
+- **Five Curated Print Editions**: `Atlas` (`antique`), `Plate` (`plate`), `Blueprint` (`blueprint`), `Chart` (`chart`), and `Folio` (`folio`) with dynamic 2..6 region geometry and domain-mode segmented era timelines.
+- **Curated Desk Library Workspace (`app/library.html`)**: Three-pane desktop layout with `44px` aligned headers, inline live SVG topology plates, opt-in `Reference Shelf` (domain readings only) with undoable removal, structured `/` search, drag-and-drop `.atlas.json` import, and decoupled neutral Light / Dark theme.
+- **Smooth Rendering & Navigation**: Persistent SVG DOM pools (`edgeDomPool`, `nodeDomPool`), GPU-composited `#camera-group` `translate3d` camera glide, local visible-edge hover highlight with inverted contrast tooltip, and zero-flash CSS `@view-transition` cross-page continuity with dark-edition inheritance.
+- **Three Verified Example Atlases**:
+  - `What Is Real?` (Adam Becker, `mode: "source"`, 4 regions, 30 nodes, 22 EPUB-verified excerpts, 14 chapters, 18 figures).
+  - `Economics` (`mode: "domain"`, 4 regions, 4 timeline eras, 25 nodes, 14 readings with externally verified authoritative articles, 21 figures).
+  - `Six Math Essentials` (Terence Tao, `mode: "source"`, 6 regions, 30 nodes, 30 EPUB-verified excerpts, 8 chapters, 25 figures).
+- **Automated Verification**: `pre-push` hook running `scripts/run_unit_tests.sh` (schema checks, JS syntax checks, Node unit tests, Python unit & server integration tests) plus on-demand Playwright E2E suite.

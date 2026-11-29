@@ -41,9 +41,11 @@ Read only the document relevant to the current task before making edits:
 | Schema, highlight state machine, visual semantics, keyboard shortcuts | `docs/SPEC.md` |
 | Print editions (`Atlas` / `Plate`), color tokens, layout & component rules | `docs/DESIGN.md` |
 | Known performance traps, CSS specificity bugs, and architecture gotchas | `docs/PITFALLS.md` |
+| Recent changes, release history, and agent handoff context | `CHANGELOG.md` |
 | Canonical JSON validation contract | `schema/atlas.schema.json` |
 | Pure graph traversal, state resolver, and region geometry | `app/graph.js` |
 | UI rendering, camera, and DOM event wiring | `app/app.js`, `app/styles.css`, `app/index.html` |
+| Electron desktop shell, `tabula://` protocol, and local folder watcher | `desktop/main.js`, `desktop/preload.js` |
 
 *Future Skills*: When source ingestion (`epub` / `pdf` parsing + excerpt verification) or domain-exploration 2-layer verification skills are added under `skills/`, register them in this router rather than expanding `AGENTS.md`.
 
@@ -64,4 +66,12 @@ Read only the document relevant to the current task before making edits:
   ```bash
   npm run test:e2e
   ```
+- **Desktop App (Electron)**:
+  ```bash
+  npm run desktop       # Launch local Electron app (watches ~/Documents/Tabula/atlases)
+  npm run desktop:dist  # Package distributable macOS app / DMG into dist/
+  ```
+- **Changelog Rule (Keep a Changelog + SemVer)**:
+  - Before committing any meaningful user-facing, architectural, or data-format change, add a concise bullet under `## [Unreleased]` (`Added` / `Changed` / `Fixed` / `Removed`) in `CHANGELOG.md`. Skip trivial typo/formatting commits.
+  - On release (PR or version tag `vX.Y.Z`), move `## [Unreleased]` entries into `## [X.Y.Z] - YYYY-MM-DD`, bump `package.json` `version`, and keep an empty `## [Unreleased]` header at top. CD extracts release notes via `python3 scripts/extract_changelog.py <version>`.
 - **Bug & Performance Logging Rule**: Whenever a non-trivial performance, rendering, or architecture bug is resolved, append a concise `Symptom -> Root Cause -> Rule` entry to `docs/PITFALLS.md`. Do not log trivial typos.

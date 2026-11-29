@@ -1,0 +1,45 @@
+name: Release Desktop App
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: ./scripts/run_unit_tests.sh
+
+  release-macos:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Extract Release Notes from CHANGELOG.md
+        id: notes
+        run: |
+          python3 scripts/extract_changelog.py "${GITHUB_REF_NAME}" > release-notes.md
+      - name: Build macOS Desktop Bundle
+        run: npm run desktop:dist
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          files: |
+            dist/*.dmg
+            dist/*.zip

@@ -9,7 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
-    (function(){try{var t=localStorage.getItem('tabula_library_theme_v1')==='dark'?'dark':'light';document.documentElement.dataset.theme=t;}catch(_){}})();
+    (function(){
+      try {
+        var t = localStorage.getItem('tabula_library_theme_v1') === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        if (window.tabulaDesktop && window.tabulaDesktop.platform === 'darwin') {
+          document.documentElement.classList.add('is-desktop-mac');
+        }
+      } catch (_) {}
+    })();
   </script>
   <link rel="stylesheet" href="library.css" />
 </head>
@@ -76,10 +84,15 @@
 
       <div class="ws-side-foot">
         <input id="file-import" type="file" accept=".json,application/json" hidden />
-        <button id="btn-import" class="btn-outline ws-import-btn" type="button">
-          <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M5 5.8 8 2.8l3 3M2.8 11.2v2h10.4v-2"/></svg>
-          <span>Import .atlas.json</span>
-        </button>
+        <div class="ws-foot-row">
+          <button id="btn-import" class="btn-outline ws-import-btn" type="button">
+            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M5 5.8 8 2.8l3 3M2.8 11.2v2h10.4v-2"/></svg>
+            <span>Import .atlas.json</span>
+          </button>
+          <button id="btn-open-folder" class="icon-btn hidden" type="button" title="Open Local Atlas Folder">
+            <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 4.2h4.2l1.4 1.6h6v6.8H2.2V4.2Z"/></svg>
+          </button>
+        </div>
 
         <div class="seg ws-theme-seg" role="group" aria-label="Theme">
           <button type="button" class="seg-btn active" data-theme-set="light">
@@ -119,7 +132,7 @@
       <div class="ws-list-wrap">
         <div id="ws-list" class="ws-list"></div>
         <footer class="list-colophon">
-          <span>Local-first archive · IndexedDB</span>
+          <span id="ws-colophon-storage">Local-first archive · IndexedDB</span>
           <span>Drop .atlas.json anywhere to import</span>
         </footer>
       </div>

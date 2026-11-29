@@ -14,6 +14,8 @@ node --check app/storage.js
 node --check app/graph.js
 node --check app/app.js
 node --check app/library.js
+node --check desktop/main.js
+node --check desktop/preload.js
 node --check tests/graph.test.mjs
 node --check playwright.config.mjs
 node --check tests/e2e/atlas.spec.mjs
