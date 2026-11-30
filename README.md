@@ -61,23 +61,13 @@ python3 server.py
 
 Tabula ships with a self-contained Agent Skill, [`tabula-atlas`](plugins/tabula/skills/tabula-atlas/), that extracts books (EPUB/PDF), lays out regions and dependencies, verifies quotes verbatim against source text, and writes directly to your local Tabula folder. It is packaged as the `tabula` plugin for Claude Code and Codex. Helper scripts require only the Python 3.9+ standard library (`pypdf` or `pdftotext` for PDF input).
 
-**Claude Code**
+| Agent | Install (in a terminal) |
+| :--- | :--- |
+| **Claude Code** | `claude plugin install tabula --marketplace Gjl1u9/tabula` |
+| **Codex** | `codex plugin marketplace add Gjl1u9/tabula && codex plugin add tabula@tabula` |
+| **Other agents** (Gemini CLI, Cursor, Antigravity, …) | `npx skills add Gjl1u9/tabula` |
 
-```
-/plugin marketplace add Gjl1u9/tabula
-/plugin install tabula@tabula
-```
-
-**Codex**
-
-```bash
-codex plugin marketplace add Gjl1u9/tabula
-codex plugin add tabula@tabula
-```
-
-**Other agents (Antigravity, Gemini CLI, etc.)**
-
-Copy or link [`plugins/tabula/skills/tabula-atlas/`](plugins/tabula/skills/tabula-atlas/) into your agent's skills folder, or point it to [`SKILL.md`](plugins/tabula/skills/tabula-atlas/SKILL.md).
+Start a new agent session afterwards. Inside Claude Code you can also run `/plugin marketplace add Gjl1u9/tabula` and then `/plugin install tabula@tabula`. To install by hand, copy [`plugins/tabula/skills/tabula-atlas/`](plugins/tabula/skills/tabula-atlas/) into your agent's skills folder.
 
 <a id="generate-an-atlas"></a>
 

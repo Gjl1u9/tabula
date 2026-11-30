@@ -1006,8 +1006,8 @@
       font-family: var(--font-code);
       font-size: 12px;
       color: var(--fg);
-      overflow-x: auto;
-      white-space: nowrap;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
     .copy-btn {
       font-size: 11.5px;
@@ -1020,6 +1020,61 @@
     }
     .copy-btn:hover { border-color: var(--fg); color: var(--fg); }
     .copy-btn.copied { border-color: var(--read); color: var(--read); }
+
+    /* Install the skill: one tab per agent, one command each */
+    .install-tabs { display: flex; border-bottom: 1px solid var(--line); }
+    .install-tabs button {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 12px;
+      color: var(--fg-faint);
+      background: none;
+      border: none;
+      border-right: 1px solid var(--line);
+      box-shadow: inset 0 -2px 0 transparent;
+      transition: color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .install-tabs button:last-child { border-right: none; }
+    .install-tabs button:hover { color: var(--fg); }
+    .install-tabs button[aria-selected="true"] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--accent); }
+    .install-hint { padding: 0 16px 12px; background: var(--bg-subtle); font-size: 11.5px; color: var(--fg-faint); }
+
+    /* Hero: "Add to your agent" menu */
+    .entry-menu { position: relative; display: flex; }
+    .entry-menu > .entry { border-right: 1px solid var(--line); background: none; border-top: none; border-bottom: none; border-left: none; cursor: pointer; font: inherit; font-size: 12.5px; }
+    .entry .chev { transition: transform 0.15s ease; }
+    .entry[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .agent-pop {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: -1px;
+      z-index: 30;
+      min-width: 280px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    .agent-pop[hidden] { display: none; }
+    .agent-pop > * {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--fg);
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      cursor: pointer;
+    }
+    .agent-pop > *:last-child { border-bottom: none; }
+    .agent-pop > *:hover, .agent-pop > *:focus-visible { background: var(--bg-hover); outline: none; }
+    .agent-pop .ap-act { font-size: 11.5px; color: var(--fg-faint); }
+    .agent-pop .ap-more { color: var(--fg-mid); font-size: 12px; }
 
     .skill-agents {
       padding: 11px 16px;
@@ -1268,6 +1323,8 @@
       .entries { flex-direction: column; width: 100%; }
       .entry { border-right: none; border-bottom: 1px solid var(--line); justify-content: center; }
       .entry:last-child { border-bottom: none; }
+      .entry-menu > .entry { flex: 1; border-right: none; border-bottom: 1px solid var(--line); }
+      .agent-pop { left: -1px; right: -1px; min-width: 0; }
     }
     @media (max-width: 560px) {
       .nav { gap: 14px; }
@@ -1327,7 +1384,18 @@
             </svg>
             <span id="hero-download-label">Download Desktop</span>
           </a>
-          <a class="entry" href="#skill">Agent Skill</a>
+          <div class="entry-menu" id="agent-menu">
+            <button class="entry" type="button" id="agent-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="agent-pop">
+              Add to your agent
+              <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
+            </button>
+            <div class="agent-pop" id="agent-pop" role="menu" aria-label="Install the Tabula skill" hidden>
+              <button type="button" role="menuitem" data-agent="claude"><span class="ap-name">Claude Code</span><span class="ap-act">Copy install command</span></button>
+              <button type="button" role="menuitem" data-agent="codex"><span class="ap-name">Codex</span><span class="ap-act">Copy install command</span></button>
+              <button type="button" role="menuitem" data-agent="other"><span class="ap-name">Other agents</span><span class="ap-act">Copy install command</span></button>
+              <a role="menuitem" href="#skill" class="ap-more">How the skill works</a>
+            </div>
+          </div>
           <a class="entry" href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">GitHub</a>
         </div>
 
@@ -1567,7 +1635,7 @@
               <span class="step-num">01</span>
               <div>
                 <div class="step-title">Add the Tabula skill to your agent</div>
-                <div class="step-desc">Install the open skill bundle so your agent knows Tabula’s schema, cartographic layout rules, and validator.</div>
+                <div class="step-desc">Install the Tabula plugin in Claude Code or Codex, or the skill in another agent, so it knows Tabula’s schema, layout rules, and validator.</div>
               </div>
             </div>
             <div class="skill-step">
@@ -1613,14 +1681,22 @@
             <figcaption class="demo-foot"><span class="demo-cap" aria-live="polite"></span><span class="demo-dots"></span></figcaption>
           </figure>
 
-          <div class="cmd-box">
-            <code class="cmd-text" id="skill-cmd">npx skills add Gjl1u9/tabula</code>
-            <button class="copy-btn" type="button" id="copy-skill">Copy</button>
+          <div class="install-tabs" role="tablist" aria-label="Your agent">
+            <button type="button" role="tab" id="tab-claude" data-agent="claude" aria-selected="true" aria-controls="skill-install">Claude Code</button>
+            <button type="button" role="tab" id="tab-codex" data-agent="codex" aria-selected="false" aria-controls="skill-install" tabindex="-1">Codex</button>
+            <button type="button" role="tab" id="tab-other" data-agent="other" aria-selected="false" aria-controls="skill-install" tabindex="-1">Other agents</button>
+          </div>
+          <div id="skill-install" role="tabpanel" aria-labelledby="tab-claude">
+            <div class="cmd-box">
+              <code class="cmd-text" id="skill-cmd">claude plugin install tabula --marketplace Gjl1u9/tabula</code>
+              <button class="copy-btn" type="button" id="copy-skill">Copy</button>
+            </div>
+            <div class="install-hint" id="skill-hint">Run it in a terminal, then start a new Claude Code session.</div>
           </div>
 
           <div class="skill-agents">
-            <span>Works with Claude Code · Codex · Antigravity</span>
-            <a href="https://github.com/Gjl1u9/tabula" target="_blank" rel="noopener">Read skill docs →</a>
+            <span>A plugin for Claude Code and Codex · a skill for any agent that reads SKILL.md</span>
+            <a href="https://github.com/Gjl1u9/tabula/tree/main/plugins/tabula/skills/tabula-atlas" target="_blank" rel="noopener">Read the skill →</a>
           </div>
         </div>
       </section>
@@ -2817,8 +2893,19 @@
       else if (detected === 'win') heroLabel.textContent = 'Download for Windows';
       else if (detected === 'linux') heroLabel.textContent = 'Download for Linux';
 
+      // Install commands, one per agent. Claude Code and Codex install the `tabula` plugin from the
+      // repo's marketplaces; other agents get the skill folder through the skills CLI.
+      const AGENTS = {
+        claude: { name: 'Claude Code', cmd: 'claude plugin install tabula --marketplace Gjl1u9/tabula', hint: 'Run it in a terminal, then start a new Claude Code session.' },
+        codex: { name: 'Codex', cmd: 'codex plugin marketplace add Gjl1u9/tabula && codex plugin add tabula@tabula', hint: 'Run it in a terminal, then start a new Codex session.' },
+        other: { name: 'Other agents', cmd: 'npx skills add Gjl1u9/tabula', hint: 'Adds the skill to agents that read SKILL.md, such as Gemini CLI and Cursor.' },
+      };
       const copyBtn = document.getElementById('copy-skill');
-      const cmdText = document.getElementById('skill-cmd').textContent;
+      const cmdEl = document.getElementById('skill-cmd');
+      const hintEl = document.getElementById('skill-hint');
+      const installPanel = document.getElementById('skill-install');
+      const tabs = [...document.querySelectorAll('.install-tabs [role="tab"]')];
+      let agent = 'claude';
       const toastEl = document.getElementById('toast');
       let toastTimer = null;
 
@@ -2829,16 +2916,63 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
       }
 
-      copyBtn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(cmdText); } catch (_) {}
+      function copyCommand(id) {
+        showToast(`Copied the ${AGENTS[id].name} install command`);
+        try { navigator.clipboard.writeText(AGENTS[id].cmd).catch(() => {}); } catch (_) {}
+      }
+
+      function selectAgent(id, focus) {
+        agent = id;
+        cmdEl.textContent = AGENTS[id].cmd;
+        hintEl.textContent = AGENTS[id].hint;
+        tabs.forEach((t) => {
+          const on = t.dataset.agent === id;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          if (on) { installPanel.setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
+        });
+      }
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => selectAgent(t.dataset.agent));
+        t.addEventListener('keydown', (e) => {
+          const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (step) selectAgent(tabs[(i + step + tabs.length) % tabs.length].dataset.agent, true);
+        });
+      });
+
+      copyBtn.addEventListener('click', () => {
+        copyCommand(agent);
         copyBtn.textContent = 'Copied';
         copyBtn.classList.add('copied');
-        showToast('Copied install command');
         setTimeout(() => {
           copyBtn.textContent = 'Copy';
           copyBtn.classList.remove('copied');
         }, 1600);
       });
+
+      // Hero menu: each row copies that agent's command and selects its tab further down.
+      const menuBtn = document.getElementById('agent-menu-btn');
+      const menuPop = document.getElementById('agent-pop');
+      const menuItems = [...menuPop.querySelectorAll('[role="menuitem"]')];
+      function setMenu(open, focusFirst) {
+        menuPop.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        if (open && focusFirst) menuItems[0].focus();
+      }
+      menuBtn.addEventListener('click', () => setMenu(menuPop.hidden));
+      menuBtn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setMenu(true, true); } });
+      menuItems.forEach((item, i) => {
+        item.addEventListener('click', () => {
+          if (item.dataset.agent) { copyCommand(item.dataset.agent); selectAgent(item.dataset.agent); }
+          setMenu(false);
+        });
+        item.addEventListener('keydown', (e) => {
+          const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+          if (step) { e.preventDefault(); menuItems[(i + step + menuItems.length) % menuItems.length].focus(); }
+          if (e.key === 'Escape') { setMenu(false); menuBtn.focus(); }
+        });
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('#agent-menu')) setMenu(false); });
 
       const themeBtn = document.getElementById('theme-toggle');
       const themeIco = document.getElementById('theme-ico');
