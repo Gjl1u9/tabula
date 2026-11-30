@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Product page: a How It Works loop showing an atlas made in Claude Code and with Make Atlas in the app, books, papers and fields as maps, and a landmark's side notes; also renders to MP4 (`video/promo/`).
 - **Web reader at tabula-atlas.pages.dev/read**: the same reader and Library in the browser, with the example atlases; dropped or imported atlases stay in that browser. `scripts/build_site.mjs` builds it from `app/` (the app reads plain JSON files when `window.TABULA_STATIC` is set, since a static host cannot answer `/api/atlas?id=`).
 - **Step loops on the product page**: short schematic animations for opening Tabula the first time on macOS and Windows, and for making an atlas with the Agent Skill. A macOS or Windows download opens the first-launch steps in a card.
 

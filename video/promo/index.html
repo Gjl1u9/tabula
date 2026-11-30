@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tabula Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3ead5; --paper-hi: #faf5e8; --ink: #241b13; --ink-mid: #534231; --ink-dim: #7f6b53;
+    --accent: #a5382b; --book: #a5382b; --paper-kind: #3f6f93; --domain: #4b7a52;
+    --serif: 'Cormorant Garamond', Georgia, serif; --display: 'Cinzel', serif;
+    --ui: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  html, body { margin: 0; height: 100%; background: #d9c6a4; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; font-family: var(--ui); }
+
+  #bg { position: absolute; inset: -40px; background:
+      radial-gradient(1200px 700px at 78% 14%, rgba(255, 220, 170, .6), transparent 60%),
+      radial-gradient(1000px 800px at 10% 96%, rgba(96, 112, 148, .5), transparent 62%),
+      linear-gradient(165deg, #ece0c6 0%, #dcc8a6 40%, #b3a493 72%, #7d8698 100%); }
+  #bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  #cap { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-family: var(--serif); font-weight: 600; font-size: 46px; color: #2b2117; letter-spacing: .005em; }
+  #cap span { display: inline-block; }
+
+  .win { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.16), 0 40px 90px rgba(30, 22, 12, .34), 0 12px 28px rgba(30, 22, 12, .2); }
+  .lights { position: absolute; left: 14px; top: 15px; display: flex; gap: 8px; z-index: 5; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f57; box-shadow: inset 0 0 0 .5px #e0443e; }
+  .lights i:nth-child(2) { background: #febc2e; box-shadow: inset 0 0 0 .5px #dea123; }
+  .lights i:nth-child(3) { background: #28c840; box-shadow: inset 0 0 0 .5px #1aab29; }
+
+  /* Terminal */
+  #term { left: 0; top: 0; width: 900px; height: 470px; background: #161513; color: #e9e4da; font-family: var(--mono); font-size: 20px; line-height: 1.6; transform-origin: 0 0; }
+  #term .bar { height: 42px; background: #22201d; border-bottom: 1px solid #000; position: relative; }
+  #term .bar .ttl { position: absolute; inset: 0; text-align: center; line-height: 42px; font-family: var(--ui); font-size: 13.5px; color: #a49d90; }
+  #term .body { padding: 22px 28px; }
+  #term .dim { color: #8a8478; }
+  #term .pr { color: #d8a35c; }
+  #term .box { border: 1px solid #3b3833; border-radius: 8px; padding: 10px 16px; margin: 4px 0 16px; }
+  #term .menu { margin: 6px 0 0 18px; font-size: 16.5px; }
+  #term .menu div { padding: 2px 10px; border-radius: 4px; color: #8a8478; white-space: nowrap; }
+  #term .menu .on { background: #2f2b25; color: #f1d6a8; }
+  #term .menu .on b { color: #f6e3c0; font-weight: 600; }
+  #term .line { display: flex; gap: 12px; white-space: nowrap; font-size: 18px; }
+  #term .line .st { width: 16px; color: #d8a35c; }
+  #term .line.ok .st { color: #7fc08a; }
+  #term .line .tail { color: #7fc08a; margin-left: auto; padding-right: 8px; }
+  #term .caret { display: inline-block; width: 10px; height: 21px; background: #e9e4da; vertical-align: -4px; margin-left: 2px; }
+
+  /* Tabula window */
+  #app { left: 240px; top: 132px; width: 1440px; height: 900px; background: var(--paper-hi); transform-origin: 50% 50%; }
+  #lib, #cam, #zoomer { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; }
+  #cam { transform-origin: 0 0; }
+  #cam img { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; }
+  #zoomer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #ovl { position: absolute; inset: 0; pointer-events: none; }
+
+  #lib { background: #faf8f2; display: flex; }
+  #lib .side { width: 250px; background: #f1eee6; border-right: 1px solid #e2ddd0; position: relative; padding-top: 64px; flex: none; }
+  #lib .brand { position: absolute; left: 96px; top: 13px; display: flex; gap: 8px; align-items: center; font-family: var(--display); letter-spacing: .16em; font-size: 14.5px; color: var(--ink); }
+  #lib .brand svg { width: 17px; height: 17px; color: var(--accent); }
+  #lib .nav { margin: 0 12px; }
+  #lib .nav div { display: flex; justify-content: space-between; padding: 9px 12px; font-size: 14px; color: #3d362c; border-radius: 6px; }
+  #lib .nav .on { background: #e4dfd3; box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+  #lib .nav span:last-child { color: #8d8578; font-weight: 400; }
+  #lib .main { flex: 1; padding: 0 30px; min-width: 0; }
+  #lib .head { height: 56px; display: flex; align-items: center; justify-content: space-between; font-family: var(--display); letter-spacing: .14em; font-size: 14.5px; color: var(--ink); border-bottom: 1px solid #e6e1d6; margin: 0 -30px 22px; padding: 0 30px; }
+  #lib .mk { font-family: var(--ui); letter-spacing: 0; font-size: 13.5px; font-weight: 600; color: #faf5e8; background: #1f1a14; border-radius: 6px; padding: 8px 14px; display: flex; gap: 7px; align-items: center; }
+  #lib .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .card { position: relative; background: #fffdf8; border: 1px solid #e3ddcf; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,45,20,.06); }
+  .card .th { height: 110px; background: var(--paper); border-bottom: 1px solid #e6dcc4; position: relative; }
+  .card .th svg { display: block; width: 100%; height: 100%; }
+  .card .tx { padding: 9px 12px 11px; }
+  .card .t { font-family: var(--serif); font-weight: 600; font-size: 19px; line-height: 1.12; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .a { font-size: 12px; color: #7a7266; margin-top: 4px; display: flex; gap: 8px; align-items: center; white-space: nowrap; overflow: hidden; }
+  .kind { font-size: 9.5px; font-weight: 600; letter-spacing: .09em; border: 1px solid currentColor; border-radius: 3px; padding: 1px 5px; }
+  .kind.book { color: var(--book); } .kind.paper { color: var(--paper-kind); } .kind.domain { color: var(--domain); }
+  .card .new { position: absolute; right: 9px; top: 9px; font-size: 10px; font-weight: 600; letter-spacing: .08em; color: #fff; background: var(--accent); padding: 3px 7px; border-radius: 4px; z-index: 2; }
+  .card .glow { position: absolute; inset: -1px; border-radius: 8px; box-shadow: 0 0 0 2px var(--accent), 0 0 24px rgba(165, 56, 43, .42); pointer-events: none; }
+  .card .job { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; gap: 9px; background: #f7f1e3; }
+  .card .job .st { font-size: 12.5px; color: #5b4e3d; display: flex; justify-content: space-between; }
+  .card .job .bar { height: 5px; border-radius: 3px; background: #e5dccb; overflow: hidden; }
+  .card .job .bar i { display: block; height: 100%; background: var(--domain); }
+
+  /* Make Atlas sheet */
+  #veil { position: absolute; inset: 0; background: rgba(36, 27, 19, .32); z-index: 10; }
+  #sheet { position: absolute; z-index: 11; left: 400px; top: 150px; width: 640px; background: #fbf8f1; border-radius: 12px; box-shadow: 0 30px 80px rgba(30, 20, 8, .35), 0 0 0 1px rgba(0,0,0,.08); padding: 26px 30px 24px; }
+  #sheet h2 { margin: 0 0 4px; font-family: var(--serif); font-weight: 600; font-size: 30px; color: var(--ink); }
+  #sheet .q { font-size: 14px; color: #6f6556; margin-bottom: 16px; }
+  #sheet .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #sheet .opt { border: 1px solid #ddd5c5; border-radius: 9px; padding: 14px 16px; background: #fff; }
+  #sheet .opt b { display: block; font-size: 15px; color: var(--ink); margin: 8px 0 3px; }
+  #sheet .opt span { font-size: 12.5px; color: #7a7266; }
+  #sheet .opt svg { width: 22px; height: 22px; color: #6b5a44; }
+  #sheet .opt.sel { border-color: var(--domain); box-shadow: 0 0 0 2px rgba(75,122,82,.25); }
+  #sheet .fields { margin-top: 16px; display: grid; gap: 10px; overflow: hidden; }
+  #sheet .f { display: grid; grid-template-columns: 110px 1fr; align-items: center; font-size: 13.5px; color: #6f6556; }
+  #sheet .f .v { border: 1px solid #ddd5c5; border-radius: 7px; padding: 9px 12px; background: #fff; color: var(--ink); font-size: 15px; min-height: 20px; }
+  #sheet .f .v .caret { display: inline-block; width: 2px; height: 17px; background: var(--ink); vertical-align: -3px; }
+  #sheet .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  #sheet .foot div { font-size: 14px; font-weight: 600; border-radius: 7px; padding: 9px 16px; }
+  #sheet .foot .c { color: #5b4e3d; border: 1px solid #ddd5c5; }
+  #sheet .foot .go { background: #1f1a14; color: #faf5e8; }
+
+  /* Side notes (Folio) */
+  #folio { position: absolute; right: 0; top: 44px; bottom: 0; width: 520px; background: #fbf6ea; border-left: 1px solid #d9ccb0; box-shadow: -18px 0 40px rgba(60, 40, 15, .12); overflow: hidden; }
+  .note { position: absolute; inset: 0; padding: 26px 34px; }
+  .note .k { font-family: var(--display); font-size: 12px; letter-spacing: .16em; color: var(--accent); }
+  .note h3 { margin: 6px 0 18px; font-family: var(--serif); font-weight: 600; font-size: 36px; line-height: 1.05; color: var(--ink); }
+  .note .lbl { font-family: var(--display); font-size: 11px; letter-spacing: .18em; color: #6f5c44; margin-bottom: 8px; }
+  .note .figs { display: flex; gap: 10px; margin-bottom: 18px; }
+  .note .fig { display: flex; gap: 9px; align-items: center; border: 1px solid #d9ccb0; border-radius: 6px; padding: 5px 10px 5px 5px; background: #fff; }
+  .note .fig img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; filter: grayscale(.2) sepia(.15); }
+  .note .fig b { display: block; font-family: var(--serif); font-size: 16px; color: var(--ink); }
+  .note .fig span { font-family: var(--mono); font-size: 10.5px; color: #7f6b53; }
+  .note .ex { border-left: 3px solid #c9a66b; background: #f4ecd9; padding: 12px 16px; margin-bottom: 18px; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.42; color: #3b2f22; }
+  .note .ex span { background-image: linear-gradient(transparent 60%, rgba(214, 160, 74, .55) 60%, rgba(214, 160, 74, .55) 94%, transparent 94%); background-repeat: no-repeat; background-size: 0% 100%; }
+  .note .ex small { display: block; margin-top: 8px; font-family: var(--mono); font-style: normal; font-size: 10.5px; color: #8b7c66; }
+  .note p { margin: 0 0 12px; font-family: var(--serif); font-size: 18px; line-height: 1.5; color: #2f2519; }
+  .note .links { position: absolute; left: 34px; right: 34px; bottom: 22px; display: flex; gap: 10px; }
+  .note .links div { flex: 1; border-top: 1px solid #d9ccb0; padding-top: 10px; font-family: var(--display); font-size: 12px; letter-spacing: .16em; color: #4c3f2f; display: flex; gap: 8px; align-items: center; }
+  .note .links i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .ring { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 2px solid var(--accent); }
+
+  #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 50; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  #click { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(0,0,0,.25); z-index: 49; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><svg id="contours" viewBox="0 0 2000 1160" preserveAspectRatio="xMidYMid slice"></svg></div>
+  <div id="cap"></div>
+
+  <div id="app" class="win">
+    <div id="lib">
+      <div class="lights"><i></i><i></i><i></i></div>
+      <div class="side">
+        <div class="brand"><svg viewBox="0 0 20 20"><path d="M10 1.6L18.4 10L10 18.4L1.6 10Z" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M10 4.8L11.35 8.65L15.2 10L11.35 11.35L10 15.2L8.65 11.35L4.8 10L8.65 8.65Z" fill="currentColor"/></svg>TABULA</div>
+        <div class="nav">
+          <div class="on"><span>All Atlases</span><span id="n-all"></span></div>
+          <div><span>Books &amp; Papers</span><span id="n-src"></span></div>
+          <div><span>Domains</span><span id="n-dom"></span></div>
+          <div style="margin-top:14px"><span>Reference Shelf</span><span>0</span></div>
+        </div>
+      </div>
+      <div class="main">
+        <div class="head"><span>ALL ATLASES</span><div class="mk" id="mk-btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Make Atlas</div></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div id="veil"></div>
+      <div id="sheet">
+        <h2>Make Atlas</h2>
+        <div class="q">What should the atlas map?</div>
+        <div class="opts">
+          <div class="opt" id="opt-book"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.2h4.2c.7 0 1.3.5 1.3 1.2v8.8c0-.6-.5-1-1.2-1H2.5V3.2Z"/><path d="M13.5 3.2H9.3c-.7 0-1.3.5-1.3 1.2v8.8c0-.6.5-1 1.2-1h4.3V3.2Z"/></svg><b>A book or paper</b><span>Drop an EPUB or PDF</span></div>
+          <div class="opt" id="opt-field"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="5.6"/><path d="M2.6 8h10.8M8 2.4c1.7 1.6 2.5 3.5 2.5 5.6S9.7 12 8 13.6C6.3 12 5.5 10.1 5.5 8S6.3 4 8 2.4Z"/></svg><b>A field of knowledge</b><span>Name a field to explore</span></div>
+        </div>
+        <div class="fields" id="fields">
+          <div class="f"><span>Field</span><div class="v" id="field-v"></div></div>
+          <div class="f"><span>Model</span><div class="v">Anthropic · Claude</div></div>
+          <div class="f"><span>Language</span><div class="v">English</div></div>
+        </div>
+        <div class="foot"><div class="c">Cancel</div><div class="go" id="go-btn">Make Atlas</div></div>
+      </div>
+    </div>
+    <div id="cam"><img id="imA" alt="" /><img id="imB" alt="" /></div>
+    <div id="zoomer"><img alt="" /></div>
+    <div id="folio"></div>
+    <div id="ovl"></div>
+  </div>
+
+  <div id="term" class="win">
+    <div class="bar"><div class="lights"><i></i><i></i><i></i></div><div class="ttl">claude — ~/Books</div></div>
+    <div class="body" id="term-body"></div>
+  </div>
+
+  <svg id="cursor" viewBox="0 0 22 22"><path d="M3 2l14 8.2-6.3 1.5-3 6.1z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <div id="click"></div>
+</div>
+<script src="data.js"></script>
+<script src="promo.js"></script>
+</body>
+</html>

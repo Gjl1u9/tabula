@@ -1,0 +1,1136 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "flatland",
+    "mode": "source",
+    "title": "Flatland",
+    "author": "Edwin A. Abbott",
+    "subtitle": "A Romance of Many Dimensions",
+    "source_type": "book",
+    "language": "en"
+  },
+  "regions": [
+    {
+      "id": "this-world",
+      "order": 1,
+      "title": "This World",
+      "short_label": "This World",
+      "subtitle": "The geometry of a plane and the society built on it",
+      "latin_title": "PLANITIES"
+    },
+    {
+      "id": "order",
+      "order": 2,
+      "title": "Order and Revolt",
+      "short_label": "Order",
+      "subtitle": "Regularity, colour, and the rule of the Circles",
+      "latin_title": "TERRA ORDINIS"
+    },
+    {
+      "id": "lower-worlds",
+      "order": 3,
+      "title": "Lower Worlds",
+      "short_label": "Lower Worlds",
+      "subtitle": "Lineland and Pointland, worlds of fewer dimensions",
+      "latin_title": "LINEA ET PUNCTUM"
+    },
+    {
+      "id": "spaceland",
+      "order": 4,
+      "title": "Spaceland",
+      "short_label": "Spaceland",
+      "subtitle": "The Sphere, the third dimension, and the step beyond it",
+      "latin_title": "TERRA SOLIDORUM"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "unrecognized-dimension",
+      "order": 1,
+      "title": "The Unrecognized Dimension",
+      "region_id": "spaceland",
+      "location_tag": "Preface",
+      "figure_ids": [
+        "a-square"
+      ],
+      "content_md": "The preface to the second edition is written by the Editor on behalf of the narrator, a Square now old and in prison. It answers critics who said that a visible line must have some thickness. The Square agrees: Flatland does have a **height** its inhabitants do not recognise, just as Spaceland has a further dimension its inhabitants do not recognise.\n\nThe difficulty is that a dimension must be measurable. When the Chief Circle visits the prison and asks him to measure the height he claims, the Square cannot, because a dimension that has no direction and cannot be measured is not one Flatlanders can grasp. He holds it, the Editor says, by faith.\n\nThe preface sets out the book’s pattern before the story begins: every world fails to perceive the dimension above its own, and the one who claims to perceive it is persecuted. The Editor adds a request that readers avoid both “This can never be” and “we know all about it”.",
+      "excerpt": {
+        "text": "Dimension implies direction, implies measurement, implies the more and the less.",
+        "location": "Preface · Preface to the Second and Revised Edition, 1884",
+        "attribution": "The Editor",
+        "verified": true
+      },
+      "coords": [
+        570,
+        865
+      ]
+    },
+    {
+      "id": "the-plane",
+      "order": 2,
+      "title": "A World Seen as Lines",
+      "region_id": "this-world",
+      "location_tag": "Ch. I",
+      "figure_ids": [
+        "a-square"
+      ],
+      "content_md": "The narrator asks the reader to imagine a vast sheet of paper on which figures such as triangles, squares, and pentagons move freely within the surface, unable to rise above it or sink below it. They are like shadows, but hard and with luminous edges. This is **Flatland**.\n\nFrom inside the plane, no figure can be seen as a shape. Every one appears as a **straight line**. The narrator demonstrates this with a penny on a table: as the eye is lowered to the table’s edge, the circle becomes an oval and then a line. A sailor seeing a distant coast as a grey line on the horizon offers a second comparison.\n\nFlatland has no sun to cast shadows, so nothing helps sight. This single fact drives much of what follows. If everyone looks like a line, the inhabitants need other means to tell a triangle from a hexagon, and Chapters V and VI describe them. The narrator also hints that he once called Flatland “my universe” and no longer does.",
+      "excerpt": {
+        "text": "Nothing was visible, nor could be visible, to us, except Straight Lines; and the necessity of this I will speedily demonstrate.",
+        "location": "Ch. I · Of the Nature of Flatland",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        210,
+        205
+      ]
+    },
+    {
+      "id": "bearings-and-houses",
+      "order": 3,
+      "title": "Bearings Without a Sun",
+      "region_id": "this-world",
+      "location_tag": "Ch. II",
+      "figure_ids": [],
+      "content_md": "Without heavenly bodies, Flatlanders find direction by other means. There is a constant **attraction to the South**, slight in temperate regions, and rain falls at fixed times from the North. Houses and trees also give bearings. The southward pull weighs more on women, which is why etiquette gives a lady the North side of the way.\n\nLight falls equally everywhere and its source is unknown. The question of its origin was once heavily taxed and later forbidden; the narrator says he alone now knows the answer, which comes from a world of three dimensions, and that he cannot make it intelligible to anyone in Flatland.\n\nThe usual house is a **pentagon**, with the roof facing North, a small door on the East for women and a larger one on the West for men. Square and triangular houses were restricted because their sharp corners were a danger to passers-by. The chapter shows how the physical facts of the plane are turned directly into law and custom.",
+      "excerpt": {
+        "text": "By a law of Nature with us, there is a constant attraction to the South;",
+        "location": "Ch. II · Of the Climate and Houses in Flatland",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        566,
+        285
+      ]
+    },
+    {
+      "id": "hierarchy-of-shapes",
+      "order": 4,
+      "title": "The Hierarchy of Shapes",
+      "region_id": "this-world",
+      "location_tag": "Ch. III",
+      "figure_ids": [
+        "a-square"
+      ],
+      "content_md": "In Flatland, social rank is fixed by **shape**. Women are straight lines. Soldiers and workmen are **Isosceles** triangles with sharp angles. The middle class are equilateral triangles; professional men and gentlemen are squares, like the narrator, and pentagons. The nobility are hexagons and polygons with more sides, and the highest class, the **Circles**, are the priests.\n\nBy a law of nature, a male child has one more side than his father, so each generation rises one step. The Isosceles are the exception: their rise is slow, achieved over generations through intelligence and marriages arranged by the priests. A law the narrator calls **compensation** widens their dangerous angle as their intelligence grows.\n\nThe chapter ends with how order is kept. The Circles use occasional promotions, hospitals, executions, and encouraged quarrels among the lower orders to defeat every rebellion; the narrator counts one hundred and twenty rebellions in the annals, all ending the same way. This hierarchy is what the revolt of Chapters VIII to X will challenge.",
+      "excerpt": {
+        "text": "It is a law of Nature with us that a male child shall have one more side than his father, so that each generation shall rise (as a rule) one step in the scale of development and nobility.",
+        "location": "Ch. III · Concerning the Inhabitants of Flatland",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        922,
+        205
+      ]
+    },
+    {
+      "id": "women-as-lines",
+      "order": 5,
+      "title": "The Women as Lines",
+      "region_id": "this-world",
+      "location_tag": "Ch. IV",
+      "figure_ids": [],
+      "content_md": "The narrator describes Flatland’s women as straight lines, all point at both ends and nearly invisible when seen end-on. If a soldier is a wedge, he says, a woman is a needle, and collisions with women are deadly.\n\nA **Female Code** follows from this geometry. Women must use the East door of a house, must keep up a continual **peace-cry** in public places, and may be destroyed if they suffer from any disease causing involuntary motion. Some states add further restrictions, and the narrator reports that too many provoke domestic violence. Women’s habit of swaying their backs in motion, spread by fashion, also warns others of their presence.\n\nThe narrator states that women, having no angle, have no brain and little memory, and that unlike every male class they can never rise. The preface notes that critics called him a woman-hater and that his views changed in prison. Chapter XII returns to the subject when he argues that women’s lack of education harms the men of Flatland as well.",
+      "excerpt": {
+        "text": "“Once a woman, always a woman” is a decree of Nature; and the very laws of Evolution seem suspended in her disfavour.",
+        "location": "Ch. IV · Concerning the Women",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1278,
+        285
+      ]
+    },
+    {
+      "id": "recognition-by-feeling",
+      "order": 6,
+      "title": "Recognition by Feeling",
+      "region_id": "this-world",
+      "location_tag": "Ch. V",
+      "figure_ids": [],
+      "content_md": "Since everyone looks like a line, how do Flatlanders tell each other apart? The narrator gives three methods. **Hearing** is unreliable, because Isosceles can imitate the voices of higher classes. **Feeling** is the main method among women and the lower classes: one figure touches an angle of another, and “let me ask you to feel Mr. So-and-so” serves as a formal introduction.\n\nFeeling works because angles can be inferred precisely by touch. Nature supplies a scale: an Isosceles gains about half a degree of angle per generation, up to sixty degrees for an equilateral triangle, and specimens of the lower angles are kept in schools for training.\n\nFeeling is also dangerous. The narrator recalls an ancestor whose sudden start while being felt wounded a Polygon, a mishap that set the family back in the scale. The third method, recognition by sight, is reserved for the next chapter, where it becomes the mark of the educated classes.",
+      "excerpt": {
+        "text": "I answer that though we cannot see angles, we can infer them, and this with great precision.",
+        "location": "Ch. V · Of Our Methods of Recognizing One Another",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1634,
+        205
+      ]
+    },
+    {
+      "id": "sight-recognition",
+      "order": 7,
+      "title": "Sight Recognition and Fog",
+      "region_id": "this-world",
+      "location_tag": "Ch. VI",
+      "figure_ids": [],
+      "content_md": "Sight recognition is possible only because of **fog**. In fog, the parts of a figure farther from the observer look dimmer, so the rate at which a line fades toward its ends reveals the angles behind it. A triangle seen corner-on fades quickly; a pentagon fades more gradually. The narrator works through the example of a merchant and a physician to show the difference.\n\nIn practice, rotation, motion, and crowds make the task hard, and it requires years of training at the University of Wentbridge. Those who rely on **feeling** in childhood never master **seeing**, so the upper classes forbid feeling altogether. Recognition becomes a sign of class.\n\nPolygons who fail the university’s final examination become outcasts, and the narrator notes that leaders of past seditions came from among them. The chapter thus links perception, education, and rank, the combination that the revolt of colour in Chapters VIII to X will put under strain.",
+      "excerpt": {
+        "text": "That this power exists in any regions and for any classes is the result of fog;",
+        "location": "Ch. VI · Of Recognition by Sight",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1990,
+        285
+      ]
+    },
+    {
+      "id": "irregular-figures",
+      "order": 8,
+      "title": "Irregular Figures",
+      "region_id": "order",
+      "location_tag": "Ch. VII",
+      "figure_ids": [],
+      "content_md": "The narrator now states a premise he says he had been assuming throughout: every respectable Flatlander is a **regular figure**, with all sides equal. Regularity is what makes recognition by a single angle possible. If sides could be unequal, one angle would reveal nothing and, in his words, civilisation would relapse into barbarism.\n\nIrregularity is therefore treated as equal to, or worse than, crime. **Irregular** figures are watched from birth, examined when they come of age, and either destroyed or confined to low clerical work. Some writers argue that this treatment is what makes Irregulars bad; the narrator rejects the argument and defends the penal laws on the ground of the interest of the greater number.\n\nHe ends by proposing a middle course: no fixed rule of deviation, but surgical correction where possible and the painless destruction of children judged incurable. The chapter shows how far the society’s order depends on a single geometric rule, and Chapter IX names an Irregular Circle as the author of the Colour Bill.",
+      "excerpt": {
+        "text": "Doubtless, the life of an Irregular is hard; but the interests of the greater number require that it shall be hard.",
+        "location": "Ch. VII · Concerning Irregular Figures",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        210,
+        425
+      ]
+    },
+    {
+      "id": "colour-revolt",
+      "order": 9,
+      "title": "The Colour Revolt",
+      "region_id": "order",
+      "location_tag": "Ch. VIII",
+      "figure_ids": [
+        "chromatistes"
+      ],
+      "content_md": "Life in Flatland is aesthetically dull, since every view is a single line varying only in brightness. Long ago, the narrator relates, a Pentagon named Chromatistes discovered **colour**. He painted his house, his slaves, his family, and himself, and within two generations everyone was painted except the women and the priests, who claimed to have no sides.\n\nColour made recognition easy: front and back could be told apart at a glance, without feeling or the trained art of sight. In Chapter IX the narrator describes the consequences. The intellectual arts decayed, the Isosceles grew in confidence, and a revolutionary party proposed the **Universal Colour Bill**, which would paint women and priests half red and half green. Seen from the side, a painted woman could then be mistaken for a priest.\n\nThe narrator condemns the movement as anarchical and unscientific, yet calls it the glorious childhood of art. The revolt matters because it threatened the link between perception and rank on which the Circles’ order rested.",
+      "excerpt": {
+        "text": "the Priests and the women alone still remained pure from the pollution of paint.",
+        "location": "Ch. VIII · Of the Ancient Practice of Painting",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        655,
+        505
+      ]
+    },
+    {
+      "id": "chromatic-sedition",
+      "order": 10,
+      "title": "Suppressing the Chromatic Sedition",
+      "region_id": "order",
+      "location_tag": "Ch. X",
+      "figure_ids": [
+        "pantocyclus",
+        "chromatistes"
+      ],
+      "content_md": "The agitation over the Colour Bill lasted three years. The turning point came when a low Isosceles painted himself as a dodecagon and deceived a noble maiden into marriage; her suicide turned many women against the bill.\n\nThe Chief Circle, **Pantocyclus**, then called an assembly, appeared to accept the bill, and gave a speech that turned the workmen and the women against it. At a prearranged signal, convicts killed the leader of the sedition, named in this chapter as Chromatistes, and the women struck, unseen, at the crowd. The Isosceles turned on one another, and the narrator reports that seven score thousand of them died.\n\nColour was abolished. Its manufacture is now known only to the Chief Circle, who passes the secret to his successor alone. The episode shows how the Circles keep power: by secrecy, by turning one class against another, and by controlling knowledge, the same means they use against the narrator’s revelation in Chapters XVIII and XXII.",
+      "excerpt": {
+        "text": "the fragments of seven score thousand of the criminal class slain by one another’s angles attested the triumph of Order.",
+        "location": "Ch. X · Of the Suppression of the Chromatic Sedition",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1100,
+        425
+      ]
+    },
+    {
+      "id": "the-circles",
+      "order": 11,
+      "title": "The Circles as Priests",
+      "region_id": "order",
+      "location_tag": "Ch. XI",
+      "figure_ids": [],
+      "content_md": "The narrator says everything so far is merely preface to his real subject, his initiation into the mysteries of space. He describes the **Circles**, the priestly class, as administrators of every field of public and private life who do nothing themselves and are the cause of everything worth doing.\n\nEducated Flatlanders know a secret: no Circle is really a circle. Each is a **polygon** with a very large number of very small sides, and the convention that forbids touching a Circle protects this fact. The Chief Circle is assumed by courtesy to have ten thousand sides.\n\nCircles gain sides faster than one per generation, but their fertility falls as they rise. Ambitious families on the edge of the class send infants to a gymnasium where their frames are broken and reset to add sides, and the narrator reports that fewer than one in ten survive. The chapter sets up the Circles’ doctrine, and their reaction to a world beyond the plane.",
+      "excerpt": {
+        "text": "it is known that no Circle is really a Circle, but only a Polygon with a very large number of very small sides.",
+        "location": "Ch. XI · Concerning Our Priests",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1545,
+        505
+      ]
+    },
+    {
+      "id": "attend-to-configuration",
+      "order": 12,
+      "title": "Attend to Your Configuration",
+      "region_id": "order",
+      "location_tag": "Ch. XII",
+      "figure_ids": [
+        "pantocyclus"
+      ],
+      "content_md": "The whole doctrine of the Circles is summed up in a single maxim: **attend to your configuration**. Pantocyclus taught that conduct depends on shape, not on will, so it deserves neither praise nor blame. A lying Isosceles is to be pitied for the inequality of his sides, not condemned.\n\nThe narrator says the theory works well in law courts but fails at home: even Circles scold their children in terms of right and wrong. Because of the doctrine, children are honoured above parents, for the sake of posterity.\n\nHe names two weak points, both concerning women. Circles choose wives carelessly with regard to pedigree, which produces barren marriages. And women have been denied education for three hundred years, so men must lead a divided, bilingual mental life, with one language for women and another for men, which he believes weakens male intellect. This is the last chapter of Part I; Part II leaves Flatland’s society and turns to other worlds.",
+      "excerpt": {
+        "text": "As to the doctrine of the Circles it may briefly be summed up in a single maxim, “Attend to your Configuration.”",
+        "location": "Ch. XII · Of the Doctrine of Our Priests",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1990,
+        425
+      ]
+    },
+    {
+      "id": "lineland",
+      "order": 13,
+      "title": "Lineland and Its King",
+      "region_id": "lower-worlds",
+      "location_tag": "Ch. XIII",
+      "figure_ids": [
+        "a-square",
+        "king-of-lineland"
+      ],
+      "content_md": "On the last day but one of the year 1999 in Flatland’s reckoning, the Square dreams of **Lineland**, a world of one dimension. Its inhabitants move and see only along a single straight line, so each appears to the others as a point. The men are short lines and the women points.\n\nThe King of Lineland believes his line is the whole of space. Outside it is not even blank, because a blank would imply space; it is simply nonexistent. Since no one can pass anyone else, neighbours remain neighbours for life. Marriage is arranged by sound: each man has a bass and a tenor voice and two wives, and unions are formed in a weekly chorus across great distances.\n\nThe Square finds this life inexpressibly dreary. The vision gives the book its main device: by watching a being of fewer dimensions fail to imagine his own world, the Square, and the reader, are prepared for his own failure when a being of more dimensions appears.",
+      "excerpt": {
+        "text": "Outside his world, or Line, all was a blank to him; nay, not even a blank, for a blank implies Space; say, rather, all was nonexistent.",
+        "location": "Ch. XIII · How I Had a Vision of Lineland",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        570,
+        645
+      ]
+    },
+    {
+      "id": "line-of-lines",
+      "order": 14,
+      "title": "A Line of Lines",
+      "region_id": "lower-worlds",
+      "location_tag": "Ch. XIV",
+      "figure_ids": [
+        "a-square",
+        "king-of-lineland"
+      ],
+      "content_md": "The Square tries to show the King a second dimension. The King replies that space is length, and that he needs no second dimension to know shapes: his wives judge his length from the interval between his two voices. Touching is a capital crime in Lineland, and hearing makes it unnecessary.\n\nWhen the Square speaks of moving left or right, the King understands only North and South. The Square then moves part of his body out of the line. To the King, a stranger has vanished and reappeared, which he calls magic, not proof. The Square calls himself the completion of the King’s incomplete self, **a line of lines**, called a Square in his own country. The King and his subjects prepare to attack, and the Square wakes.\n\nEvery argument here returns in Chapters XVI to XIX with the roles reversed. The Square will hear of a higher dimension he cannot see, take its demonstration for magic, and respond with anger, as the King did.",
+      "excerpt": {
+        "text": "For your Space is not the true Space. True Space is a Plane; but your Space is only a Line.",
+        "location": "Ch. XIV · How I Vainly Tried to Explain the Nature of Flatland",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1280,
+        725
+      ]
+    },
+    {
+      "id": "grandsons-question",
+      "order": 15,
+      "title": "The Grandson’s Question",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XV",
+      "figure_ids": [
+        "a-square",
+        "the-grandson",
+        "the-sphere"
+      ],
+      "content_md": "Moving from dreams to facts, the Square recalls an arithmetic lesson on the last evening of 1999. He had shown his grandson, a hexagon, that three squared, nine, can be pictured geometrically as a square three inches each way. The boy asked what three cubed would mean. A point moving makes a line, a line moving makes a square, so a square moving somehow parallel to itself must make something else, though he could not say what.\n\nThe Square sends the boy to bed and calls him a fool. A voice answers that three cubed has an obvious geometrical meaning. A figure appears in the room that seems to be a circle but changes size, which no circle in Flatland can do. The Square’s wife feels the stranger, finds no angles, and withdraws. The stranger says he is a circle in a sense, but more accurately many circles in one.\n\nAs the last sands of the half-hour glass fall, the third millennium begins. The grandson’s analogy is the argument the Sphere will use in the next chapter.",
+      "excerpt": {
+        "text": "must make something else (but I don’t see what) of three inches every way",
+        "location": "Ch. XV · Concerning a Stranger from Spaceland",
+        "attribution": "The Square’s grandson",
+        "verified": true
+      },
+      "coords": [
+        773,
+        945
+      ]
+    },
+    {
+      "id": "sphere-cross-section",
+      "order": 16,
+      "title": "The Sphere in Cross-Section",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XVI",
+      "figure_ids": [
+        "a-square",
+        "the-sphere"
+      ],
+      "content_md": "The stranger announces a **third dimension**, a direction up and down that is not North. The Square cannot look in it because, the stranger says, he has no eye in his side. Even a line must have some slight height, or it could not be seen; the Square assumes the word means brightness.\n\nThe stranger explains that he is a **Sphere**, a solid made of circles stacked from a point to a greatest circle and back to a point. Living on a plane, the Square can see only the section where the Sphere meets it, so the Sphere must appear as a circle that grows and shrinks as he passes through. To show this, the Sphere rises out of the plane and seems to shrink to a point and vanish.\n\nThe Sphere points to the parallel with Lineland, which he says he saw written on the Square’s brain: the King saw the Square only as a line that appeared and disappeared. The Square, like the King, takes the demonstration for a trick.",
+      "excerpt": {
+        "text": "For even a Sphere—which is my proper name in my own country—if he manifest himself at all to an inhabitant of Flatland—must needs manifest himself as a Circle.",
+        "location": "Ch. XVI · How the Stranger Vainly Endeavoured to Reveal to Me in Words the Mysteries of Spaceland",
+        "attribution": "The Sphere",
+        "verified": true
+      },
+      "coords": [
+        976,
+        865
+      ]
+    },
+    {
+      "id": "method-of-analogy",
+      "order": 17,
+      "title": "The Method of Analogy",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XVI",
+      "figure_ids": [
+        "the-sphere",
+        "the-grandson"
+      ],
+      "content_md": "When showing fails, the Sphere turns to the **method of analogy**, the same reasoning the grandson had begun. A point moved makes a line with two end points. A line moved parallel to itself makes a square with four corners. A square moved parallel to itself must make a figure with eight corners: the numbers 1, 2, 4, 8 form a geometrical progression.\n\nThe bounding parts follow a second series. A line is bounded by two points, a square by four lines; the figure produced by a moving square, the **cube**, is bounded by six squares. The Sphere states the general rule that the side of anything is one dimension behind the thing.\n\nThe argument lets a being reason about a dimension he cannot perceive, from the pattern of the dimensions he knows. The Square is not convinced and rushes at the Sphere in anger. Yet in Chapter XIX he will take up the same method and carry it one step further than his teacher is willing to go.",
+      "excerpt": {
+        "text": "The side of anything is always, if I may so say, one Dimension behind the thing.",
+        "location": "Ch. XVI · How the Stranger Vainly Endeavoured to Reveal to Me in Words the Mysteries of Spaceland",
+        "attribution": "The Sphere",
+        "verified": true
+      },
+      "coords": [
+        1179,
+        945
+      ]
+    },
+    {
+      "id": "seeing-from-above",
+      "order": 18,
+      "title": "Seeing from Above",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XVIII",
+      "figure_ids": [
+        "a-square",
+        "the-sphere"
+      ],
+      "content_md": "Words having failed, the Sphere turns to deeds in Chapter XVII. He takes a tablet from a locked cupboard without opening it, describes the inside of neighbouring houses, and touches the Square’s insides. What Flatlanders call solid things, he says, are really superficial, open from above. The Square still thinks him a magician, and the Sphere lifts him out of the plane.\n\nIn Spaceland the Square sees directly what he could only infer before: the outside of the Sphere, his own house, his city, the interiors of everything below. He asks whether this is madness or hell. The Sphere answers that it is knowledge, it is three dimensions.\n\nOverwhelmed, the Square says he has become like a god. The Sphere rejects the claim. Seeing everything, what the Square calls **omnividence**, does not make anyone more just, merciful, unselfish, or loving, so it cannot be the mark of the divine. Knowledge of a higher dimension is presented as a widening of sight, not of virtue.",
+      "excerpt": {
+        "text": "This omnividence, as you call it—it is not a common word in Spaceland—does it make you more just, more merciful, less selfish, more loving?",
+        "location": "Ch. XVIII · How I Came to Spaceland, and What I Saw There",
+        "attribution": "The Sphere",
+        "verified": true
+      },
+      "coords": [
+        1381,
+        865
+      ]
+    },
+    {
+      "id": "council-secret",
+      "order": 19,
+      "title": "The Council’s Millennial Secret",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XVIII",
+      "figure_ids": [
+        "the-president",
+        "a-square"
+      ],
+      "content_md": "From above, the Square watches the High Council of Flatland meet at the start of the new millennium. His brother, the Chief Clerk, reads out a standing resolution: anyone claiming revelations from another world is to be suppressed, with penalties graded by rank, from death for the lower classes to imprisonment for the higher.\n\nThe Sphere then appears before the Council and departs again. The President explains that the same visitation happened at the two previous millennia, and that the Circles have kept it a **state secret**. He has the policemen who witnessed it silenced and sentences the Square’s brother to life imprisonment.\n\nThe scene shows that the Circles already know of a world beyond the plane, and that they treat the knowledge as a danger to order, as they treated colour. It also explains in advance what will happen when the Square returns and tries to teach what he has seen.",
+      "excerpt": {
+        "text": "Death or imprisonment awaits the Apostle of the Gospel of Three Dimensions.",
+        "location": "Ch. XVIII · How I Came to Spaceland, and What I Saw There",
+        "attribution": "The President of the Council",
+        "verified": true
+      },
+      "coords": [
+        1584,
+        945
+      ]
+    },
+    {
+      "id": "fourth-dimension",
+      "order": 20,
+      "title": "The Fourth Dimension",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XIX",
+      "figure_ids": [
+        "a-square",
+        "the-sphere"
+      ],
+      "content_md": "The Sphere builds a **cube** by stacking squares and teaches the Square to read light, shade, and perspective. The Square calls this the climax of his experience. Then he turns the Sphere’s own analogy against him. If corners run 2, 4, 8, a figure of four dimensions should have sixteen; if the bounding parts run 2, 4, 6, it should be bounded by eight cubes. He asks to be taken to a land of four dimensions.\n\nThe Sphere refuses. There is no such land, he says, and the very idea is inconceivable. He admits that people in Spaceland report beings appearing in closed rooms, but says most attribute such reports to the brain. As the Square presses on to a fifth, sixth, and seventh dimension, the Sphere throws him back down to Flatland.\n\nThe teacher now behaves as the King of Lineland did. The narrator frames his own question as a spirit of rebellion against any limit on the number of dimensions, short of infinity.",
+      "excerpt": {
+        "text": "Behold the infallible confirmation of the series, 2, 4, 8, 16: is not this a geometrical progression?",
+        "location": "Ch. XIX · How, Though the Sphere Showed Me Other Mysteries of Spaceland, I Still Desired More; and What Came of It",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1787,
+        865
+      ]
+    },
+    {
+      "id": "pointland",
+      "order": 21,
+      "title": "Pointland and Self-Contentment",
+      "region_id": "lower-worlds",
+      "location_tag": "Ch. XX",
+      "figure_ids": [
+        "a-square",
+        "the-sphere",
+        "king-of-pointland"
+      ],
+      "content_md": "Back home, the Square tells his wife he fell through the cellar trapdoor, and falls asleep repeating the phrase **upward, yet not Northward** to keep hold of what he learned. In a dream the Sphere, no longer angry, shows him **Pointland**, the abyss of no dimensions.\n\nIts only inhabitant is a point that is its own world. It knows nothing beyond itself and takes every sound it hears for its own thought. When the Square addresses it, the point only rejoices more, taking the words as its own. The Sphere draws the lesson: to be self-contented is to be vile and ignorant, and to aspire is better than to be blindly happy.\n\nPointland completes the series of lower worlds. The point, the King of Lineland, the Circles, and the Sphere each take their own dimension as all there is. On the way back, the Sphere admits his earlier refusal and begins to teach the Square to build figures beyond solids.",
+      "excerpt": {
+        "text": "that to be self-contented is to be vile and ignorant, and that to aspire is better than to be blindly and impotently happy.",
+        "location": "Ch. XX · How the Sphere Encouraged Me in a Vision",
+        "attribution": "The Sphere",
+        "verified": true
+      },
+      "coords": [
+        1990,
+        645
+      ]
+    },
+    {
+      "id": "flatland-prometheus",
+      "order": 22,
+      "title": "Flatland Prometheus",
+      "region_id": "spaceland",
+      "location_tag": "Ch. XXII",
+      "figure_ids": [
+        "a-square",
+        "the-grandson",
+        "the-president"
+      ],
+      "content_md": "The Square sets out to spread what he calls the gospel of three dimensions. In Chapter XXI he chooses his grandson as a first pupil, deciding to argue from demonstration and say nothing of revelation. The boy has heard the Council’s proclamation, denies ever suggesting a third dimension, and laughs at the idea of moving upward but not northward. The Square cannot show the direction, and he notices his memory of it already fading.\n\nIn Chapter XXII he writes a treatise, *Through Flatland to Thoughtland*, but cannot draw its diagrams in a world of lines. After telling his story at a speculative society, he is arrested. Before the Council the President asks him to point out the direction and depict the cube; he cannot, and is sentenced to perpetual imprisonment.\n\nSeven years later he has made no converts, not even his brother. He calls himself a Flatland Prometheus, imprisoned for bringing his countrymen nothing, and writes the memoirs in the hope that they may reach readers in some dimension.",
+      "excerpt": {
+        "text": "may stir up a race of rebels who shall refuse to be confined to limited Dimensionality.",
+        "location": "Ch. XXII · How I Then Tried to Diffuse the Theory of Three Dimensions by Other Means, and of the Result",
+        "attribution": "A Square",
+        "verified": true
+      },
+      "coords": [
+        1990,
+        945
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "the-plane",
+      "to": "bearings-and-houses",
+      "strength": "weak",
+      "relation": "The absence of a sun forces other ways of finding direction"
+    },
+    {
+      "from": "the-plane",
+      "to": "recognition-by-feeling",
+      "strength": "strong",
+      "relation": "Because every figure looks like a line, shape must be found by other senses"
+    },
+    {
+      "from": "hierarchy-of-shapes",
+      "to": "women-as-lines",
+      "strength": "strong",
+      "relation": "The scale of sides places women, as lines, outside any possible rise"
+    },
+    {
+      "from": "bearings-and-houses",
+      "to": "women-as-lines",
+      "strength": "weak",
+      "relation": "The East door and the southward pull reappear in the Female Code"
+    },
+    {
+      "from": "hierarchy-of-shapes",
+      "to": "recognition-by-feeling",
+      "strength": "strong",
+      "relation": "Feeling an angle is the way to read a person’s rank"
+    },
+    {
+      "from": "recognition-by-feeling",
+      "to": "sight-recognition",
+      "strength": "strong",
+      "relation": "The third method replaces touch with trained sight in fog"
+    },
+    {
+      "from": "hierarchy-of-shapes",
+      "to": "sight-recognition",
+      "strength": "weak",
+      "relation": "Mastery of sight becomes a mark of the upper classes"
+    },
+    {
+      "from": "sight-recognition",
+      "to": "irregular-figures",
+      "strength": "strong",
+      "relation": "Recognition by one angle works only if every figure is regular"
+    },
+    {
+      "from": "hierarchy-of-shapes",
+      "to": "irregular-figures",
+      "strength": "weak",
+      "relation": "The law of one more side assumes regular figures"
+    },
+    {
+      "from": "sight-recognition",
+      "to": "colour-revolt",
+      "strength": "strong",
+      "relation": "Colour made recognition easy and undermined the arts of sight and feeling"
+    },
+    {
+      "from": "irregular-figures",
+      "to": "colour-revolt",
+      "strength": "weak",
+      "relation": "An Irregular Circle is named as the author of the Colour Bill"
+    },
+    {
+      "from": "colour-revolt",
+      "to": "chromatic-sedition",
+      "strength": "strong",
+      "relation": "The Colour Bill provokes the crisis that Pantocyclus ends"
+    },
+    {
+      "from": "women-as-lines",
+      "to": "chromatic-sedition",
+      "strength": "weak",
+      "relation": "The women’s near-invisibility becomes a weapon in the assembly"
+    },
+    {
+      "from": "hierarchy-of-shapes",
+      "to": "the-circles",
+      "strength": "strong",
+      "relation": "The highest rank of the scale is examined in detail"
+    },
+    {
+      "from": "chromatic-sedition",
+      "to": "the-circles",
+      "strength": "weak",
+      "relation": "The Circles’ control of secrets continues in their own hidden nature"
+    },
+    {
+      "from": "the-circles",
+      "to": "attend-to-configuration",
+      "strength": "strong",
+      "relation": "The priests’ doctrine follows from their view that shape determines conduct"
+    },
+    {
+      "from": "chromatic-sedition",
+      "to": "attend-to-configuration",
+      "strength": "weak",
+      "relation": "Pantocyclus, who ended the revolt, is the author of the doctrine"
+    },
+    {
+      "from": "women-as-lines",
+      "to": "attend-to-configuration",
+      "strength": "weak",
+      "relation": "The doctrine’s weak points both concern the treatment of women"
+    },
+    {
+      "from": "the-plane",
+      "to": "lineland",
+      "strength": "strong",
+      "relation": "A world of one dimension mirrors how a world of two is limited"
+    },
+    {
+      "from": "lineland",
+      "to": "line-of-lines",
+      "strength": "strong",
+      "relation": "The King’s certainty that space is length meets a demonstration he calls magic"
+    },
+    {
+      "from": "unrecognized-dimension",
+      "to": "line-of-lines",
+      "strength": "weak",
+      "relation": "The preface’s claim that each world misses the next dimension is acted out"
+    },
+    {
+      "from": "hierarchy-of-shapes",
+      "to": "grandsons-question",
+      "strength": "weak",
+      "relation": "The law of one more side makes the grandson a hexagon of promise"
+    },
+    {
+      "from": "line-of-lines",
+      "to": "grandsons-question",
+      "strength": "strong",
+      "relation": "The point–line–square series from Lineland is extended by the grandson"
+    },
+    {
+      "from": "grandsons-question",
+      "to": "sphere-cross-section",
+      "strength": "strong",
+      "relation": "The stranger who answers the question shows himself as changing circles"
+    },
+    {
+      "from": "line-of-lines",
+      "to": "sphere-cross-section",
+      "strength": "strong",
+      "relation": "The Square now plays the King’s part before a being of more dimensions"
+    },
+    {
+      "from": "grandsons-question",
+      "to": "method-of-analogy",
+      "strength": "strong",
+      "relation": "The Sphere completes the series the grandson began"
+    },
+    {
+      "from": "sphere-cross-section",
+      "to": "method-of-analogy",
+      "strength": "strong",
+      "relation": "When showing fails, the Sphere argues from the pattern of dimensions"
+    },
+    {
+      "from": "sphere-cross-section",
+      "to": "seeing-from-above",
+      "strength": "strong",
+      "relation": "Demonstration by deeds ends with the Square lifted out of the plane"
+    },
+    {
+      "from": "chromatic-sedition",
+      "to": "council-secret",
+      "strength": "weak",
+      "relation": "The Circles again hide knowledge that threatens order, as with colour"
+    },
+    {
+      "from": "seeing-from-above",
+      "to": "council-secret",
+      "strength": "strong",
+      "relation": "From above, the Square watches the Council suppress the visitation"
+    },
+    {
+      "from": "method-of-analogy",
+      "to": "fourth-dimension",
+      "strength": "strong",
+      "relation": "The pupil carries the teacher’s analogy one step further"
+    },
+    {
+      "from": "seeing-from-above",
+      "to": "fourth-dimension",
+      "strength": "strong",
+      "relation": "Having seen three dimensions, the Square asks for a fourth"
+    },
+    {
+      "from": "lineland",
+      "to": "fourth-dimension",
+      "strength": "weak",
+      "relation": "The Sphere’s refusal repeats the King of Lineland’s"
+    },
+    {
+      "from": "fourth-dimension",
+      "to": "pointland",
+      "strength": "strong",
+      "relation": "The quarrel over higher dimensions is answered by a vision of the lowest"
+    },
+    {
+      "from": "lineland",
+      "to": "pointland",
+      "strength": "weak",
+      "relation": "Pointland completes the series of self-enclosed lower worlds"
+    },
+    {
+      "from": "council-secret",
+      "to": "flatland-prometheus",
+      "strength": "strong",
+      "relation": "The Council’s standing resolution decides the Square’s fate"
+    },
+    {
+      "from": "grandsons-question",
+      "to": "flatland-prometheus",
+      "strength": "weak",
+      "relation": "The grandson who first raised the question becomes the first failed convert"
+    },
+    {
+      "from": "unrecognized-dimension",
+      "to": "flatland-prometheus",
+      "strength": "strong",
+      "relation": "The preface’s challenge to measure the dimension is the question he cannot answer"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "preface",
+      "order": 0,
+      "label": "Preface",
+      "title": "Preface to the Second and Revised Edition, 1884",
+      "summary": "The Editor answers critics on behalf of the imprisoned Square, arguing that every world misses the dimension above its own.",
+      "primary_node_ids": [
+        "unrecognized-dimension"
+      ],
+      "referenced_node_ids": []
+    },
+    {
+      "id": "ch-01",
+      "order": 1,
+      "label": "Ch. I",
+      "title": "Of the Nature of Flatland",
+      "group": "Part I: This World",
+      "summary": "Introduces Flatland as a plane where every figure appears as a straight line.",
+      "primary_node_ids": [
+        "the-plane"
+      ],
+      "referenced_node_ids": []
+    },
+    {
+      "id": "ch-02",
+      "order": 2,
+      "label": "Ch. II",
+      "title": "Of the Climate and Houses in Flatland",
+      "group": "Part I: This World",
+      "summary": "Describes how Flatlanders find direction, the forbidden question of light, and the laws governing houses.",
+      "primary_node_ids": [
+        "bearings-and-houses"
+      ],
+      "referenced_node_ids": [
+        "the-plane"
+      ]
+    },
+    {
+      "id": "ch-03",
+      "order": 3,
+      "label": "Ch. III",
+      "title": "Concerning the Inhabitants of Flatland",
+      "group": "Part I: This World",
+      "summary": "Sets out the hierarchy of shapes, the law of one more side, and how the Circles defeat rebellions.",
+      "primary_node_ids": [
+        "hierarchy-of-shapes"
+      ],
+      "referenced_node_ids": []
+    },
+    {
+      "id": "ch-04",
+      "order": 4,
+      "label": "Ch. IV",
+      "title": "Concerning the Women",
+      "group": "Part I: This World",
+      "summary": "Describes women as lines, the Female Code that governs them, and the narrator’s view that they cannot rise.",
+      "primary_node_ids": [
+        "women-as-lines"
+      ],
+      "referenced_node_ids": [
+        "hierarchy-of-shapes",
+        "bearings-and-houses"
+      ]
+    },
+    {
+      "id": "ch-05",
+      "order": 5,
+      "label": "Ch. V",
+      "title": "Of Our Methods of Recognizing One Another",
+      "group": "Part I: This World",
+      "summary": "Explains recognition by hearing and by feeling, and the natural scale of angles that feeling relies on.",
+      "primary_node_ids": [
+        "recognition-by-feeling"
+      ],
+      "referenced_node_ids": [
+        "the-plane",
+        "women-as-lines"
+      ]
+    },
+    {
+      "id": "ch-06",
+      "order": 6,
+      "label": "Ch. VI",
+      "title": "Of Recognition by Sight",
+      "group": "Part I: This World",
+      "summary": "Shows how fog makes sight recognition possible and how it divides the educated classes from the rest.",
+      "primary_node_ids": [
+        "sight-recognition"
+      ],
+      "referenced_node_ids": [
+        "recognition-by-feeling",
+        "hierarchy-of-shapes"
+      ]
+    },
+    {
+      "id": "ch-07",
+      "order": 7,
+      "label": "Ch. VII",
+      "title": "Concerning Irregular Figures",
+      "group": "Part I: This World",
+      "summary": "Explains why regularity underpins recognition and defends the harsh laws against Irregular figures.",
+      "primary_node_ids": [
+        "irregular-figures"
+      ],
+      "referenced_node_ids": [
+        "sight-recognition"
+      ]
+    },
+    {
+      "id": "ch-08",
+      "order": 8,
+      "label": "Ch. VIII",
+      "title": "Of the Ancient Practice of Painting",
+      "group": "Part I: This World",
+      "summary": "Tells how Chromatistes discovered colour and how painting spread to every class but women and priests.",
+      "primary_node_ids": [
+        "colour-revolt"
+      ],
+      "referenced_node_ids": [
+        "sight-recognition"
+      ]
+    },
+    {
+      "id": "ch-09",
+      "order": 9,
+      "label": "Ch. IX",
+      "title": "Of the Universal Colour Bill",
+      "group": "Part I: This World",
+      "summary": "Describes the decay of the intellectual arts and the bill to paint women and priests, written by an Irregular Circle.",
+      "primary_node_ids": [],
+      "referenced_node_ids": [
+        "colour-revolt",
+        "irregular-figures",
+        "women-as-lines"
+      ]
+    },
+    {
+      "id": "ch-10",
+      "order": 10,
+      "label": "Ch. X",
+      "title": "Of the Suppression of the Chromatic Sedition",
+      "group": "Part I: This World",
+      "summary": "Pantocyclus ends the colour revolt through a staged assembly, and colour is abolished.",
+      "primary_node_ids": [
+        "chromatic-sedition"
+      ],
+      "referenced_node_ids": [
+        "colour-revolt",
+        "women-as-lines"
+      ]
+    },
+    {
+      "id": "ch-11",
+      "order": 11,
+      "label": "Ch. XI",
+      "title": "Concerning Our Priests",
+      "group": "Part I: This World",
+      "summary": "Describes the Circles as administrators of all things and reveals that each is in fact a many-sided polygon.",
+      "primary_node_ids": [
+        "the-circles"
+      ],
+      "referenced_node_ids": [
+        "hierarchy-of-shapes"
+      ]
+    },
+    {
+      "id": "ch-12",
+      "order": 12,
+      "label": "Ch. XII",
+      "title": "Of the Doctrine of Our Priests",
+      "group": "Part I: This World",
+      "summary": "Sums up the Circles’ doctrine that shape determines conduct and names its weak points concerning women.",
+      "primary_node_ids": [
+        "attend-to-configuration"
+      ],
+      "referenced_node_ids": [
+        "the-circles",
+        "chromatic-sedition",
+        "women-as-lines"
+      ]
+    },
+    {
+      "id": "ch-13",
+      "order": 13,
+      "label": "Ch. XIII",
+      "title": "How I Had a Vision of Lineland",
+      "group": "Part II: Other Worlds",
+      "summary": "In a dream the Square visits Lineland, whose King believes his line is all of space.",
+      "primary_node_ids": [
+        "lineland"
+      ],
+      "referenced_node_ids": [
+        "women-as-lines"
+      ]
+    },
+    {
+      "id": "ch-14",
+      "order": 14,
+      "label": "Ch. XIV",
+      "title": "How I Vainly Tried to Explain the Nature of Flatland",
+      "group": "Part II: Other Worlds",
+      "summary": "The Square fails to show the King a second dimension; his demonstration is taken for magic.",
+      "primary_node_ids": [
+        "line-of-lines"
+      ],
+      "referenced_node_ids": [
+        "lineland"
+      ]
+    },
+    {
+      "id": "ch-15",
+      "order": 15,
+      "label": "Ch. XV",
+      "title": "Concerning a Stranger from Spaceland",
+      "group": "Part II: Other Worlds",
+      "summary": "The grandson asks what three cubed means geometrically, and a stranger appears as a circle of changing size.",
+      "primary_node_ids": [
+        "grandsons-question"
+      ],
+      "referenced_node_ids": [
+        "sight-recognition"
+      ]
+    },
+    {
+      "id": "ch-16",
+      "order": 16,
+      "label": "Ch. XVI",
+      "title": "How the Stranger Vainly Endeavoured to Reveal to Me in Words the Mysteries of Spaceland",
+      "group": "Part II: Other Worlds",
+      "summary": "The Sphere explains the third dimension and argues by analogy from point, line, and square to the cube.",
+      "primary_node_ids": [
+        "sphere-cross-section",
+        "method-of-analogy"
+      ],
+      "referenced_node_ids": [
+        "line-of-lines",
+        "grandsons-question"
+      ]
+    },
+    {
+      "id": "ch-17",
+      "order": 17,
+      "label": "Ch. XVII",
+      "title": "How the Sphere, Having in Vain Tried Words, Resorted to Deeds",
+      "group": "Part II: Other Worlds",
+      "summary": "The Sphere proves his claims by reaching into closed spaces, then lifts the resisting Square out of the plane.",
+      "primary_node_ids": [],
+      "referenced_node_ids": [
+        "sphere-cross-section",
+        "method-of-analogy"
+      ]
+    },
+    {
+      "id": "ch-18",
+      "order": 18,
+      "label": "Ch. XVIII",
+      "title": "How I Came to Spaceland, and What I Saw There",
+      "group": "Part II: Other Worlds",
+      "summary": "In Spaceland the Square sees everything below him and watches the Council suppress news of the visitation.",
+      "primary_node_ids": [
+        "seeing-from-above",
+        "council-secret"
+      ],
+      "referenced_node_ids": [
+        "chromatic-sedition"
+      ]
+    },
+    {
+      "id": "ch-19",
+      "order": 19,
+      "label": "Ch. XIX",
+      "title": "How, Though the Sphere Showed Me Other Mysteries of Spaceland, I Still Desired More; and What Came of It",
+      "group": "Part II: Other Worlds",
+      "summary": "Extending the analogy, the Square asks for a fourth dimension, and the Sphere refuses and casts him back.",
+      "primary_node_ids": [
+        "fourth-dimension"
+      ],
+      "referenced_node_ids": [
+        "method-of-analogy",
+        "lineland"
+      ]
+    },
+    {
+      "id": "ch-20",
+      "order": 20,
+      "label": "Ch. XX",
+      "title": "How the Sphere Encouraged Me in a Vision",
+      "group": "Part II: Other Worlds",
+      "summary": "In a vision of Pointland, the Sphere shows the Square a being content with its own dimensionless world.",
+      "primary_node_ids": [
+        "pointland"
+      ],
+      "referenced_node_ids": [
+        "lineland",
+        "fourth-dimension"
+      ]
+    },
+    {
+      "id": "ch-21",
+      "order": 21,
+      "label": "Ch. XXI",
+      "title": "How I Tried to Teach the Theory of Three Dimensions to My Grandson, and with What Success",
+      "group": "Part II: Other Worlds",
+      "summary": "The Square’s first attempt to teach fails when his grandson, warned by the Council’s proclamation, denies the idea.",
+      "primary_node_ids": [],
+      "referenced_node_ids": [
+        "grandsons-question",
+        "council-secret",
+        "pointland"
+      ]
+    },
+    {
+      "id": "ch-22",
+      "order": 22,
+      "label": "Ch. XXII",
+      "title": "How I Then Tried to Diffuse the Theory of Three Dimensions by Other Means, and of the Result",
+      "group": "Part II: Other Worlds",
+      "summary": "The Square writes a treatise, is tried before the Council, and is imprisoned for life without a convert.",
+      "primary_node_ids": [
+        "flatland-prometheus"
+      ],
+      "referenced_node_ids": [
+        "council-secret",
+        "unrecognized-dimension"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "id": "a-square",
+      "order": 1,
+      "name": "A Square",
+      "role": "Narrator; a lawyer and mathematician of Flatland",
+      "summary_role": "Narrator · Preface–Ch. XXII",
+      "bio_md": "The Square narrates the memoirs. He is a member of the professional class, a mathematician by his own account, with pentagonal sons and hexagonal grandsons. In Part I he describes his world’s geometry and institutions largely as their defender.\n\nIn Part II he is shown Lineland in a dream, visited by the Sphere, and taken into Spaceland. He then argues for a fourth dimension against his teacher, tries to spread the idea, and is imprisoned for life. The preface, written by the Editor, presents him as old, in prison, and changed in some of his views."
+    },
+    {
+      "id": "the-sphere",
+      "order": 2,
+      "name": "The Sphere",
+      "role": "Visitor from Spaceland and teacher of the third dimension",
+      "summary_role": "Ch. XV–XX",
+      "bio_md": "The Sphere enters the Square’s house on the eve of the third millennium, appearing as a circle of changing size. He explains the third dimension by sections and by analogy, proves it by deeds, and lifts the Square into Spaceland. He says he is permitted to preach this once in a thousand years.\n\nWhen the Square asks for a fourth dimension, the Sphere declares it inconceivable and casts him back. In the vision of Pointland he is gentler, draws the lesson against self-contentment, and admits his earlier refusal."
+    },
+    {
+      "id": "king-of-lineland",
+      "order": 3,
+      "name": "The King of Lineland",
+      "role": "Ruler of a world of one dimension",
+      "summary_role": "Ch. XIII–XIV",
+      "bio_md": "The King appears in the Square’s dream. He believes his line is the whole of space, judges shape and length by voice, and regards touching as a crime. He takes the Square’s movement out of the line for magic and leads his subjects to attack.\n\nHis certainty is the model for the refusals that follow: the Square’s own before the Sphere, and the Sphere’s before the fourth dimension."
+    },
+    {
+      "id": "the-grandson",
+      "order": 4,
+      "name": "The Square’s Grandson",
+      "role": "A young hexagon who first asks what three cubed means",
+      "summary_role": "Ch. XV, XXI",
+      "bio_md": "During an arithmetic lesson, the grandson reasons that a square moved parallel to itself must make some new figure, the question the Sphere then answers. The Square dismisses him as a fool.\n\nIn Chapter XXI the Square chooses him as his first pupil, but the boy has heard the Council’s proclamation, denies he ever raised the idea, and laughs at the notion of a direction upward but not northward."
+    },
+    {
+      "id": "pantocyclus",
+      "order": 5,
+      "name": "Pantocyclus",
+      "role": "Chief Circle who ended the colour revolt",
+      "summary_role": "Ch. X, XII",
+      "bio_md": "Pantocyclus called the assembly at which the Colour Bill was to be passed, appeared to accept it, and turned the workmen and women against it, ending the sedition in a massacre. Colour was then abolished.\n\nIn Chapter XII he is named as the philosopher of the Circles’ doctrine that conduct depends on configuration rather than will."
+    },
+    {
+      "id": "chromatistes",
+      "order": 6,
+      "name": "Chromatistes",
+      "role": "Name linked to the discovery of colour and the colour sedition",
+      "summary_role": "Ch. VIII, X",
+      "bio_md": "In Chapter VIII the name is given to the Pentagon who discovered colour and painted himself. In Chapter X it is given to the leader of the sedition, killed at a prearranged signal in the assembly. The text does not say how the two are related.\n\nThe Colour Bill itself is attributed in Chapter IX to an unnamed Irregular Circle."
+    },
+    {
+      "id": "the-president",
+      "order": 7,
+      "name": "The President of the Council",
+      "role": "Presiding Circle who keeps the visitation secret",
+      "summary_role": "Ch. XVIII, XXII",
+      "bio_md": "The President presides over the High Council at the start of the millennium. After the Sphere appears and vanishes, he reveals that the same thing happened at the two previous millennia, silences the witnesses, and imprisons the Square’s brother.\n\nAt the Square’s trial he asks him to point out the direction upward but not northward and to depict the cube, and sentences him to perpetual imprisonment when he cannot."
+    },
+    {
+      "id": "king-of-pointland",
+      "order": 8,
+      "name": "The Monarch of Pointland",
+      "role": "A point that is its own universe",
+      "summary_role": "Ch. XX",
+      "bio_md": "The Monarch of Pointland is the sole inhabitant of a world of no dimensions, shown to the Square in a vision. It knows nothing beyond itself and takes every word it hears for its own thought.\n\nThe Sphere presents it as the extreme of self-contentment, the lesson that ends the series of lower worlds."
+    }
+  ]
+}

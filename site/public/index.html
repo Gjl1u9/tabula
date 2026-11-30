@@ -791,6 +791,23 @@
     .folio-step-btn:hover { background: var(--bg-hover); color: var(--fg); }
 
     /* ============================================================
+       HOW IT WORKS: the looping demo (demo/index.html, built from video/promo/)
+       ============================================================ */
+    .band-wrap.how-band { max-width: 1240px; }
+    .how-section { padding: 68px 0 20px; }
+    .how-head { max-width: 660px; margin-bottom: 28px; }
+    .how-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #dcc8a6;
+      box-shadow: 0 24px 60px rgba(30, 22, 12, 0.16);
+    }
+    .how-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+
+    /* ============================================================
        ARCHIVAL DOUBLE-RULE SECTION SHELLS (Desktop & Agent Skill)
        ============================================================ */
     .band-wrap {
@@ -1425,6 +1442,21 @@
         </div>
       </section>
     </main>
+
+    <!-- How it works: looping demo -->
+    <div class="band-wrap how-band" id="how">
+      <div class="double-rule" aria-hidden="true"></div>
+      <section class="how-section" aria-labelledby="how-heading">
+        <div class="how-head">
+          <div class="sec-kicker">How It Works</div>
+          <h2 class="sec-title" id="how-heading">A book, a paper, or a whole field becomes a map.</h2>
+          <p class="sec-body">Make an atlas with the Tabula skill in Claude Code, or with Make Atlas in the desktop app using your own API key. Then open any landmark to read its guide.</p>
+        </div>
+        <div class="how-frame">
+          <iframe src="demo/index.html" title="Tabula demo: making an atlas in Claude Code and in the app, then reading a landmark's guide" loading="lazy" tabindex="-1"></iframe>
+        </div>
+      </section>
+    </div>
 
     <!-- Section I: Desktop Reader & Downloads -->
     <div class="band-wrap" id="desktop">

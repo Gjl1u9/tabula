@@ -13,3 +13,9 @@ harness/runs/
 harness/.cache/
 harness/.env.local
 site/public/read/
+
+# Video source books (public domain, downloaded)
+video/sources/
+video/work/
+video/out/
+video/promo/stills/
