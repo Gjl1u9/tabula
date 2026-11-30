@@ -36,8 +36,8 @@
       "harness/lib/**/*",
       "harness/data/**/*",
       "schema/atlas.schema.json",
-      "skills/tabula-atlas/references/**/*",
-      "skills/tabula-atlas/schema/**/*",
+      "plugins/tabula/skills/tabula-atlas/references/**/*",
+      "plugins/tabula/skills/tabula-atlas/schema/**/*",
       "build/icon.png",
       "package.json"
     ],

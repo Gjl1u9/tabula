@@ -1,4 +1,4 @@
-// JS port of skills/tabula-atlas/scripts/layout_atlas.py for the desktop app (no Python).
+// JS port of plugins/tabula/skills/tabula-atlas/scripts/layout_atlas.py for the desktop app (no Python).
 // tests/parity.test.mjs requires the same coordinates and warnings as the Python script; change
 // both together. Regions become horizontal bands (top to bottom by `order`) on the 2200 x 1180
 // canvas:

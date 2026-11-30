@@ -38,7 +38,7 @@ Tabula is a local-first visual reading atlas for structured guided orientation a
 ## 2. Locked Product & Design Decisions (Do Not Re-Litigate)
 
 1. **Commercial & Generation Tiering**:
-   - **Free / Open-Source Tier (Immediate Focus)**: Tabula Desktop Reader + Official Skill/Plugin (`skills/tabula-atlas/`) executed inside users' own AI agent harnesses (Claude Code / Codex / Antigravity / Gemini CLI). Skill writes validated `.atlas.json` directly into `~/Documents/Tabula/atlases/`, which Tabula auto-loads via `fs.watch`.
+   - **Free / Open-Source Tier (Immediate Focus)**: Tabula Desktop Reader + Official Skill/Plugin (`plugins/tabula/skills/tabula-atlas/`) executed inside users' own AI agent harnesses (Claude Code / Codex / Antigravity / Gemini CLI). Skill writes validated `.atlas.json` directly into `~/Documents/Tabula/atlases/`, which Tabula auto-loads via `fs.watch`.
    - **Paid Tier (Future)**: App-integrated BYOK API Key / hosted one-click generation harness for non-CLI readers. Never piggyback consumer OAuth tokens (`~/.claude/`, Gemini CLI OAuth) inside Tabula (see `AGENTS.md` Invariant #7).
 2. **UI & Editorial Invariants**:
    - English-only system UI chrome (`<html lang="en">`); atlas content renders in its dataset language.
@@ -51,15 +51,15 @@ Tabula is a local-first visual reading atlas for structured guided orientation a
 
 ## 3. Recommended Next Work (In Priority Order)
 
-### Priority 1 — Build & Verify Official Skill / Plugin (`skills/tabula-atlas/`) — Done (2026-11-29)
+### Priority 1 — Build & Verify Official Skill / Plugin (`plugins/tabula/skills/tabula-atlas/`) — Done (2026-11-29)
 > Built and verified end to end: the extractor reproduces 30/30 and 22/22 verified excerpts for the two source examples, and a new *Gödel's Proof* atlas (33 nodes, 33/33 verified excerpts) was generated into `~/Documents/Tabula/atlases/` and loaded by the desktop app. The PDF path has not been run here (no `pypdf` / `pdftotext` installed), and domain mode has not had a live end-to-end run. The plan below is kept for reference.
 
 Package our proven generation methodology into a reusable, agent-agnostic Skill so any Claude Code / Codex / Antigravity user can generate verified atlases directly into Tabula:
-- `skills/tabula-atlas/SKILL.md`:
+- `plugins/tabula/skills/tabula-atlas/SKILL.md`:
   - **Mode A (`source` — Books / Papers)**: Extract text via bundled script → parallel chapter reading → author Spec v1.0 JSON (2..6 regions, non-overlapping coords avoiding bottom-left compass rose `cx=252,cy=735` & cartouche `x=64..444,y=886..1056`) → verify 100% verbatim quotes with `scripts/validate_atlas.py <out> <extracted_txt_dir>` → save directly to `~/Documents/Tabula/atlases/<id>.atlas.json`.
   - **Mode B (`domain` — Knowledge Domains)**: Draft timeline eras (2..6), regions (2..6), nodes with `year`, and curated `readings[]` (strictly authoritative `article` policy from `AGENTS.md` #5) → run mandatory second-layer fact-check & external URL verification pass → validate via `scripts/validate_atlas.py` → save to `~/Documents/Tabula/atlases/<id>.atlas.json`.
-- `skills/tabula-atlas/scripts/extract_source.py`: Zero-dependency EPUB extractor (plus clean PDF extraction support using `pypdf`/`pdftotext` fallback) outputting numbered `.txt` chapter files compatible with `scripts/validate_atlas.py`.
-- Register `skills/tabula-atlas/SKILL.md` in `AGENTS.md` Task Router and document installation in `README.md`.
+- `plugins/tabula/skills/tabula-atlas/scripts/extract_source.py`: Zero-dependency EPUB extractor (plus clean PDF extraction support using `pypdf`/`pdftotext` fallback) outputting numbered `.txt` chapter files compatible with `scripts/validate_atlas.py`.
+- Register `plugins/tabula/skills/tabula-atlas/SKILL.md` in `AGENTS.md` Task Router and document installation in `README.md`.
 
 ### Priority 2 — Product Landing Page & First Official Release (`v0.2.0`)
 - Create a clean archival static landing page (e.g. `site/` or GitHub Pages) showcasing Tabula's positioning, 5 print editions, live interactive web demo (`app/`), 3-platform desktop download links (from GitHub Releases), and 1-step Skill setup.

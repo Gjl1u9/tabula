@@ -4,7 +4,7 @@ Zero-dependency validator for Tabula Atlas v1.0 JSON files.
 Checks the JSON schema (atlas.schema.json), foreign-key integrity, canvas layout,
 and optional verbatim excerpt verification against an extracted source-text directory.
 
-The copy in skills/tabula-atlas/scripts/ must stay byte-identical to scripts/validate_atlas.py
+The copy in plugins/tabula/skills/tabula-atlas/scripts/ must stay byte-identical to scripts/validate_atlas.py
 (enforced by tests/test_skill.py).
 """
 from __future__ import annotations

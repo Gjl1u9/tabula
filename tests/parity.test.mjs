@@ -13,7 +13,7 @@ import { validateData, pyRepr } from '../harness/lib/validate.mjs';
 import { extractEpub } from '../harness/lib/epub.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPTS = path.join(ROOT, 'skills', 'tabula-atlas', 'scripts');
+const SCRIPTS = path.join(ROOT, 'plugins', 'tabula', 'skills', 'tabula-atlas', 'scripts');
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const examples = fs.readdirSync(path.join(ROOT, 'examples')).map((d) => path.join(ROOT, 'examples', d, 'atlas.json')).filter((f) => fs.existsSync(f));
 

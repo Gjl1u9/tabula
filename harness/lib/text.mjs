@@ -63,7 +63,7 @@ const APPARATUS = /^(title page|title$|half title|front matter|copyright|content
 // Leading numbering and "Appendix II" prefixes are ignored when matching ("12 Acknowledgments", "Appendix III Glossary").
 const NUMBERING = /^((appendix|chapter|part)\s+[\dIVXLCA-Z]{1,6}\b[.:]?\s*|\d{1,3}(\.\d+)*\.?\s+)/i;
 
-/** Body vs apparatus (see skills/tabula-atlas/references/source-mode.md step 1). */
+/** Body vs apparatus (see plugins/tabula/skills/tabula-atlas/references/source-mode.md step 1). */
 export function isBody(section) {
   if (APPARATUS.test(section.title.trim().replace(NUMBERING, ''))) return false;
   return section.words >= 150;

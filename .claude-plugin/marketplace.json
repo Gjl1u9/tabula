@@ -1,0 +1,17 @@
+{
+  "name": "tabula",
+  "owner": {
+    "name": "Tabula Contributors"
+  },
+  "description": "Tabula, a visual reading atlas for books, papers, and fields.",
+  "plugins": [
+    {
+      "name": "tabula",
+      "source": "./plugins/tabula",
+      "description": "Build a Tabula reading atlas from a book or paper (EPUB/PDF) or a knowledge domain: concept landmarks, regions, dependencies and verbatim excerpts, validated and saved where the Tabula app loads it.",
+      "skills": [
+        "./skills/tabula-atlas"
+      ]
+    }
+  ]
+}

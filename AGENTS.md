@@ -47,14 +47,15 @@ Read only the document relevant to the current task before making edits:
 | Pure graph traversal, state resolver, and region geometry | `app/graph.js` |
 | UI rendering, camera, and DOM event wiring | `app/app.js`, `app/styles.css`, `app/index.html` |
 | Electron desktop shell, `tabula://` protocol, and local folder watcher | `desktop/main.js`, `desktop/preload.js` |
-| Atlas generation Skill (source extraction, layout, verification, domain fact-check) | `skills/tabula-atlas/SKILL.md` |
+| Atlas generation Skill (source extraction, layout, verification, domain fact-check) | `plugins/tabula/skills/tabula-atlas/SKILL.md` |
+| Claude Code / Codex plugin packaging of the skill | `plugins/tabula/.claude-plugin/plugin.json` (Claude Code), `plugins/tabula/plugin.json` (Codex), marketplaces `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` |
 | Generation pipeline (shared by the CLI harness and the app) and its run log | `harness/lib/pipeline.mjs`, `harness/run.mjs`, `docs/HARNESS-EXPERIMENTS.md` |
 | Domain atlases: draft, second-layer fact-check (database lookups, web search, URL checks) | `harness/lib/domain.mjs`, `harness/lib/factcheck.mjs` |
 | Desktop Make Atlas: keys (safeStorage), model catalog, jobs, and its Library UI | `desktop/make.js`, `app/make-atlas.js`; mock test `scripts/make_smoke.sh <epub-or-pdf>` |
 | Product page (downloads, first steps) and its Cloudflare Pages deploy | `site/public/index.html`, `site/README.md`, `scripts/build_site.mjs` (web reader at `/read`) |
 | Product page demo loop and promo video (open-licensed English example atlases in `video/atlases/`) | `video/promo/index.html`, `video/promo/promo.js`, `video/stills.mjs`, `video/promo/publish.mjs` (copies to `site/public/demo/`), `video/promo/render.mjs` (MP4) |
 
-*Skills*: Register new skills under `skills/` in this router rather than expanding `AGENTS.md`. `skills/tabula-atlas/scripts/validate_atlas.py` and `skills/tabula-atlas/schema/atlas.schema.json` are byte-identical copies of `scripts/validate_atlas.py` and `schema/atlas.schema.json` so the skill installs standalone: edit the repo files, then copy them over (`tests/test_skill.py` enforces this). The desktop app runs JS ports of the skill's EPUB extraction, layout and validation (`harness/lib/epub.mjs`, `layout.mjs`, `validate.mjs`) so it needs no Python; change both sides together (`tests/parity.test.mjs` requires identical results).
+*Skills*: Register new skills under `plugins/tabula/skills/` in this router rather than expanding `AGENTS.md`. `plugins/tabula/skills/tabula-atlas/scripts/validate_atlas.py` and `plugins/tabula/skills/tabula-atlas/schema/atlas.schema.json` are byte-identical copies of `scripts/validate_atlas.py` and `schema/atlas.schema.json` so the skill installs standalone: edit the repo files, then copy them over (`tests/test_skill.py` enforces this). The desktop app runs JS ports of the skill's EPUB extraction, layout and validation (`harness/lib/epub.mjs`, `layout.mjs`, `validate.mjs`) so it needs no Python; change both sides together (`tests/parity.test.mjs` requires identical results).
 
 ---
 
@@ -80,5 +81,5 @@ Read only the document relevant to the current task before making edits:
   ```
 - **Changelog Rule (Keep a Changelog + SemVer)**:
   - Before committing any meaningful user-facing, architectural, or data-format change, add a concise bullet under `## [Unreleased]` (`Added` / `Changed` / `Fixed` / `Removed`) in `CHANGELOG.md`. Skip trivial typo/formatting commits.
-  - On release (PR or version tag `vX.Y.Z`), move `## [Unreleased]` entries into `## [X.Y.Z] - YYYY-MM-DD`, bump `package.json` `version`, and keep an empty `## [Unreleased]` header at top. CD extracts release notes via `python3 scripts/extract_changelog.py <version>`.
+  - On release (PR or version tag `vX.Y.Z`), move `## [Unreleased]` entries into `## [X.Y.Z] - YYYY-MM-DD`, bump `version` in `package.json`, `plugins/tabula/plugin.json` and `plugins/tabula/.claude-plugin/plugin.json` (`tests/test_skill.py` checks they match), and keep an empty `## [Unreleased]` header at top. CD extracts release notes via `python3 scripts/extract_changelog.py <version>`.
 - **Bug & Performance Logging Rule**: Whenever a non-trivial performance, rendering, or architecture bug is resolved, append a concise `Symptom -> Root Cause -> Rule` entry to `docs/PITFALLS.md`. Do not log trivial typos.

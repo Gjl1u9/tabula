@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_CANDIDATES = [
   path.resolve(HERE, '..', '..', 'schema', 'atlas.schema.json'),
-  path.resolve(HERE, '..', '..', 'skills', 'tabula-atlas', 'schema', 'atlas.schema.json'),
+  path.resolve(HERE, '..', '..', 'plugins', 'tabula', 'skills', 'tabula-atlas', 'schema', 'atlas.schema.json'),
 ];
 
 // Logical canvas is 2200 x 1180. Ornaments drawn by the Atlas/Chart editions occupy fixed spots.

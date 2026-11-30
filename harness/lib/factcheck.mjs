@@ -15,7 +15,7 @@ const GAP_MS = 250;
 const PAGE_BYTES = 600 * 1024;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Sources the reading authority policy excludes outright (skills/tabula-atlas/references/domain-mode.md).
+// Sources the reading authority policy excludes outright (plugins/tabula/skills/tabula-atlas/references/domain-mode.md).
 const EXCLUDED_HOSTS = /(^|\.)(wikipedia\.org|wikiwand\.com|britannica\.com\/summary|medium\.com|quora\.com|reddit\.com|blogspot\.com|wordpress\.com|investopedia\.com|coursehero\.com|studocu\.com|scribd\.com)$/i;
 
 // ---------------------------------------------------------------- text matching

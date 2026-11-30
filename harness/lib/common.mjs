@@ -10,7 +10,7 @@ import { validateFile } from './validate.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..', '..');
 // The skill's reference files (format rules, domain rules) are read from here.
-export const SKILL_DIR = path.join(ROOT, 'skills', 'tabula-atlas');
+export const SKILL_DIR = path.join(ROOT, 'plugins', 'tabula', 'skills', 'tabula-atlas');
 
 /**
  * Lay out and validate `<workDir>/atlas.json` in place, as layout_atlas.py --all and

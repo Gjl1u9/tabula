@@ -1,0 +1,18 @@
+{
+  "name": "tabula",
+  "version": "0.2.2",
+  "description": "Build a Tabula reading atlas from a book or paper (EPUB/PDF) or a knowledge domain: concept landmarks, regions, dependencies and verbatim excerpts, validated and saved where the Tabula app loads it.",
+  "author": {
+    "name": "Tabula Contributors"
+  },
+  "homepage": "https://tabula-atlas.pages.dev",
+  "repository": "https://github.com/Gjl1u9/tabula",
+  "license": "MIT",
+  "keywords": [
+    "reading",
+    "books",
+    "papers",
+    "atlas",
+    "knowledge-map"
+  ]
+}

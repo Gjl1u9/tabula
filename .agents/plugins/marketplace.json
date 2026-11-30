@@ -1,0 +1,12 @@
+{
+  "name": "tabula",
+  "interface": { "displayName": "Tabula" },
+  "plugins": [
+    {
+      "name": "tabula",
+      "source": { "source": "local", "path": "./plugins/tabula" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

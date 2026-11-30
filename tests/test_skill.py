@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "tabula-atlas"
+SKILL = ROOT / "plugins" / "tabula" / "skills" / "tabula-atlas"
 SKILL_SCRIPTS = SKILL / "scripts"
 EXAMPLES = ["what-is-real", "economics", "six-math-essentials"]
 
@@ -66,6 +66,18 @@ class TestSkillPackaging(unittest.TestCase):
         for ref in ("references/source-mode.md", "references/domain-mode.md", "references/atlas-format.md"):
             self.assertIn(ref, text)
             self.assertTrue((SKILL / ref).exists(), ref)
+
+    def test_plugin_manifests_agree(self):
+        """The Claude Code and Codex manifests name the same plugin at the app's version."""
+        plugin = ROOT / "plugins" / "tabula"
+        version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+        for manifest in (plugin / "plugin.json", plugin / ".claude-plugin" / "plugin.json"):
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertEqual((data["name"], data["version"]), ("tabula", version), manifest)
+        claude = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        codex = json.loads((ROOT / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf-8"))
+        self.assertEqual(claude["plugins"][0]["source"], "./plugins/tabula")
+        self.assertEqual(codex["plugins"][0]["source"]["path"], "./plugins/tabula")
 
 
 class TestExtractSource(unittest.TestCase):
