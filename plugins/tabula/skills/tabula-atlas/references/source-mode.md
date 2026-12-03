@@ -17,7 +17,7 @@ Each EPUB image is replaced by an `[Image: <alt text>]` marker. Diagrams and typ
 
 ## 2. Read every body section in full
 
-Parallel reading is part of this workflow, so invoking the skill is the request for it: when your harness has subagents, dispatch one reader per one to three body sections, in parallel. Otherwise read them in order and take the same notes yourself. Reader brief:
+Parallel reading is part of this workflow, so invoking the skill is the request for it: when your harness has subagents, dispatch one reader per one to three body sections, in parallel, on a mid-size model: in Claude Code set each reader's `model` to `sonnet`; elsewhere use the harness's comparable model. The readers only take notes; the map design and the prose stay with you. Otherwise read them in order and take the same notes yourself. Reader brief:
 
 > Read `<files>` in full. Return, per section: (a) its argument in 3–5 sentences; (b) candidate landmarks, each with a name, a one-sentence gist, and where it is introduced; (c) people who matter to the argument and their role; (d) explicit references back to earlier ideas; (e) one to three quotable passages, each copied character for character with its file name. Report only what the text says, in at most 900 words per section.
 

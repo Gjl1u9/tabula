@@ -33,7 +33,7 @@ Content farms, generic secondary blog summaries, and Wikipedia are excluded.
 
 ## 3. Fact-check (second layer)
 
-Run this as a separate pass with fresh context and web access: a subagent when your harness has them, otherwise a distinct pass of your own that works from the JSON alone. Brief:
+Run this as a separate pass with fresh context and web access: a subagent when your harness has them (in Claude Code with `model` set to `sonnet`; elsewhere the harness's comparable mid-size model), otherwise a distinct pass of your own that works from the JSON alone. Brief:
 
 > Fact-check `~/Documents/Tabula/work/<id>/atlas.json` against authoritative sources found on the web. Check every node's year (the publication the field dates it by, not an earlier working paper or report) when it has one, its attribution, its central claim, and the prerequisites its prose names. Check every figure's name, dates, and role. Check every reading's author, title, year, kind, and source, and whether each `article` meets the authority policy. For each reading, find its canonical public URL, open it, and confirm the page is that work. Return a list of corrections, each with the source that supports it, plus the confirmed URLs. Mark anything you could not confirm.
 

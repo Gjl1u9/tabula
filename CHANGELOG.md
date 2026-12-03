@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Product page and README: install the skill per agent**. The hero's Add to your agent menu and the Agent Skill section's tabs give one command each for Claude Code, Codex, and other agents (`npx skills add`).
 - **The Agent Skill installs as the `tabula` plugin in Claude Code and Codex**: the skill moved to `plugins/tabula/skills/tabula-atlas/`, with a manifest for each (`.claude-plugin/plugin.json`, `plugin.json`) and a marketplace for each (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`). An existing link to `skills/tabula-atlas` needs to point to the new folder.
+- **The Agent Skill runs its subagents on Sonnet**: the source-mode readers and the domain-mode fact-check use `model: sonnet` in Claude Code (a comparable mid-size model elsewhere), so reading a whole book costs far less of a subscription's usage; the map and the prose stay with the main model.
 - **The Agent Skill says how to open the atlas**: already in the desktop Library, or dropped into the web reader when there is no desktop app.
 - **Product page deployed from `site/public/`** as the Cloudflare Pages project `tabula-atlas`.
 
